@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer SG · Saint Center</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Questrial&display=swap">
+<style>
+:root{--bg:#fff;--fg:#000;--g1:#414142;--g2:#5b5b60;--g3:#aea9b4;--soft:#f6f5f7;--sobe:#b3261e;--desce:#1a7f43;--warn:#9a6700;--font:"Questrial","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;-webkit-font-smoothing:antialiased}
+body{overflow-x:clip}
+button{font-family:var(--font);font-size:11px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--fg);background:var(--fg);color:var(--bg);padding:11px 16px;cursor:pointer;border-radius:0;min-height:40px}
+button.ghost{background:transparent;color:var(--fg)}
+button.link{border:0;background:none;color:var(--fg);padding:4px 0;min-height:0;text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:1px solid var(--fg);outline-offset:2px}
+input,select,textarea{font-family:var(--font);font-size:15px;border:1px solid var(--g3);background:var(--bg);color:var(--fg);padding:10px 12px;border-radius:0;width:100%;min-height:42px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--fg)}
+textarea{resize:vertical;min-height:90px;line-height:1.5}
+a{color:var(--fg)}
+.k{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--g2)}
+.mut{color:var(--g2);font-size:13px;line-height:1.55}
+.msg{font-size:13px;line-height:1.5;min-height:1em}
+.msg.erro{border-left:2px solid var(--fg);padding-left:10px}
+.msg.ok{color:var(--g1);border-left:2px solid var(--g3);padding-left:10px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 32px 110px}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--g3);padding-bottom:18px;margin-bottom:22px}
+.cab h1{font-weight:400;font-size:28px;letter-spacing:.04em;margin:6px 0 0}
+.datas{display:flex;align-items:center;gap:6px}
+.datas input{width:170px}
+.datas button{padding:10px 12px}
+.abas{display:flex;border-bottom:1px solid var(--g3);margin-bottom:26px;overflow:auto}
+.abas button{flex:none;background:none;color:var(--g2);border:0;border-bottom:2px solid transparent;padding:12px 18px;white-space:nowrap}
+.abas button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--fg)}
+.bloco{border:1px solid var(--g3);padding:22px;margin-bottom:18px}
+.bloco h2{font-weight:400;font-size:19px;letter-spacing:.03em;margin:0 0 4px}
+.bloco .topo{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.total{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.vazio{border:1px dashed var(--g3);padding:22px;text-align:center;color:var(--g2);line-height:1.6;font-size:14px}
+.bloqueio{max-width:520px;margin:90px auto;text-align:center;line-height:1.7}
+
+/* jogue aqui */
+.joga{border:1px solid var(--fg);background:var(--soft)}
+.joga textarea{min-height:150px;background:var(--bg)}
+.joga .acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.imgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.imgs span{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--g3);background:var(--bg);padding:4px 4px 4px 10px;font-size:12px}
+.imgs button{min-height:28px;padding:2px 8px}
+
+/* linhas editáveis */
+.lin{display:grid;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--soft)}
+.lin:last-child{border-bottom:0}
+.l-ra{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr) 150px 44px}
+.l-pc{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 90px minmax(0,1.4fr) 44px}
+.l-mc{grid-template-columns:minmax(0,1fr) 110px 44px}
+.lin label{display:grid;gap:4px;font-size:12px;color:var(--g1)}
+.x{min-height:42px;width:44px;padding:0;font-size:18px;letter-spacing:0;background:var(--bg);color:var(--g2);border-color:var(--g3)}
+.x:hover{color:var(--fg);border-color:var(--fg)}
+.novo{animation:destaque 2.6s ease-out}
+@keyframes destaque{from{background:#ebe9ee}to{background:transparent}}
+.mais{margin-top:12px}
+
+/* furos */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nums label{display:grid;gap:6px;font-size:12px;color:var(--g1)}
+.nums input{font-size:26px;text-align:right;font-variant-numeric:tabular-nums}
+.alerta{font-size:13px;color:var(--warn);margin-top:10px}
+
+/* processos */
+.resumo-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.st-card{border:1px solid var(--g3);padding:16px;text-align:left;background:var(--bg);color:var(--fg);text-transform:none;letter-spacing:0;font-size:14px;display:block;width:100%;min-height:0}
+.st-card[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.st-card .v{font-size:34px;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.ferr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ferr input{max-width:360px}
+.tab{width:100%;border-collapse:collapse;font-size:14px}
+.tab th{font-weight:400;text-align:left;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--g2);border-bottom:1px solid var(--g3);padding:10px 8px}
+.tab td{border-bottom:1px solid var(--soft);padding:12px 8px;vertical-align:top}
+.tab td.n,.tab th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tab tbody tr{cursor:pointer}
+.tab tbody tr:hover td{background:var(--soft)}
+.tab .sub{display:block;color:var(--g2);font-size:12px;margin-top:2px}
+.pill{display:inline-block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px;border:1px solid var(--g3);white-space:nowrap}
+.pill.andamento{border-color:var(--warn);color:var(--warn)}
+.pill.ganho{border-color:var(--desce);color:var(--desce)}
+.pill.perda{border-color:var(--sobe);color:var(--sobe)}
+.pcards{display:grid;gap:8px}
+.pcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--g3);padding:12px 14px;background:var(--bg);color:var(--fg);text-transform:none;letter-spacing:0;font-size:14px;text-align:left;width:100%}
+.pcard:hover{border-color:var(--fg)}
+.pcard b{font-weight:400;font-size:15px}
+.pcard.rasc{border-style:dashed}
+
+/* ficha */
+dialog{border:1px solid var(--fg);padding:0;max-width:880px;width:calc(100% - 24px);max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.fcab{position:sticky;top:0;background:var(--bg);z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 24px 16px;border-bottom:1px solid var(--g3)}
+.fcab h2{font-weight:400;font-size:22px;margin:4px 0 0}
+.fcorpo{padding:20px 24px;display:grid;gap:22px}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grade label{display:grid;gap:5px;font-size:12px;color:var(--g1)}
+.grade .l2{grid-column:span 2}.grade .l3{grid-column:1/-1}
+.seg{display:inline-flex;border:1px solid var(--g3)}
+.seg button{background:var(--bg);color:var(--g2);border:0;border-right:1px solid var(--g3);padding:9px 14px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.hist{list-style:none;margin:0;padding:0;font-size:13px;color:var(--g1)}
+.hist li{padding:6px 0;border-bottom:1px solid var(--soft)}
+.frod{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--g3);padding:14px 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.frod .dir{display:flex;gap:8px;margin-left:auto}
+.colar-jur{border:1px dashed var(--g3);padding:14px;background:var(--soft)}
+.colar-jur textarea{min-height:110px;background:var(--bg)}
+
+/* barra de salvar */
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--g3);padding:12px 32px;display:flex;gap:14px;align-items:center;justify-content:flex-end;z-index:5}
+.barra .msg{flex:1;text-align:right}
+
+/* painel */
+.evo-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.tile{border:1px solid var(--g3);padding:16px}
+.tile .v{font-size:36px;line-height:1.1;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.tile .d{font-size:12px;color:var(--g2);line-height:1.5}
+.delta{font-size:12px;margin-top:8px}
+.delta.sobe{color:var(--sobe)}.delta.desce{color:var(--desce)}.delta.igual{color:var(--g2)}
+.graf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.gc{border:1px solid var(--g3);padding:18px 18px 10px}
+.gc .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gc h3{font-weight:400;font-size:16px;margin:0}
+.fig{position:relative;height:190px;margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font-family:var(--font);font-size:11px;fill:var(--g2)}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.hb{display:grid;gap:8px}
+.hb .hl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 40px;gap:10px;align-items:center;font-size:13px}
+.hb .tr{height:8px;background:var(--soft)}.hb .tr i{display:block;height:100%;background:var(--fg)}
+.hb .hl b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;height:10px;margin:10px 0 6px;background:var(--soft)}
+.scroll{overflow-x:auto}
+.seta-s{color:var(--sobe)}.seta-d{color:var(--desce)}
+
+/* jornada */
+#frJornada{display:block;width:100%;min-height:640px;border:0}
+.nota-j{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;font-size:13px;z-index:20}
+
+@media (max-width:860px){
+  .wrap{padding:20px 16px 120px}.barra{padding:10px 16px}
+  .l-ra,.l-pc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .l-ra>label:nth-child(3),.l-pc>label:nth-child(4){grid-column:1/-1}
+  .lin .x{grid-column:2;justify-self:end}
+  .nums,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .graf,.duas{grid-template-columns:minmax(0,1fr)}
+  .grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grade .l2{grid-column:1/-1}
+  .resumo-st{gap:8px}.st-card{padding:10px}.st-card .v{font-size:26px}.st-card .mut{display:none}
+  .datas{width:100%}.datas input{flex:1;width:auto}
+  .tab thead{display:none}.tab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0;border-bottom:1px solid var(--g3)}
+  .tab td{border:0;padding:3px 4px}.tab td.esc{display:none}
+  .fcab,.fcorpo,.frod{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){.novo{animation:none}}
+</style>
+</head>
+<body>
+<div class="bloqueio" id="bloqueio">Carregando…</div>
+<div class="wrap" id="app" hidden>
+  <div class="cab">
+    <div><span class="k">Saint Germain · Saint Center</span><h1>Customer SG</h1><div class="mut" id="quem"></div></div>
+    <div class="datas" id="datas">
+      <button type="button" class="ghost" id="dAnt" aria-label="Dia anterior">‹</button>
+      <input type="date" id="data" aria-label="Dia do lançamento">
+      <button type="button" class="ghost" id="dProx" aria-label="Próximo dia">›</button>
+      <button type="button" class="ghost" id="dHoje">Hoje</button>
+    </div>
+  </div>
+  <nav class="abas" role="tablist" id="abas"></nav>
+
+  <!-- LANÇAR DO DIA -->
+  <section id="pDia" hidden>
+    <div class="bloco joga">
+      <div class="topo"><div><span class="k">Jogue aqui</span><h2>Cole tudo do jeito que chegou</h2>
+        <div class="mut">Mensagem do jurídico, resumo do caso, link da documentação, texto de RA ou Procon, lista de furos… Pode colar várias coisas juntas e prints (Ctrl+V). O sistema separa e preenche os blocos abaixo — você só confere e salva.</div></div></div>
+      <textarea id="jTxt" placeholder="Ex.: Boa tarde, recebemos nova citação do Tribunal do Rio de Janeiro, referente a…"></textarea>
+      <div class="imgs" id="jImgs"></div>
+      <div class="acoes">
+        <button type="button" id="jOrganizar">Organizar</button>
+        <label class="ghost" style="display:inline-flex;align-items:center;border:1px solid var(--fg);padding:0 16px;min-height:40px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer">Anexar print<input type="file" id="jArq" accept="image/*" multiple hidden></label>
+        <span class="msg" id="mJ"></span>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <div class="topo"><div><span class="k">1 · Reclame Aqui</span><h2>RAs que entraram</h2></div><div class="total" id="tRa">0</div></div>
+      <div id="lRa"></div>
+      <button type="button" class="ghost mais" data-add="ra">+ Incluir RA</button>
+    </div>
+
+    <div class="bloco">
+      <div class="topo"><div><span class="k">2 · Procon</span><h2>Procons que entraram</h2></div><div class="total" id="tPc">0</div></div>
+      <div id="lPc"></div>
+      <button type="button" class="ghost mais" data-add="procon">+ Incluir Procon</button>
+    </div>
+
+    <div class="bloco">
+      <div class="topo"><div><span class="k">3 · Furos de estoque</span><h2>Furos do dia</h2></div></div>
+      <div class="nums">
+        <label>Furos no dia<input type="number" min="0" inputmode="numeric" id="fTotal" data-furo="total"></label>
+        <label>Enviados<input type="number" min="0" inputmode="numeric" id="fEnviados" data-furo="enviados"></label>
+        <label>Cancelados<input type="number" min="0" inputmode="numeric" id="fCancelados" data-furo="cancelados"></label>
+        <label>Pendentes<input type="number" min="0" inputmode="numeric" id="fPendentes" data-furo="pendentes"></label>
+      </div>
+      <div class="alerta" id="fAlerta" hidden></div>
+      <div class="k" style="margin-top:20px">Motivos dos cancelamentos</div>
+      <div id="lMc"></div>
+      <button type="button" class="ghost mais" data-add="mc">+ Incluir motivo</button>
+    </div>
+
+    <div class="bloco">
+      <div class="topo"><div><span class="k">4 · Processos</span><h2>Processos que chegaram</h2>
+        <div class="mut">Cada processo tem uma ficha. Os que o sistema organizou aparecem aqui para você conferir; ao salvar o dia, as fichas vão para a aba Processos.</div></div>
+        <button type="button" id="dNovoProc">+ Novo processo</button></div>
+      <div class="pcards" id="lPrDia"></div>
+    </div>
+
+    <div class="bloco">
+      <div class="topo"><div><span class="k">5 · Observações</span><h2>Algo que a coordenação precisa saber</h2></div></div>
+      <textarea id="obs" placeholder="Opcional"></textarea>
+    </div>
+  </section>
+
+  <!-- PROCESSOS -->
+  <section id="pProc" hidden>
+    <div class="resumo-st" id="stCards"></div>
+    <div class="ferr">
+      <input id="pBusca" type="search" placeholder="Buscar por cliente, CPF, pedido ou nº do processo">
+      <button type="button" id="pNovo">+ Novo processo</button>
+    </div>
+    <div class="msg" id="mProc"></div>
+    <div id="pLista"></div>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="pPainel" hidden>
+    <div class="evo-ctl">
+      <div><span class="k">Acompanhamento</span><div class="mut" id="pnSub"></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="seg" role="group" aria-label="Período" id="pnPer">
+          <button type="button" data-per="1">Dia</button><button type="button" data-per="7">7 dias</button><button type="button" data-per="30">30 dias</button><button type="button" data-per="mes">Mês</button>
+        </div>
+        <button type="button" class="ghost" id="pnCopiar">Copiar resumo</button>
+      </div>
+    </div>
+    <div class="msg" id="mPn"></div>
+    <div id="pn"></div>
+  </section>
+
+  <!-- JORNADA -->
+  <section id="pJor" hidden>
+    <div class="nota-j"><div><span class="k">Jornada do cliente</span><div class="mut" id="jorSub">A mesma tela da Agenda Coordenação: Saint Germain x concorrentes.</div></div>
+      <button type="button" class="ghost" id="jorPuxar" hidden>Atualizar com a minha Agenda</button></div>
+    <div id="jorCaixa"></div>
+  </section>
+
+  <!-- CONFIGURAR -->
+  <section id="pCfg" hidden>
+    <div class="bloco">
+      <div class="topo"><div><span class="k">Leitura automática</span><h2>Chave da inteligência</h2>
+        <div class="mut">É ela que lê o texto colado e organiza nos blocos. Fica guardada só no servidor do Customer SG — o time não vê. Funciona com chave do Gemini (AIza… ou AQ.…) ou do Claude (sk-ant-…).</div></div></div>
+      <div class="mut" id="cfgIa" style="margin-bottom:12px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;max-width:720px">
+        <input id="cfgChave" type="password" autocomplete="off" placeholder="Cole a chave aqui" style="flex:1 1 280px;width:auto">
+        <button type="button" id="cfgSalvar">Salvar chave</button>
+        <button type="button" class="ghost" id="cfgAgenda">Usar a mesma da minha Agenda</button>
+      </div>
+      <div class="msg" id="mCfg" style="margin-top:10px"></div>
+    </div>
+    <div class="bloco">
+      <div class="topo"><div><span class="k">Quem acessa</span><h2>Permissões</h2>
+        <div class="mut">O acesso é dado em Saint Center › Pessoas e acessos, no sistema Customer SG. <b style="font-weight:400;color:var(--fg)">Equipe</b>: lança o dia, cadastra e atualiza processos e vê a jornada. <b style="font-weight:400;color:var(--fg)">Administração</b>: tudo isso, mais o Painel, a exclusão de processos, a edição do radar e esta tela.</div></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="barra" id="barra" hidden>
+  <span class="msg" id="mDia"></span>
+  <button type="button" id="dSalvar">Salvar o dia</button>
+</div>
+
+<dialog id="dlg" aria-labelledby="fTitulo">
+  <form method="dialog" id="fProc">
+    <div class="fcab">
+      <div><span class="k" id="fK">Ficha do processo</span><h2 id="fTitulo">Novo processo</h2></div>
+      <div class="seg" role="group" aria-label="Status" id="fStatus">
+        <button type="button" data-st="andamento">Em andamento</button><button type="button" data-st="ganho">Ganho</button><button type="button" data-st="perda">Perda</button>
+      </div>
+    </div>
+    <div class="fcorpo">
+      <div class="colar-jur" id="fColar">
+        <span class="k">Preencher sozinho</span>
+        <div class="mut" style="margin:4px 0 8px">Cole a mensagem do jurídico e/ou o resumo e o link — o sistema preenche a ficha.</div>
+        <textarea id="fColarTxt" placeholder="Boa tarde, recebemos nova citação…"></textarea>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button type="button" id="fColarBtn">Preencher a ficha</button><span class="msg" id="mColar"></span></div>
+      </div>
+      <div>
+        <span class="k">Cliente</span>
+        <div class="grade" style="margin-top:8px">
+          <label class="l2">Nome do cliente<input name="cliente" autocomplete="off"></label>
+          <label>CPF<input name="cpf" autocomplete="off" inputmode="numeric"></label>
+          <label>Cidade<input name="cidade" autocomplete="off"></label>
+          <label>Estado<select name="uf"></select></label>
+          <label>Nº do pedido<input name="pedido" autocomplete="off"></label>
+          <label>Valor do pedido (R$)<input name="pedidoValor" inputmode="decimal" placeholder="0,00"></label>
+        </div>
+      </div>
+      <div>
+        <span class="k">Processo</span>
+        <div class="grade" style="margin-top:8px">
+          <label class="l2">Tribunal / comarca<input name="tribunal" autocomplete="off" placeholder="Ex.: Tribunal do Rio de Janeiro"></label>
+          <label>Data de entrada<input name="entrada" type="date"></label>
+          <label>Nº do processo<input name="numero" autocomplete="off"></label>
+          <label>Valor da causa (R$)<input name="causa" inputmode="decimal" placeholder="0,00"></label>
+          <label>Motivo<input name="motivo" list="dlMot" autocomplete="off"></label>
+          <label class="l3">O que o cliente pede<input name="pede" autocomplete="off" placeholder="Ex.: Quer os produtos"></label>
+        </div>
+      </div>
+      <div>
+        <span class="k">Resumo do caso</span>
+        <textarea name="resumo" style="margin-top:8px;min-height:160px" placeholder="O resumo enviado ao jurídico"></textarea>
+      </div>
+      <div>
+        <span class="k">Documentação</span>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input name="docs" placeholder="https://drive.google.com/…" style="flex:1 1 300px;width:auto"><a id="fAbrirDocs" class="ghost" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;border:1px solid var(--fg);padding:0 16px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none" hidden>Abrir pasta</a></div>
+      </div>
+      <div id="fHistW" hidden><span class="k">Histórico</span><ul class="hist" id="fHist"></ul></div>
+    </div>
+    <div class="frod">
+      <button type="button" class="ghost" id="fExcluir" hidden>Excluir</button>
+      <span class="msg" id="mFicha"></span>
+      <div class="dir"><button type="button" class="ghost" id="fCancelar">Cancelar</button><button type="button" id="fSalvar">Salvar ficha</button></div>
+    </div>
+  </form>
+</dialog>
+
+<datalist id="dlMot"><option>Produto não recebido</option><option>Atraso na entrega</option><option>Recusa na entrega</option><option>Produto com defeito</option><option>Produto errado ou faltando</option><option>Troca</option><option>Devolução / reembolso</option><option>Cancelamento</option><option>Endereço</option><option>Furo de estoque</option><option>Lentes</option><option>Atendimento</option><option>Cobrança</option></datalist>
+<datalist id="dlCan"><option>Cliente não quis aguardar</option><option>Sem previsão de reposição</option><option>Produto descontinuado</option><option>Cliente trocou por outro produto</option><option>Prazo estourado</option></datalist>
+
+<script>
+{
+/* ===== Configuração ===== */
+const API = 'COLE_AQUI_O_LINK_DO_APPS_SCRIPT'; // link do app do Apps Script "Saint Center · Customer SG" (termina em /exec) — veja customer/servidor/Codigo.gs
+const SC_API = 'https://script.google.com/macros/s/AKfycbyWR9ceeCuNbgk_yjyzn-8mCQwCgpSVpFrn3gvsS2HGniMxP14pNNmVIRXLGqP8_F3g/exec';
+const SC_CENTER = 'https://saintgermainb-hub.github.io/saintcenter/';
+
+/* ===== Utilidades ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const pad = n => String(n).padStart(2,'0');
+const isoD = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const isoHoje = () => isoD(new Date());
+const br = iso => iso ? String(iso).slice(0,10).split('-').reverse().join('/') : '';
+const somaDias = (iso, n) => { const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return isoD(d); };
+const hora = em => { try{ return new Date(em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(_){ return ''; } };
+const int = v => { const n = parseInt(v,10); return isNaN(n) || n < 0 ? 0 : n; };
+const dinheiro = v => { if(typeof v === 'number') return v; const s = String(v||'').replace(/[^\d,.-]/g,''); const n = parseFloat(s.includes(',') ? s.replace(/\./g,'').replace(',','.') : s); return isNaN(n) ? 0 : n; };
+const brl = n => (Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const brlIn = n => n ? Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '';
+const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const ST = { andamento:'Em andamento', ganho:'Ganho', perda:'Perda' };
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function msg(el, texto, tipo){ const m=$(el); if(!m) return; m.textContent=texto||''; m.className='msg'+(texto&&tipo?' '+tipo:''); }
+let tToast; function toast(t){ let el = document.querySelector('.toast'); if(!el){ el = document.createElement('div'); el.className='toast'; el.setAttribute('role','status'); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(tToast); tToast = setTimeout(() => el.hidden = true, 2600); }
+
+const S = { token:'', eu:null, admin:false, ia:false, data:isoHoje(), aba:'', dia:null, salvo:'', proc:null, rasc:[], per:'7', pn:null, filtro:'andamento' };
+
+async function call(fn, ...args){
+  if(/COLE_AQUI/.test(API)) throw new Error('O servidor do Customer SG ainda não foi configurado (link do Apps Script em customer/index.html).');
+  const corpo = JSON.stringify({fn, args:[S.token, ...args]});
+  let ult;
+  for(let t=0;t<3;t++){
+    try{
+      const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:corpo});
+      const j = await r.json();
+      if(!j.ok){
+        const er = Object.assign(new Error(j.erro||'Erro inesperado.'),{servidor:true});
+        if(/grava[cç][oõ]es agora/i.test(er.message) && t<2){ ult=er; await new Promise(ok=>setTimeout(ok,1500+Math.random()*1500)); continue; }
+        if(/sess[aã]o expirou/i.test(er.message)){ try{ if(window.parent!==window) window.parent.postMessage({saintCenter:'sessao-expirou'}, location.origin); }catch(_){} }
+        throw er;
+      }
+      return j.resultado;
+    }catch(e){ if(e.servidor) throw e; ult=e; await new Promise(ok=>setTimeout(ok,1200)); }
+  }
+  throw (ult && ult.servidor) ? ult : new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.');
+}
+async function callSC(fn, ...args){
+  const r = await fetch(SC_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[S.token,...args]})});
+  const j = await r.json(); if(!j.ok) throw new Error(j.erro||'Erro'); return j.resultado;
+}
+function bloqueio(tit, txt, link){
+  $('app').hidden = true; $('barra').hidden = true; $('bloqueio').hidden = false;
+  $('bloqueio').innerHTML = `<b style="font-weight:400;font-size:18px">${esc(tit)}</b><br>${esc(txt)}${link?`<br><br><a href="${SC_CENTER}" target="_top">Abrir o Saint Center</a>`:''}`;
+}
+
+/* ===== Início ===== */
+(async function iniciar(){
+  try{ S.token = localStorage.getItem('sc-token') || ''; }catch(_){}
+  if(!S.token) return bloqueio('Entre pelo Saint Center','O Customer SG usa o mesmo login do Saint Center.', true);
+  const pDia = call('dia', S.data); pDia.catch(()=>{});
+  try{ const r = await call('iniciar'); Object.assign(S, { eu:r.eu, admin:r.admin, ia:r.ia }); }
+  catch(e){ return bloqueio('Não foi possível abrir', e.message, /sess[aã]o|acesso/i.test(e.message)); }
+  $('bloqueio').hidden = true; $('app').hidden = false;
+  $('quem').textContent = S.eu.nome + (S.admin ? ' · Administração' : '');
+  $('data').value = S.data;
+  const abas = [['dia','Lançar o dia'],['proc','Processos']];
+  if(S.admin) abas.push(['painel','Painel']);
+  abas.push(['jor','Jornada do cliente']);
+  if(S.admin) abas.push(['cfg','Configurar']);
+  $('abas').innerHTML = abas.map(([k,t]) => `<button type="button" role="tab" data-aba="${k}">${t}</button>`).join('');
+  let pref = ''; try{ pref = localStorage.getItem('csg-aba') || ''; }catch(_){}
+  irAba(abas.some(a => a[0]===pref) ? pref : 'dia');
+  carregarProcessos();
+  try{ receberDia(await pDia); }catch(e){ msg('mDia', e.message, 'erro'); }
+})();
+
+$('abas').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if(b) irAba(b.dataset.aba); });
+function irAba(k){
+  S.aba = k; try{ localStorage.setItem('csg-aba', k); }catch(_){}
+  document.querySelectorAll('#abas button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba===k)));
+  $('pDia').hidden = k!=='dia'; $('pProc').hidden = k!=='proc'; $('pPainel').hidden = k!=='painel'; $('pJor').hidden = k!=='jor'; $('pCfg').hidden = k!=='cfg';
+  $('barra').hidden = k!=='dia';
+  $('datas').style.visibility = (k==='dia' || k==='painel') ? 'visible' : 'hidden';
+  if(k==='proc') desenharProcessos();
+  if(k==='painel') carregarPainel();
+  if(k==='jor') abrirJornada();
+  if(k==='cfg') carregarCfg();
+}
+
+/* ===== Data ===== */
+function mudarData(d){
+  if(S.aba==='dia' && mudou() && !confirmar('Há mudanças não salvas neste dia. Trocar de dia mesmo assim?')) { $('data').value = S.data; return; }
+  S.data = d; $('data').value = d;
+  if(S.aba==='painel') carregarPainel(); else carregarDia();
+}
+let confirmado = false;
+function confirmar(t){ // sem diálogos do navegador: o segundo clique confirma
+  if(confirmado){ confirmado = false; return true; }
+  confirmado = true; msg('mDia', t + ' (clique de novo para confirmar)', 'erro'); setTimeout(() => confirmado = false, 5000); return false;
+}
+$('data').addEventListener('change', () => { if($('data').value) mudarData($('data').value); });
+$('dAnt').onclick = () => mudarData(somaDias(S.data,-1));
+$('dProx').onclick = () => mudarData(somaDias(S.data,1));
+$('dHoje').onclick = () => mudarData(isoHoje());
+
+/* ===== Lançar o dia ===== */
+const vazioDia = () => ({ ra:[], procon:[], furos:{ total:'', enviados:'', cancelados:'', pendentes:'', motivos:[] }, obs:'' });
+const limparFlags = o => JSON.stringify(o, (k,v) => k === '_novo' ? undefined : v);
+const mudou = () => S.dia && (limparFlags(S.dia) !== S.salvo || S.rasc.length > 0);
+async function carregarDia(){
+  S.dia = vazioDia(); S.rasc = []; S.salvo = limparFlags(S.dia); desenharDia(); msg('mDia','Carregando…');
+  try{ receberDia(await call('dia', S.data)); }catch(e){ msg('mDia', e.message, 'erro'); }
+}
+function receberDia(d){
+  S.dia = vazioDia();
+  if(d){ S.dia.ra = d.ra || []; S.dia.procon = d.procon || []; S.dia.obs = d.obs || '';
+    const f = d.furos || {}, tem = f.total||f.enviados||f.cancelados||f.pendentes; ['total','enviados','cancelados','pendentes'].forEach(k => S.dia.furos[k] = tem ? String(f[k]||0) : '');
+    S.dia.furos.motivos = (f.motivos || []).map(m => ({ motivo:m.motivo, qtd:String(m.qtd) })); }
+  S.salvo = limparFlags(S.dia);
+  msg('mDia', d && d._em ? `Salvo às ${hora(d._em)}${br(d._em.slice(0,10))!==br(S.data)?' de '+br(d._em):''}.` : `Dia ${br(S.data)} ainda não salvo.`, d && d._em ? 'ok' : '');
+  desenharDia();
+}
+const sel = (v, attrs, ops, vazio) => `<select ${attrs}>${vazio!=null?`<option value="">${vazio}</option>`:''}${ops.map(o => { const [k,t] = Array.isArray(o)?o:[o,o]; return `<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`; }).join('')}</select>`;
+const inp = (rot, lst, i, f, v, extra='') => `<label>${rot}<input data-l="${lst}" data-i="${i}" data-f="${f}" value="${esc(v)}" autocomplete="off" ${extra}></label>`;
+const tirar = (lst, i) => `<button type="button" class="x" data-del="${lst}" data-i="${i}" aria-label="Remover">×</button>`;
+const listas = () => ({ ra:S.dia.ra, procon:S.dia.procon, mc:S.dia.furos.motivos });
+
+function desenharDia(){
+  const D = S.dia;
+  $('tRa').textContent = D.ra.length; $('tPc').textContent = D.procon.length;
+  $('lRa').innerHTML = D.ra.length ? D.ra.map((r,i) => `<div class="lin l-ra${r._novo?' novo':''}">
+    ${inp('Cliente','ra',i,'cliente',r.cliente)}${inp('Pedido','ra',i,'pedido',r.pedido)}${inp('Motivo','ra',i,'motivo',r.motivo,'list="dlMot"')}
+    <label>Falou com o suporte antes?${sel(r.suporte,`data-l="ra" data-i="${i}" data-f="suporte"`,[['sim','Sim'],['nao','Não']],'—')}</label>${tirar('ra',i)}</div>`).join('')
+    : '<div class="vazio">Nenhum RA lançado neste dia.</div>';
+  $('lPc').innerHTML = D.procon.length ? D.procon.map((r,i) => `<div class="lin l-pc${r._novo?' novo':''}">
+    ${inp('Cliente','procon',i,'cliente',r.cliente)}${inp('Pedido','procon',i,'pedido',r.pedido)}
+    <label>Estado${sel(r.uf,`data-l="procon" data-i="${i}" data-f="uf"`,UFS,'UF')}</label>${inp('Motivo','procon',i,'motivo',r.motivo,'list="dlMot"')}${tirar('procon',i)}</div>`).join('')
+    : '<div class="vazio">Nenhum Procon lançado neste dia.</div>';
+  ['total','enviados','cancelados','pendentes'].forEach(k => { const el = document.querySelector(`[data-furo="${k}"]`); if(document.activeElement !== el) el.value = D.furos[k]; });
+  $('lMc').innerHTML = D.furos.motivos.length ? D.furos.motivos.map((m,i) => `<div class="lin l-mc${m._novo?' novo':''}">
+    ${inp('Motivo','mc',i,'motivo',m.motivo,'list="dlCan"')}${inp('Quantidade','mc',i,'qtd',m.qtd,'type="number" min="0" inputmode="numeric"')}${tirar('mc',i)}</div>`).join('')
+    : '<div class="mut" style="margin-top:6px">Sem motivos lançados.</div>';
+  if(!$('obs').matches(':focus')) $('obs').value = D.obs;
+  [D.ra, D.procon, D.furos.motivos].forEach(l => l.forEach(x => delete x._novo));
+  desenharProcDia(); conferir();
+}
+function conferir(){
+  const f = S.dia.furos, a = [];
+  const soma = int(f.enviados) + int(f.cancelados) + int(f.pendentes);
+  if(f.total !== '' && soma !== int(f.total)) a.push(`Enviados + cancelados + pendentes = ${soma}, mas os furos do dia são ${int(f.total)}.`);
+  const mot = f.motivos.reduce((s,m) => s + int(m.qtd), 0);
+  if(int(f.cancelados) && mot !== int(f.cancelados)) a.push(`Os motivos somam ${mot} de ${int(f.cancelados)} cancelamento(s).`);
+  $('fAlerta').hidden = !a.length; $('fAlerta').textContent = a.join(' ');
+  $('tRa').textContent = S.dia.ra.length; $('tPc').textContent = S.dia.procon.length;
+  if(mudou()) msg('mDia', 'Há mudanças não salvas.', '');
+}
+$('pDia').addEventListener('click', e => {
+  const a = e.target.closest('[data-add]'), d = e.target.closest('[data-del]');
+  if(a){ const l = a.dataset.add; listas()[l].push(l==='ra'?{cliente:'',pedido:'',motivo:'',suporte:''}:l==='procon'?{cliente:'',pedido:'',uf:'',motivo:''}:{motivo:'',qtd:''}); desenharDia();
+    const ult = $( l==='ra'?'lRa':l==='procon'?'lPc':'lMc').querySelector('.lin:last-child input'); if(ult) ult.focus(); }
+  if(d){ listas()[d.dataset.del].splice(+d.dataset.i,1); desenharDia(); }
+});
+$('pDia').addEventListener('input', e => {
+  const t = e.target;
+  if(t.dataset.l){ listas()[t.dataset.l][+t.dataset.i][t.dataset.f] = t.value; conferir(); }
+  else if(t.dataset.furo){ S.dia.furos[t.dataset.furo] = t.value; conferir(); }
+  else if(t.id === 'obs'){ S.dia.obs = t.value; conferir(); }
+});
+$('pDia').addEventListener('change', e => { const t = e.target; if(t.tagName==='SELECT' && t.dataset.l){ listas()[t.dataset.l][+t.dataset.i][t.dataset.f] = t.value; conferir(); } });
+
+$('dSalvar').onclick = async () => {
+  const D = JSON.parse(limparFlags(S.dia));
+  if(D.ra.some(r => (r.motivo||r.pedido||r.cliente) && !r.suporte)) return msg('mDia','Informe em cada RA se o cliente falou com o suporte antes.','erro');
+  if(D.procon.some(r => (r.motivo||r.pedido||r.cliente) && !r.uf)) return msg('mDia','Informe o estado de cada Procon.','erro');
+  $('dSalvar').disabled = true; msg('mDia','Salvando…');
+  try{
+    for(let i = 0; i < S.rasc.length; ){
+      const p = await call('salvarProcesso', S.rasc[i]); guardarProc(p); S.rasc.splice(i,1);
+    }
+    const r = await call('salvarDia', S.data, D);
+    S.salvo = limparFlags(S.dia); desenharProcDia();
+    msg('mDia', `Dia ${br(S.data)} salvo às ${hora(r._em)}.`, 'ok'); toast('Dia salvo');
+  }catch(e){ msg('mDia', e.message, 'erro'); desenharProcDia(); }
+  $('dSalvar').disabled = false;
+};
+window.addEventListener('beforeunload', e => { if(mudou()){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ----- Jogue aqui ----- */
+let IMGS = [];
+function mostrarImgs(){ $('jImgs').innerHTML = IMGS.map((f,i) => `<span>${esc(f.name || 'print')}<button type="button" class="ghost" data-rmimg="${i}" aria-label="Tirar">×</button></span>`).join(''); }
+$('jImgs').onclick = e => { const b = e.target.closest('[data-rmimg]'); if(b){ IMGS.splice(+b.dataset.rmimg,1); mostrarImgs(); } };
+function pegarImgs(fs){ [...fs].filter(f => /^image\//.test(f.type)).slice(0, 4 - IMGS.length).forEach(f => IMGS.push(f)); mostrarImgs(); }
+$('jArq').onchange = e => { pegarImgs(e.target.files); e.target.value=''; };
+$('jTxt').addEventListener('paste', e => { const fs = [...((e.clipboardData && e.clipboardData.files) || [])]; if(fs.some(f => /^image\//.test(f.type))){ e.preventDefault(); pegarImgs(fs); } });
+document.querySelector('.joga').addEventListener('dragover', e => e.preventDefault());
+document.querySelector('.joga').addEventListener('drop', e => { e.preventDefault(); pegarImgs(e.dataTransfer.files); });
+async function paraB64(f){ // reduz o print para mandar leve
+  const img = await createImageBitmap(f); const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+  const g = c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+  return { tipo:'image/jpeg', b64: c.toDataURL('image/jpeg', .85).split(',')[1] };
+}
+async function organizar(texto, imgs){
+  const b64 = []; for(const f of imgs) b64.push(await paraB64(f));
+  return call('organizar', texto, b64);
+}
+$('jOrganizar').onclick = async () => {
+  const t = $('jTxt').value.trim();
+  if(!t && !IMGS.length) return msg('mJ','Cole o texto ou anexe um print primeiro.','erro');
+  $('jOrganizar').disabled = true; msg('mJ','Organizando… (alguns segundos)');
+  try{
+    const o = await organizar(t, IMGS);
+    const n = juntar(o);
+    const partes = [n.pr && `${n.pr} processo(s)`, n.ra && `${n.ra} RA(s)`, n.pc && `${n.pc} Procon(s)`, n.f && 'furos de estoque'].filter(Boolean);
+    desenharDia();
+    if(partes.length){ msg('mJ', `Organizei ${partes.join(', ')}. Confira abaixo e clique em Salvar o dia.`, 'ok'); $('jTxt').value=''; IMGS=[]; mostrarImgs();
+      const alvo = document.querySelector('#pDia .novo'); if(alvo) alvo.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+    else msg('mJ','Não encontrei RA, Procon, furo ou processo nesse texto.','erro');
+  }catch(e){ msg('mJ', e.message, 'erro'); }
+  $('jOrganizar').disabled = false;
+};
+const chaveProc = p => (String(p.cpf||'').replace(/\D/g,'')) || (String(p.numero||'').replace(/\D/g,'')) || norm(p.cliente).replace(/[^a-z ]/g,'');
+function juntar(o){
+  const n = { ra:0, pc:0, pr:0, f:false };
+  (o.ra||[]).forEach(r => { S.dia.ra.push(Object.assign({cliente:'',pedido:'',motivo:'',suporte:''}, r, {_novo:1})); n.ra++; });
+  (o.procon||[]).forEach(r => { S.dia.procon.push(Object.assign({cliente:'',pedido:'',uf:'',motivo:''}, r, {_novo:1})); n.pc++; });
+  const f = o.furos;
+  if(f && (f.total||f.enviados||f.cancelados||f.pendentes)){
+    ['total','enviados','cancelados','pendentes'].forEach(k => S.dia.furos[k] = String(f[k]||0));
+    (f.motivos||[]).forEach(m => { const ex = S.dia.furos.motivos.find(x => norm(x.motivo)===norm(m.motivo)); if(ex) ex.qtd = String(int(ex.qtd)+int(m.qtd)); else S.dia.furos.motivos.push({motivo:m.motivo, qtd:String(m.qtd), _novo:1}); });
+    n.f = true;
+  }
+  (o.processos||[]).forEach(p => { if(!p.entrada) p.entrada = S.data; juntarProc(p); n.pr++; });
+  return n;
+}
+function juntarProc(p){ // mesmo cliente/CPF/nº: completa a ficha que já existe em vez de duplicar
+  const k = chaveProc(p);
+  const ex = k && (S.rasc.find(x => chaveProc(x) === k) || (S.proc||[]).find(x => chaveProc(x) === k));
+  if(ex){
+    const alvo = S.rasc.includes(ex) ? ex : JSON.parse(JSON.stringify(ex));
+    Object.keys(p).forEach(c => { if(p[c] && !alvo[c]) alvo[c] = p[c]; });
+    if(!S.rasc.includes(alvo)) S.rasc.push(alvo);
+  } else S.rasc.push(Object.assign({ status:'andamento' }, p));
+}
+
+/* ----- processos do dia ----- */
+function desenharProcDia(){
+  const salvos = (S.proc||[]).filter(p => p.entrada === S.data && !S.rasc.some(r => r.id && r.id === p.id));
+  const cards = S.rasc.map((p,i) => cardProc(p, 'r'+i, true)).concat(salvos.map(p => cardProc(p, p.id, false)));
+  $('lPrDia').innerHTML = cards.length ? cards.join('') : '<div class="vazio">Nenhum processo com entrada neste dia. Use “Jogue aqui” ou “+ Novo processo”.</div>';
+}
+function cardProc(p, ref, rasc){
+  return `<button type="button" class="pcard${rasc?' rasc':''}" data-abre="${esc(ref)}">
+    <span><b>${esc(p.cliente || 'Sem nome')}</b><span class="mut" style="display:block">${esc([p.tribunal || (p.uf && 'Estado: ' + p.uf), p.causa ? 'causa ' + brl(dinheiro(p.causa)) : '', p.motivo].filter(Boolean).join(' · ') || 'Abra para completar a ficha')}</span></span>
+    <span style="display:flex;gap:8px;align-items:center">${rasc ? '<span class="pill">Conferir · salva com o dia</span>' : `<span class="pill ${esc(p.status)}">${ST[p.status]||''}</span>`}<span class="k">Abrir ›</span></span></button>`;
+}
+$('lPrDia').onclick = e => { const b = e.target.closest('[data-abre]'); if(!b) return; const r = b.dataset.abre;
+  if(r[0]==='r' && /^r\d+$/.test(r)) abrirFicha(S.rasc[+r.slice(1)], { rasc:+r.slice(1) }); else abrirFicha((S.proc||[]).find(p => p.id === r)); };
+$('dNovoProc').onclick = () => abrirFicha({ entrada:S.data, status:'andamento' });
+
+/* ===== Processos ===== */
+async function carregarProcessos(){
+  try{ S.proc = await call('processos'); }catch(e){ msg('mProc', e.message, 'erro'); S.proc = S.proc || []; }
+  if(S.aba==='proc') desenharProcessos();
+  desenharProcDia();
+}
+function guardarProc(p){ S.proc = (S.proc||[]).filter(x => x.id !== p.id).concat([p]); if(S.aba==='proc') desenharProcessos(); }
+function desenharProcessos(){
+  if(!S.proc){ $('pLista').innerHTML = '<div class="vazio">Carregando…</div>'; return; }
+  const P = S.proc;
+  $('stCards').innerHTML = ['andamento','ganho','perda'].map(k => { const l = P.filter(p => p.status===k);
+    return `<button type="button" class="st-card" data-filtro="${k}" aria-pressed="${S.filtro===k}"><span class="k">${ST[k]}</span><div class="v">${l.length}</div>
+      <div class="mut">Causas ${brl(l.reduce((s,p)=>s+dinheiro(p.causa),0))}<br>Pedidos ${brl(l.reduce((s,p)=>s+dinheiro(p.pedidoValor),0))}</div></button>`; }).join('');
+  const q = norm($('pBusca').value), qd = q.replace(/\D/g,'');
+  let l = P.filter(p => !S.filtro || p.status === S.filtro);
+  if(q) l = P.filter(p => norm([p.cliente,p.pedido,p.numero,p.tribunal,p.motivo].join(' ')).includes(q) || (qd.length >= 3 && String(p.cpf||'').replace(/\D/g,'').includes(qd)));
+  l.sort((a,b) => String(b.entrada||'').localeCompare(String(a.entrada||'')));
+  $('pLista').innerHTML = l.length ? `<table class="tab"><thead><tr><th>Entrada</th><th>Cliente</th><th>Estado</th><th>Motivo</th><th class="n">Pedido</th><th class="n">Causa</th><th>Status</th></tr></thead><tbody>
+    ${l.map(p => `<tr data-id="${esc(p.id)}" tabindex="0"><td class="esc">${esc(br(p.entrada))}</td>
+      <td>${esc(p.cliente||'Sem nome')}<span class="sub">${esc([p.cpf && 'CPF ' + p.cpf, p.pede].filter(Boolean).join(' · '))}</span></td>
+      <td class="esc">${esc(p.uf||'—')}</td><td class="esc">${esc(p.motivo||'—')}</td>
+      <td class="n esc">${p.pedidoValor ? brl(p.pedidoValor) : '—'}</td><td class="n">${p.causa ? brl(p.causa) : '—'}</td>
+      <td><span class="pill ${esc(p.status)}">${ST[p.status]||''}</span></td></tr>`).join('')}</tbody></table>`
+    : `<div class="vazio">${q ? 'Nada encontrado nessa busca.' : `Nenhum processo ${S.filtro ? ST[S.filtro].toLowerCase() : ''}.`}</div>`;
+}
+$('stCards').onclick = e => { const b = e.target.closest('[data-filtro]'); if(!b) return; S.filtro = S.filtro === b.dataset.filtro ? '' : b.dataset.filtro; desenharProcessos(); };
+$('pBusca').oninput = desenharProcessos;
+$('pLista').onclick = e => { const tr = e.target.closest('tr[data-id]'); if(tr) abrirFicha(S.proc.find(p => p.id === tr.dataset.id)); };
+$('pLista').onkeydown = e => { if(e.key==='Enter'){ const tr = e.target.closest('tr[data-id]'); if(tr) abrirFicha(S.proc.find(p => p.id === tr.dataset.id)); } };
+$('pNovo').onclick = () => abrirFicha({ entrada:isoHoje(), status:'andamento' });
+
+/* ----- ficha ----- */
+const F = $('fProc'); let FICHA = null;
+F.elements.uf.innerHTML = '<option value="">—</option>' + UFS.map(u => `<option>${u}</option>`).join('');
+const CAMPOS = ['cliente','cpf','cidade','uf','pedido','pedidoValor','tribunal','entrada','numero','causa','motivo','pede','resumo','docs'];
+function abrirFicha(p, op){
+  if(!p) return;
+  FICHA = { p: JSON.parse(JSON.stringify(p)), op: op || {} };
+  const x = FICHA.p;
+  CAMPOS.forEach(c => F.elements[c].value = (c==='pedidoValor'||c==='causa') ? brlIn(dinheiro(x[c])) : (x[c] || ''));
+  $('fTitulo').textContent = x.cliente || 'Novo processo';
+  $('fK').textContent = x.id ? `Ficha do processo · cadastrado por ${x.criadoPor || '—'} em ${br(x.criadoEm)}` : (FICHA.op.rasc != null ? 'Organizado pelo sistema · confira' : 'Novo processo');
+  fStatus(x.status || 'andamento');
+  $('fColar').hidden = !!x.id || FICHA.op.rasc != null; $('fColarTxt').value = ''; msg('mColar','');
+  $('fExcluir').hidden = !(x.id && S.admin) && FICHA.op.rasc == null;
+  $('fExcluir').textContent = FICHA.op.rasc != null ? 'Descartar' : 'Excluir';
+  const h = x.historico || [];
+  $('fHistW').hidden = !h.length;
+  $('fHist').innerHTML = h.slice().reverse().map(i => `<li>${esc(br(i.em))} ${esc(hora(i.em))} · ${esc(i.por)} · ${esc(i.o)}</li>`).join('');
+  docsLink(); msg('mFicha',''); excluirOk = false;
+  $('dlg').showModal(); $('dlg').scrollTop = 0;
+}
+function fStatus(s){ FICHA.p.status = s; document.querySelectorAll('#fStatus button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st===s))); }
+$('fStatus').onclick = e => { const b = e.target.closest('[data-st]'); if(b) fStatus(b.dataset.st); };
+function docsLink(){ const v = F.elements.docs.value.trim(); $('fAbrirDocs').hidden = !/^https:\/\//i.test(v); $('fAbrirDocs').href = /^https:\/\//i.test(v) ? v : '#'; }
+F.elements.docs.oninput = docsLink;
+F.elements.cliente.oninput = () => $('fTitulo').textContent = F.elements.cliente.value || 'Novo processo';
+function lerFicha(){ const o = Object.assign({}, FICHA.p); CAMPOS.forEach(c => o[c] = F.elements[c].value.trim()); return o; }
+$('fCancelar').onclick = () => $('dlg').close();
+$('fColarBtn').onclick = async () => {
+  const t = $('fColarTxt').value.trim(); if(!t) return msg('mColar','Cole a mensagem primeiro.','erro');
+  $('fColarBtn').disabled = true; msg('mColar','Lendo…');
+  try{
+    const o = await organizar(t, []); const p = (o.processos||[])[0];
+    if(!p){ msg('mColar','Não encontrei um processo nesse texto.','erro'); }
+    else { CAMPOS.forEach(c => { if(p[c] && !F.elements[c].value.trim()) F.elements[c].value = (c==='pedidoValor'||c==='causa') ? brlIn(dinheiro(p[c])) : p[c]; });
+      if(p.status && p.status !== 'andamento') fStatus(p.status);
+      $('fTitulo').textContent = F.elements.cliente.value || 'Novo processo'; docsLink(); msg('mColar','Ficha preenchida. Confira e salve.','ok'); }
+  }catch(e){ msg('mColar', e.message, 'erro'); }
+  $('fColarBtn').disabled = false;
+};
+$('fSalvar').onclick = async () => {
+  const o = lerFicha();
+  if(!o.cliente && !o.numero) return msg('mFicha','Informe o nome do cliente ou o nº do processo.','erro');
+  if(FICHA.op.rasc != null){ S.rasc[FICHA.op.rasc] = o; $('dlg').close(); desenharProcDia(); conferir(); toast('Ficha conferida — salva junto com o dia'); return; }
+  $('fSalvar').disabled = true; msg('mFicha','Salvando…');
+  try{ const p = await call('salvarProcesso', o); guardarProc(p); desenharProcDia(); $('dlg').close(); toast('Ficha salva'); }
+  catch(e){ msg('mFicha', e.message, 'erro'); }
+  $('fSalvar').disabled = false;
+};
+let excluirOk = false;
+$('fExcluir').onclick = async () => {
+  if(FICHA.op.rasc != null){ S.rasc.splice(FICHA.op.rasc,1); $('dlg').close(); desenharProcDia(); conferir(); return; }
+  if(!excluirOk){ excluirOk = true; $('fExcluir').textContent = 'Confirmar exclusão'; return; }
+  try{ await call('excluirProcesso', FICHA.p.id); S.proc = S.proc.filter(p => p.id !== FICHA.p.id); $('dlg').close(); desenharProcessos(); desenharProcDia(); toast('Processo excluído'); }
+  catch(e){ msg('mFicha', e.message, 'erro'); }
+};
+
+/* ===== Painel ===== */
+document.querySelectorAll('#pnPer button').forEach(b => b.onclick = () => { S.per = b.dataset.per; carregarPainel(); });
+function periodo(){
+  const fim = S.data, d = new Date(fim+'T12:00:00');
+  if(S.per === 'mes'){ const ini = fim.slice(0,8)+'01', fimM = isoD(new Date(d.getFullYear(), d.getMonth()+1, 0));
+    return { ini, fim:fimM, pIni:isoD(new Date(d.getFullYear(), d.getMonth()-1, 1)), pFim:isoD(new Date(d.getFullYear(), d.getMonth(), 0)), gIni:ini, gFim:fimM, nome:'mês anterior' }; }
+  const n = +S.per, ini = somaDias(fim, -(n-1)), pFim = somaDias(ini,-1);
+  return { ini, fim, pIni:somaDias(pFim, -(n-1)), pFim, gIni:somaDias(fim, -(Math.max(n,14)-1)), gFim:fim, nome: n===1 ? 'dia anterior' : `${n} dias anteriores` };
+}
+async function carregarPainel(){
+  document.querySelectorAll('#pnPer button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.per===S.per)));
+  const T = periodo(), d = new Date(T.fim+'T12:00:00');
+  const ini6 = isoD(new Date(d.getFullYear(), d.getMonth()-5, 1));
+  const de = [T.pIni, T.gIni, ini6].sort()[0];
+  msg('mPn','Carregando…');
+  try{ S.pn = await call('painel', de, T.fim); S.proc = S.pn.processos; msg('mPn',''); desenharPainel(); }
+  catch(e){ msg('mPn', e.message, 'erro'); }
+}
+const entre = (a,b) => S.pn.dias.filter(l => l.data >= a && l.data <= b);
+function metr(L){
+  const ra = L.flatMap(l => l.r.ra || []), pc = L.flatMap(l => l.r.procon || []);
+  const f = { total:0, enviados:0, cancelados:0, pendentes:0 }, mot = [];
+  L.forEach(l => { const x = l.r.furos || {}; for(const k in f) f[k] += int(x[k]); (x.motivos||[]).forEach(m => mot.push([m.motivo, int(m.qtd)])); });
+  return { ra, pc, f, mot, raSup: ra.filter(r => r.suporte==='sim').length };
+}
+const procEntre = (a,b) => (S.pn.processos||[]).filter(p => p.entrada >= a && p.entrada <= b);
+const conta = arr => { const m = {}; arr.forEach(v => { const k = String(v||'').trim() || 'Sem motivo'; m[k] = (m[k]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
+const somaPor = arr => { const m = {}; arr.forEach(([k,q]) => { k = String(k||'').trim() || 'Sem motivo'; m[k] = (m[k]||0)+q; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
+const barras = (pares, vazio) => { if(!pares.length) return `<div class="mut">${vazio}</div>`; const mx = pares[0][1]||1;
+  return `<div class="hb">${pares.slice(0,8).map(([k,v]) => `<div class="hl"><span>${esc(k)}</span><span class="tr"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><b>${v}</b></div>`).join('')}</div>`; };
+function delta(c, p, nome){
+  const d = c - p; if(!d) return `<div class="delta igual">= igual ao ${nome}</div>`;
+  return `<div class="delta ${d>0?'sobe':'desce'}">${d>0?'▲ +':'▼ '}${d}${p?` (${d>0?'+':''}${Math.round(d/p*100)}%)`:''} vs ${nome}</div>`;
+}
+const tend = (c,p) => { const d = c-p; return !d ? '<span class="delta igual">Estável</span>' : `<span class="delta ${d>0?'sobe':'desce'}">${d>0?'▲ Subindo':'▼ Descendo'}${p?' '+(d>0?'+':'')+Math.round(d/p*100)+'%':''}</span>`; };
+let OBS = [];
+function grafico(svg, xs, ys){
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight; if(!W||!H) return;
+    const pl=26, pr=8, pt=10, pb=20, n=ys.length, mx=Math.max(1,...ys);
+    const x = i => pl + (n<2 ? 0 : i*(W-pl-pr)/(n-1)), y = v => pt + (H-pt-pb)*(1-v/mx);
+    const pts = ys.map((v,i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const tk = W < 360 ? [0,n-1] : [0,Math.floor((n-1)/2),n-1];
+    svg.innerHTML = `<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="#aea9b4"/>
+      <line x1="${pl}" x2="${W-pr}" y1="${pt}" y2="${pt}" stroke="#ebe9ee" stroke-dasharray="3 4"/>
+      <text x="${pl-6}" y="${pt+4}" text-anchor="end">${mx}</text><text x="${pl-6}" y="${H-pb+4}" text-anchor="end">0</text>
+      <polygon points="${x(0)},${H-pb} ${pts} ${x(n-1)},${H-pb}" fill="#f1f0f3"/>
+      <polyline points="${pts}" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+      ${ys.map((v,i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${n>20?1.8:2.8}" fill="#000"><title>${br(xs[i])}: ${v}</title></circle>`).join('')}
+      ${tk.map(i => `<text x="${x(i).toFixed(1)}" y="${H-4}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${xs[i].slice(8)}/${xs[i].slice(5,7)}</text>`).join('')}`;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(svg); OBS.push(ro);
+}
+function desenharPainel(){
+  OBS.forEach(o => o.disconnect()); OBS = [];
+  const T = periodo(), L = entre(T.ini, T.fim), D = metr(L), DP = metr(entre(T.pIni, T.pFim));
+  const PR = procEntre(T.ini, T.fim), PRp = procEntre(T.pIni, T.pFim);
+  const per = T.ini===T.fim ? br(T.ini) : br(T.ini)+' a '+br(T.fim);
+  $('pnSub').textContent = `${per} · ${L.length} lançamento(s) · setas comparam com o ${T.nome}`;
+  const pct = D.ra.length ? Math.round(D.raSup/D.ra.length*100) : 0;
+  const ufs = conta(D.pc.map(p => p.uf));
+  const dias = []; for(let d = T.gIni; d <= T.gFim; d = somaDias(d,1)) dias.push(d);
+  const SER = [['RAs por dia', d => metr(entre(d,d)).ra.length, D.ra.length, DP.ra.length],
+    ['Procons por dia', d => metr(entre(d,d)).pc.length, D.pc.length, DP.pc.length],
+    ['Furos de estoque por dia', d => metr(entre(d,d)).f.total, D.f.total, DP.f.total],
+    ['Processos novos por dia', d => procEntre(d,d).length, PR.length, PRp.length]];
+  const base = new Date(T.fim+'T12:00:00'), meses = [];
+  for(let k=5;k>=0;k--){ const a = new Date(base.getFullYear(), base.getMonth()-k, 1), b = new Date(base.getFullYear(), base.getMonth()-k+1, 0);
+    meses.push({ nome: MESES[a.getMonth()]+'/'+String(a.getFullYear()).slice(2), M: metr(entre(isoD(a), isoD(b))), P: procEntre(isoD(a), isoD(b)) }); }
+  const seta = (v,a) => a==null || v===a ? '' : v>a ? ' <span class="seta-s">▲</span>' : ' <span class="seta-d">▼</span>';
+  const quem = {}; L.forEach(l => { (quem[l.login] = quem[l.login] || { nome:l.nome, n:0, ra:0, pc:0, f:0 }); const q = quem[l.login]; q.n++; q.ra += (l.r.ra||[]).length; q.pc += (l.r.procon||[]).length; q.f += int((l.r.furos||{}).total); });
+  const P = S.pn.processos || [], cart = ['andamento','ganho','perda'].map(k => { const l = P.filter(p => p.status===k); return { k, n:l.length, c:l.reduce((s,p)=>s+dinheiro(p.causa),0) }; });
+  const obs = L.filter(l => (l.r.obs||'').trim());
+  $('pn').innerHTML = `
+  <div class="tiles">
+    <div class="tile"><span class="k">RAs que entraram</span><div class="v">${D.ra.length}</div><div class="d">${D.raSup} falaram com o suporte antes (${pct}%)</div>${delta(D.ra.length, DP.ra.length, T.nome)}</div>
+    <div class="tile"><span class="k">Procons</span><div class="v">${D.pc.length}</div><div class="d">${ufs.length ? ufs.slice(0,3).map(([u,n]) => esc(u)+' '+n).join(' · ') : 'Nenhum estado'}</div>${delta(D.pc.length, DP.pc.length, T.nome)}</div>
+    <div class="tile"><span class="k">Furos de estoque</span><div class="v">${D.f.total}</div><div class="d">${D.f.enviados} enviados · ${D.f.cancelados} cancelados · ${D.f.pendentes} pendentes</div>${delta(D.f.total, DP.f.total, T.nome)}</div>
+    <div class="tile"><span class="k">Processos novos</span><div class="v">${PR.length}</div><div class="d">Causas ${brl(PR.reduce((s,p)=>s+dinheiro(p.causa),0))}</div>${delta(PR.length, PRp.length, T.nome)}</div>
+  </div>
+  <div class="graf">${SER.map(([t,,c,p],j) => `<div class="gc"><div class="t"><h3>${t}</h3>${tend(c,p)}</div><div class="fig"><svg id="g${j}" role="img" aria-label="${t}"></svg></div></div>`).join('')}</div>
+  <div class="bloco"><div class="topo"><div><span class="k">Últimos 6 meses</span><h2>Subindo ou descendo</h2><div class="mut">▲ subiu · ▼ caiu em relação ao mês anterior</div></div></div>
+    <div class="scroll"><table class="tab"><thead><tr><th>Mês</th><th class="n">RAs</th><th class="n">% com suporte antes</th><th class="n">Procon</th><th class="n">Furos</th><th class="n">Cancelados</th><th class="n">Processos</th><th class="n">Valor das causas</th></tr></thead><tbody>
+    ${meses.map((m,k) => { const a = k ? meses[k-1] : null, M = m.M; return `<tr style="cursor:default"><td>${m.nome}</td><td class="n">${M.ra.length}${seta(M.ra.length, a&&a.M.ra.length)}</td><td class="n">${M.ra.length?Math.round(M.raSup/M.ra.length*100)+'%':'—'}</td>
+      <td class="n">${M.pc.length}${seta(M.pc.length, a&&a.M.pc.length)}</td><td class="n">${M.f.total}${seta(M.f.total, a&&a.M.f.total)}</td><td class="n">${M.f.cancelados}${seta(M.f.cancelados, a&&a.M.f.cancelados)}</td>
+      <td class="n">${m.P.length}${seta(m.P.length, a&&a.P.length)}</td><td class="n">${brl(m.P.reduce((s,p)=>s+dinheiro(p.causa),0))}</td></tr>`; }).join('')}</tbody></table></div></div>
+  <div class="duas">
+    <div class="bloco"><div class="topo"><div><span class="k">Reclame Aqui</span><h2>Motivos</h2></div></div>
+      <div class="mut">Falou com o suporte antes do RA? Sim ${D.raSup} · Não ${D.ra.filter(r=>r.suporte==='nao').length}</div>
+      <div class="split"><span style="width:${pct}%;background:#000"></span></div>
+      ${barras(conta(D.ra.map(r => r.motivo)), 'Nenhum RA no período.')}</div>
+    <div class="bloco"><div class="topo"><div><span class="k">Procon</span><h2>Por estado e motivo</h2></div></div>
+      ${barras(ufs, 'Nenhum Procon no período.')}<div style="height:14px"></div>${barras(conta(D.pc.map(p => p.motivo)), '')}</div>
+  </div>
+  <div class="duas">
+    <div class="bloco"><div class="topo"><div><span class="k">Furos de estoque</span><h2>${D.f.total ? Math.round(D.f.enviados/D.f.total*100) : 0}% enviados</h2></div></div>
+      <div class="split">${D.f.total ? `<span style="width:${D.f.enviados/D.f.total*100}%;background:var(--desce)"></span><span style="width:${D.f.cancelados/D.f.total*100}%;background:var(--sobe)"></span><span style="width:${D.f.pendentes/D.f.total*100}%;background:var(--warn)"></span>` : ''}</div>
+      <div class="mut" style="margin-bottom:12px">Enviados ${D.f.enviados} · Cancelados ${D.f.cancelados} · Pendentes ${D.f.pendentes}</div>
+      ${barras(somaPor(D.mot), 'Nenhum cancelamento com motivo.')}</div>
+    <div class="bloco"><div class="topo"><div><span class="k">Processos</span><h2>Carteira</h2></div><button type="button" class="ghost" data-ir="proc">Ver processos</button></div>
+      ${cart.map(c => `<div class="hl" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--soft)"><span><span class="pill ${c.k}">${ST[c.k]}</span></span><span>${c.n} · ${brl(c.c)}</span></div>`).join('')}
+      <div style="height:12px"></div>${barras(conta(PR.map(p => p.uf || '—')), 'Nenhum processo novo no período.')}</div>
+  </div>
+  <div class="bloco"><div class="topo"><div><span class="k">Quem lançou</span><h2>Lançamentos no período</h2></div></div>
+    ${Object.keys(quem).length ? `<table class="tab"><thead><tr><th>Pessoa</th><th class="n">Dias lançados</th><th class="n">RAs</th><th class="n">Procon</th><th class="n">Furos</th></tr></thead><tbody>
+      ${Object.values(quem).map(q => `<tr style="cursor:default"><td>${esc(q.nome)}</td><td class="n">${q.n}</td><td class="n">${q.ra}</td><td class="n">${q.pc}</td><td class="n">${q.f}</td></tr>`).join('')}</tbody></table>` : '<div class="vazio">Ninguém lançou neste período.</div>'}</div>
+  ${obs.length ? `<div class="bloco"><div class="topo"><div><span class="k">Observações</span></div></div>${obs.map(l => `<p style="margin:0 0 12px"><span class="k">${esc(l.nome)} · ${esc(br(l.data))}</span><br>${esc(l.r.obs)}</p>`).join('')}</div>` : ''}`;
+  SER.forEach(([,fn],j) => grafico($('g'+j), dias, dias.map(fn)));
+  S.pnRes = { T, D, DP, PR, PRp, cart, per };
+}
+$('pn').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if(b) irAba(b.dataset.ir); });
+$('pnCopiar').onclick = async () => {
+  if(!S.pnRes) return;
+  const { T, D, DP, PR, PRp, cart, per } = S.pnRes;
+  const vs = (c,p) => c===p ? '(igual)' : c>p ? `(▲ +${c-p})` : `(▼ ${c-p})`;
+  const top = pares => pares.slice(0,5).map(([k,v]) => `  • ${k}: ${v}`).join('\n') || '  • —';
+  const t = `*Customer SG · ${per}*\n_comparado com o ${T.nome}_\n\n*Reclame Aqui:* ${D.ra.length} ${vs(D.ra.length,DP.ra.length)} · ${D.raSup} falaram com o suporte antes\n${top(conta(D.ra.map(r=>r.motivo)))}\n\n*Procon:* ${D.pc.length} ${vs(D.pc.length,DP.pc.length)}\n${top(conta(D.pc.map(p=>(p.uf||'—')+' · '+(p.motivo||'Sem motivo'))))}\n\n*Furos de estoque:* ${D.f.total} ${vs(D.f.total,DP.f.total)} · enviados ${D.f.enviados} · cancelados ${D.f.cancelados} · pendentes ${D.f.pendentes}\n${top(somaPor(D.mot))}\n\n*Processos novos:* ${PR.length} ${vs(PR.length,PRp.length)}\n${PR.map(p => `  • ${p.cliente||'Sem nome'} · ${p.uf||'—'} · pedido ${brl(p.pedidoValor)} · causa ${brl(p.causa)} · ${p.motivo||'Sem motivo'}`).join('\n') || '  • —'}\n\n*Carteira:* ${cart.map(c => `${ST[c.k]} ${c.n} (${brl(c.c)})`).join(' · ')}`;
+  try{ await navigator.clipboard.writeText(t); toast('Resumo copiado'); }catch(_){ toast('Não consegui copiar'); }
+};
+
+/* ===== Jornada do cliente (mesma tela da Agenda) ===== */
+let RADAR = null, OUV = {}, FR = null;
+const copia = o => JSON.parse(JSON.stringify(o));
+const docsDe = col => Object.entries((RADAR && RADAR[col]) || {}).map(([id, d]) => ({ id, data: () => copia(d) }));
+function avisarRadar(){ Object.keys(OUV).forEach(col => (OUV[col]||[]).forEach(cb => { try{ cb({ metadata:{ fromCache:false }, docs:docsDe(col) }); }catch(_){} })); }
+const uidR = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+async function gravarRadar(col, id, dados){
+  const ant = RADAR[col][id];
+  if(dados == null) delete RADAR[col][id]; else RADAR[col][id] = copia(dados);
+  avisarRadar();
+  try{ await call('radarGravar', col, id, dados == null ? null : dados); }
+  catch(e){ if(ant) RADAR[col][id] = ant; else delete RADAR[col][id]; avisarRadar(); toast(e.message); throw e; }
+}
+window.SG_radar = {
+  db(){
+    OUV = {};
+    return {
+      collection: col => ({
+        onSnapshot(cb){ (OUV[col] = OUV[col] || []).push(cb); if(RADAR) setTimeout(() => { try{ cb({ metadata:{ fromCache:false }, docs:docsDe(col) }); }catch(_){} }, 0); return () => { OUV[col] = (OUV[col]||[]).filter(x => x !== cb); }; },
+        async add(d){ const id = uidR(); await gravarRadar(col, id, d); return { id }; }
+      }),
+      doc(path){ const i = String(path).indexOf('/'), col = path.slice(0,i), id = path.slice(i+1);
+        return {
+          async set(d){ await gravarRadar(col, id, d); },
+          async update(d){ const at = RADAR[col][id]; if(!at) throw new Error('não existe'); await gravarRadar(col, id, Object.assign(copia(at), d)); },
+          async delete(){ await gravarRadar(col, id, null); }
+        }; }
+    };
+  },
+  altura(h){ if(FR && h) FR.style.height = Math.max(640, Math.ceil(h) + 4) + 'px'; }
+};
+async function abrirJornada(){
+  $('jorPuxar').hidden = !S.admin;
+  if(!FR){
+    FR = document.createElement('iframe'); FR.id = 'frJornada'; FR.title = 'Jornada do cliente';
+    try{ RADAR = await call('radarLer'); }catch(e){ $('jorSub').textContent = e.message; RADAR = { empresas:{}, snapshots:{}, jornada:{} }; }
+    FR.src = '../agenda/radar.html?v=1&sc=1'; $('jorCaixa').appendChild(FR);
+    if(S.admin) puxarDaAgenda(true); // traz o que mudou na Agenda
+  }
+  jorInfo();
+}
+function jorInfo(){ $('jorSub').textContent = 'A mesma tela da Agenda Coordenação: Saint Germain x concorrentes.' + (RADAR && RADAR.daAgendaEm ? ` Atualizada com a Agenda em ${br(RADAR.daAgendaEm)} às ${hora(RADAR.daAgendaEm)}.` : ''); }
+async function puxarDaAgenda(silencioso){
+  if(!S.admin) return;
+  $('jorPuxar').disabled = true;
+  try{
+    const s = await callSC('agendaLer');
+    const ag = s && s.dados ? JSON.parse(s.dados) : null;
+    const rd = ag && ag.radar;
+    if(!rd){ if(!silencioso) toast('Sua Agenda ainda não tem dados do radar.'); return; }
+    const r = await call('radarImportar', { empresas:rd.empresas||{}, snapshots:rd.snapshots||{}, jornada:rd.jornada||{} });
+    if(r.atualizados || !silencioso){ RADAR = await call('radarLer'); avisarRadar(); jorInfo(); }
+    if(!silencioso) toast(r.atualizados ? `${r.atualizados} registro(s) trazidos da Agenda` : 'Já estava igual à Agenda');
+  }catch(e){ if(!silencioso) toast('Não consegui ler a Agenda: ' + e.message); }
+  finally{ $('jorPuxar').disabled = false; }
+}
+$('jorPuxar').onclick = () => puxarDaAgenda(false);
+
+/* ===== Configurar ===== */
+async function carregarCfg(){
+  try{ const c = await call('configLer'); $('cfgIa').textContent = c.ia ? 'Ligada: ' + c.ia + '.' : 'Ainda não ligada — o time não consegue usar o “Organizar”.'; }
+  catch(e){ msg('mCfg', e.message, 'erro'); }
+}
+async function salvarChave(k){
+  msg('mCfg','Salvando…');
+  try{ const c = await call('configChave', k); $('cfgIa').textContent = c.ia ? 'Ligada: ' + c.ia + '.' : 'Desligada.'; $('cfgChave').value=''; S.ia = !!c.ia; msg('mCfg','Chave salva.','ok'); }
+  catch(e){ msg('mCfg', e.message, 'erro'); }
+}
+$('cfgSalvar').onclick = () => { const k = $('cfgChave').value.trim(); if(!k) return msg('mCfg','Cole a chave primeiro.','erro'); salvarChave(k); };
+$('cfgAgenda').onclick = async () => {
+  msg('mCfg','Buscando na sua Agenda…');
+  try{ const s = await callSC('agendaLer'); const ag = s && s.dados ? JSON.parse(s.dados) : {}; const k = ag.ajustes && ag.ajustes.ia && ag.ajustes.ia.chave;
+    if(!k) return msg('mCfg','Sua Agenda não tem chave da inteligência salva.','erro'); salvarChave(String(k).trim()); }
+  catch(e){ msg('mCfg','Não consegui ler a Agenda: ' + e.message, 'erro'); }
+};
+}
+</script>
+</body>
+</html>
