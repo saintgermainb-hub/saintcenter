@@ -124,6 +124,19 @@ a.card:hover{border-color:var(--fg)}
 .linha .acoes{display:flex;gap:8px;justify-content:flex-end}
 .linha .acoes button{padding:8px 12px;font-size:10px}
 .hist .linha{grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)}
+.pes{width:100%;border-collapse:collapse;font-size:14px}
+.pes th{font-weight:400;text-align:left;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--g2);padding:10px 10px;border-bottom:1px solid var(--g3)}
+.pes td{padding:13px 10px;border-bottom:1px solid var(--g3);vertical-align:middle}
+.pes tbody tr{cursor:pointer}
+.pes tbody tr:hover td,.pes tbody tr:focus-visible td{background:#f6f5f7}
+.pes tbody tr:focus-visible{outline:1px solid var(--fg);outline-offset:-1px}
+.pes .nm{font-size:15px}
+.pes .lg{display:block;font-size:12px;color:var(--g2);margin-top:2px}
+.pes .em{color:var(--g1);overflow-wrap:anywhere}
+.pes .vai{width:28px;text-align:right;color:var(--g2)}
+.pes tr.off .nm,.pes tr.off td{color:var(--g3)}
+.pes .tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--g2);margin-left:8px}
+.pes .eq-vazia{color:var(--g3)}
 .sis .linha{grid-template-columns:minmax(0,1.4fr) minmax(0,1.8fr) 110px 210px}
 .sis .linha.oculto .nome,.sis .linha.oculto .mut{color:var(--g3)}
 textarea{font-family:var(--font);font-size:15px;border:1px solid var(--g3);background:var(--bg);color:var(--fg);padding:12px;border-radius:0;width:100%;resize:vertical;min-height:70px}
@@ -167,6 +180,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   .conteudo{padding:28px 16px 60px}
   .cab h2{font-size:24px}
   .linha,.hist .linha,.sis .linha{grid-template-columns:1fr;gap:8px}
+  .pes thead{display:none}.pes tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:12px 4px;border-bottom:1px solid var(--g3)}
+  .pes td{border:0;padding:2px 0}.pes td.cg,.pes td.eq,.pes td.em{grid-column:1;font-size:13px;color:var(--g1)}.pes td.vai{grid-column:2;grid-row:1}
   .linha.cabecalho{display:none}
   .linha .acoes{justify-content:flex-start}
   .grade2{grid-template-columns:1fr}
@@ -277,7 +292,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
           </div>
         </div>
         <div class="ferramentas">
-          <input id="busca" type="search" placeholder="Buscar por nome, login, cargo ou e-mail">
+          <input id="busca" type="search" placeholder="Buscar por nome, cargo, equipe ou e-mail">
+          <select id="filtroEquipe" style="width:auto" aria-label="Equipe"><option value="">Todas as equipes</option></select>
           <select id="filtroStatus" style="width:auto">
             <option value="ativos">Ativas</option><option value="inativos">Desativadas</option><option value="todos">Todas</option>
           </select>
@@ -754,36 +770,59 @@ $('fSenha').addEventListener('submit', async e => {
 /* ===== Pessoas e acessos ===== */
 async function carregarPessoas(){
   if(!S.pessoas.length) $('tabPessoas').innerHTML = `<div class="vazio">Carregando…</div>`;
+  carregarEquipes();
   try{ S.pessoas = await run('listarPessoas'); desenharPessoas(); }
   catch(er){ $('tabPessoas').innerHTML = `<div class="vazio">${esc(er.message)}</div>`; }
 }
+/* Equipe de cada pessoa = setor (e turno) cadastrado no sistema Acessos, ligado pelo nome. */
+const API_ACESSOS = 'https://script.google.com/macros/s/AKfycbwQPyL6HaJGebsEyQjYYmc6zqh4hLRFYrwD4fWBntIb6zAwH9YzUIVMlMosWojUa-U/exec';
+S.equipes = {};
+try{ S.equipes = JSON.parse(localStorage.getItem('sc-equipes') || '{}') || {}; }catch(_){}
+async function carregarEquipes(){
+  try{
+    const r = await fetch(API_ACESSOS, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ fn:'carregar', args:[S.token] }) });
+    const j = await r.json(); if(!j.ok) return;
+    const m = {};
+    ((j.resultado && j.resultado.posicoes) || []).forEach(p => {
+      const nome = norm(p.resp || ''); if(!nome || p.status === 'off') return;
+      const turno = ['turno','periodo','horario','turma','escala'].map(k => p[k]).find(Boolean);
+      const eq = [String(p.setor||'').trim(), String(turno||'').trim()].filter(Boolean).join(' · ');
+      if(eq && !m[nome]) m[nome] = eq;
+    });
+    S.equipes = m; try{ localStorage.setItem('sc-equipes', JSON.stringify(m)); }catch(_){}
+    if(S.pessoas.length) desenharPessoas();
+  }catch(_){}
+}
+const equipeDe = p => { const n = norm(p.nome); if(S.equipes[n]) return S.equipes[n];
+  const k = Object.keys(S.equipes).find(x => x.split(' ')[0] === n.split(' ')[0] && (x.startsWith(n) || n.startsWith(x))); return k ? S.equipes[k] : ''; };
 // Hierarquia fixa: Diretoria › Gerência › Coordenação › Supervisão › Líder › equipe
 const CARGOS_ORDEM = ['diret','geren','coord','superv','lider'];
 const rankCargo = c => { const n = norm(c).replace(/[^a-z]/g,''); const i = CARGOS_ORDEM.findIndex(k => n.startsWith(k)); return i<0 ? CARGOS_ORDEM.length : i; };
 function desenharPessoas(){
-  const q = norm($('busca').value), st = $('filtroStatus').value;
+  const q = norm($('busca').value), st = $('filtroStatus').value, fe = $('filtroEquipe').value;
+  const eqs = [...new Set(S.pessoas.map(equipeDe).filter(Boolean))].sort((a,b) => a.localeCompare(b,'pt-BR'));
+  $('filtroEquipe').innerHTML = '<option value="">Todas as equipes</option>' + eqs.map(e => `<option${e===fe?' selected':''}>${esc(e)}</option>`).join('') + `<option value="-"${fe==='-'?' selected':''}>Sem equipe</option>`;
   const lista = S.pessoas.filter(p => (st==='todos' || (st==='ativos') === p.ativo) &&
-    (!q || norm([p.nome,p.login,p.cargo,p.email].join(' ')).includes(q)))
+    (!fe || (fe==='-' ? !equipeDe(p) : equipeDe(p) === fe)) &&
+    (!q || norm([p.nome,p.login,p.cargo,p.email,equipeDe(p)].join(' ')).includes(q)))
     .sort((a,b) => rankCargo(a.cargo)-rankCargo(b.cargo) || String(a.nome).localeCompare(String(b.nome),'pt-BR',{sensitivity:'base'}));
   const pendentes = S.pessoas.filter(p => p.ativo && p.email && !p.ultimo);
   $('btnReenviarTodos').hidden = !pendentes.length;
   $('btnReenviarTodos').textContent = `Reenviar para quem não entrou (${pendentes.length})`;
   if(!lista.length){ $('tabPessoas').innerHTML = `<div class="vazio">Nenhuma pessoa encontrada.</div>`; return; }
-  $('tabPessoas').innerHTML = `<div class="linha cabecalho"><span class="k">Pessoa</span><span class="k">Sistemas</span><span class="k">Status</span><span></span></div>` +
-    lista.map(p => {
-      const chips = MODULOS.filter(m => p.perms[m.k]).map(m => `<span class="chip${p.perms[m.k]==='admin'?' forte':''}">${esc(m.nome)} · ${esc(m.niveis[p.perms[m.k]])}</span>`).join('')
-        + (p.centerAdmin ? `<span class="chip forte">Saint Center · Administração</span>` : '');
-      const ult = p.ultimo ? 'Último acesso ' + new Date(p.ultimo).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : (p.convitePendente ? 'Aguardando primeiro acesso' : 'Nunca entrou');
-      return `<div class="linha">
-        <div><div class="nome">${esc(p.nome)}</div><div class="mut">${esc(p.login)}${p.cargo?' · '+esc(p.cargo):''}</div><div class="mut">${esc(ult)}</div></div>
-        <div class="chips">${chips || '<span class="mut">Sem sistemas</span>'}</div>
-        <div class="status${p.ativo?'':' off'}">${p.ativo?'Ativa':'Desativada'}</div>
-        <div class="acoes">${p.email && p.ativo ? `<button type="button" class="ghost" data-reenviar="${esc(p.login)}" title="Envia uma senha temporária nova para ${esc(p.email)}">Reenviar senha</button>` : ''}<button type="button" class="ghost" data-editar="${esc(p.login)}">Editar</button></div>
-      </div>`;
-    }).join('');
+  $('tabPessoas').innerHTML = `<table class="pes"><thead><tr><th>Nome</th><th>Cargo</th><th>Equipe</th><th>E-mail</th><th></th></tr></thead><tbody>` +
+    lista.map(p => { const eq = equipeDe(p);
+      return `<tr data-editar="${esc(p.login)}" tabindex="0" class="${p.ativo?'':'off'}" title="Abrir acessos de ${esc(p.nome)}">
+        <td><span class="nm">${esc(p.nome)}</span>${p.ativo ? '' : '<span class="tag">desativada</span>'}${!p.ultimo && p.ativo ? '<span class="tag">não entrou</span>' : ''}<span class="lg">${esc(p.login)}</span></td>
+        <td class="cg">${esc(p.cargo || '—')}</td>
+        <td class="eq">${eq ? esc(eq) : '<span class="eq-vazia">—</span>'}</td>
+        <td class="em">${esc(p.email || '—')}</td>
+        <td class="vai" aria-hidden="true">›</td></tr>`; }).join('') + `</tbody></table>`;
 }
 $('busca').addEventListener('input', desenharPessoas);
 $('filtroStatus').addEventListener('change', desenharPessoas);
+$('filtroEquipe').addEventListener('change', desenharPessoas);
+$('tabPessoas').addEventListener('keydown', e => { if(e.key==='Enter'){ const t = e.target.closest('[data-editar]'); if(t) abrirPessoa(S.pessoas.find(p => p.login === t.dataset.editar)); } });
 $('tabPessoas').addEventListener('click', async e => {
   const r = e.target.closest('[data-reenviar]');
   if(r){
@@ -823,7 +862,7 @@ function abrirPessoa(p){
   S.editando = p;
   $('fPessoa').reset(); msg('mPessoa','');
   $('dpTitulo').textContent = p ? p.nome : 'Nova pessoa';
-  $('dpK').textContent = p ? 'Editar cadastro' : 'Cadastro';
+  $('dpK').textContent = p ? ['Acessos', p.cargo, equipeDe(p)].filter(Boolean).join(' · ') : 'Cadastro';
   $('dpNome').value = p ? p.nome : ''; $('dpLogin').value = p ? p.login : '';
   $('dpEmail').value = p ? p.email : ''; $('dpCargo').value = p ? p.cargo : '';
   $('dpAdmin').checked = p ? p.centerAdmin : false; $('dpAtivo').checked = p ? p.ativo : true;
