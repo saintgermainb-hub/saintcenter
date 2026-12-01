@@ -6,7 +6,7 @@ Os dados ficam no DB da Agenda (DB.incidentes) e sincronizam como o resto. */
 if(typeof LIBERADO === 'undefined' || !LIBERADO) return;
 
 const CATS_BASE = ['Site / sistema fora do ar','Falha no WMS / estoque','Atraso de transportadora','Erro de expedição','Campanha / promoção','Pagamento / checkout','Problema de produto / lote','Atraso nas lentes','Disparo ou comunicação errada','Equipe reduzida','Outro'];
-const CANAIS = ['AvantDesk','WhatsApp','E-mail','Telefone','Reclame Aqui','Procon','Redes sociais','Marketplaces','Lentes'];
+const CANAIS = ['WhatsApp','E-mail','Telefone','Reclame Aqui','Procon','Redes sociais','Marketplaces','Lentes','Saint Trocas','Live TikTok','Live Shopee','Live Instagram'];
 const IMPACTOS = ['Baixo','Médio','Alto','Crítico'];
 const COR_IMP = { 'Baixo':'#5b7a5b', 'Médio':'#8a6d1f', 'Alto':'#b4541f', 'Crítico':'#a3203a' };
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
