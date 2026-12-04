@@ -409,9 +409,27 @@ function bloqueio(tit, txt, link){
 (async function iniciar(){
   try{ S.token = localStorage.getItem('sc-token') || ''; }catch(_){}
   if(!S.token) return bloqueio('Entre pelo Saint Center','O Customer SG usa o mesmo login do Saint Center.', true);
+  // tudo pedido ao mesmo tempo: o servidor demora alguns segundos por pedido, então um não espera o outro
   const pDia = call('dia', S.data); pDia.catch(()=>{});
-  try{ const r = await call('iniciar'); Object.assign(S, { eu:r.eu, admin:r.admin, ia:r.ia }); }
-  catch(e){ return bloqueio('Não foi possível abrir', e.message, /sess[aã]o|acesso/i.test(e.message)); }
+  const pProc = call('processos'); pProc.catch(()=>{});
+  const pIni = call('iniciar');
+  let guardado = null; try{ guardado = JSON.parse(localStorage.getItem(chaveIni()) || 'null'); }catch(_){}
+  const bloquear = e => bloqueio('Não foi possível abrir', e.message, /sess[aã]o|acesso/i.test(e.message));
+  if(guardado && guardado.eu){
+    abrirApp(guardado); // abre na hora com o que já está guardado neste aparelho; o servidor confere em segundo plano
+    pIni.then(r => { guardarIni(r); if(r.admin !== S.admin || r.eu.nome !== S.eu.nome) abrirApp(r); else S.ia = r.ia; })
+        .catch(e => { if(e.servidor) bloquear(e); });
+  } else {
+    let r; try{ r = await pIni; }catch(e){ return bloquear(e); }
+    guardarIni(r); abrirApp(r);
+  }
+  carregarProcessos(pProc);
+  try{ receberDia(await pDia); }catch(e){ msg('mDia', e.message, 'erro'); }
+})();
+function chaveIni(){ let l = ''; try{ l = (JSON.parse(localStorage.getItem('sc-user') || '{}').login) || ''; }catch(_){} return 'csg-ini:' + l; }
+function guardarIni(r){ try{ localStorage.setItem(chaveIni(), JSON.stringify({ eu:r.eu, admin:r.admin, ia:r.ia })); }catch(_){} }
+function abrirApp(r){
+  Object.assign(S, { eu:r.eu, admin:r.admin, ia:r.ia });
   $('bloqueio').hidden = true; $('app').hidden = false;
   $('quem').textContent = S.eu.nome + (S.admin ? ' · Administração' : '');
   $('data').value = S.data;
@@ -420,11 +438,9 @@ function bloqueio(tit, txt, link){
   abas.push(['jor','Jornada do cliente']);
   if(S.admin) abas.push(['cfg','Configurar']);
   $('abas').innerHTML = abas.map(([k,t]) => `<button type="button" role="tab" data-aba="${k}">${t}</button>`).join('');
-  let pref = ''; try{ pref = localStorage.getItem('csg-aba') || ''; }catch(_){}
+  let pref = S.aba; if(!pref){ try{ pref = localStorage.getItem('csg-aba') || ''; }catch(_){} }
   irAba(abas.some(a => a[0]===pref) ? pref : 'dia');
-  carregarProcessos();
-  try{ receberDia(await pDia); }catch(e){ msg('mDia', e.message, 'erro'); }
-})();
+}
 
 $('abas').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if(b) irAba(b.dataset.aba); });
 function irAba(k){
@@ -611,8 +627,8 @@ $('lPrDia').onclick = e => { const b = e.target.closest('[data-abre]'); if(!b) r
 $('dNovoProc').onclick = () => abrirFicha({ entrada:S.data, status:'andamento' });
 
 /* ===== Processos ===== */
-async function carregarProcessos(){
-  try{ S.proc = await call('processos'); }catch(e){ msg('mProc', e.message, 'erro'); S.proc = S.proc || []; }
+async function carregarProcessos(pronto){
+  try{ S.proc = await (pronto || call('processos')); }catch(e){ msg('mProc', e.message, 'erro'); S.proc = S.proc || []; }
   if(S.aba==='proc') desenharProcessos();
   desenharProcDia();
 }

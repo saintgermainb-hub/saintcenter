@@ -609,13 +609,29 @@ function entrarApp(){
   desenharEu();
   const pedida = location.hash || '#/inicio';
   irPara(pedida);
+  aquecerServidores();
+  const muralJa = MODULOS.some(paraTodos); if(muralJa) muralResumo(); // com a lista guardada, não espera o servidor de sistemas
   carregarSistemas().then(() => {
     atualizarTela();
     if(S.rota === '#/inicio' && pedida !== '#/inicio') irPara(pedida); // sistema novo que a lista guardada ainda não tinha
     else if(S.rota === '#/sistemas') desenharSistemas();
-    muralResumo();
+    if(!muralJa) muralResumo();
   });
 }
+/* "acorda" os servidores dos módulos (Apps Script) em segundo plano: parado, cada um leva 10 s ou mais na primeira resposta */
+const SERVIDORES_MODULOS = [
+  'https://script.google.com/macros/s/AKfycby1MH_GPTRzOXmp_rRJpBmbHa8pUiwwb50QOITbOxN8Gmt4bBe-kJmkijujkw7UAXKm/exec', // Customer SG
+  'https://script.google.com/macros/s/AKfycbzXFsp_EN-SvSoAvlzKrbKT6pKO17GYWghHMEBaIUSZ2SvlQk-Fp6d7ivjW6LLP13NzZw/exec', // Relatório Diário
+  'https://script.google.com/macros/s/AKfycbwQPyL6HaJGebsEyQjYYmc6zqh4hLRFYrwD4fWBntIb6zAwH9YzUIVMlMosWojUa-U/exec'  // Acessos
+];
+let ultAquecer = 0;
+function aquecerServidores(){
+  if(Date.now() - ultAquecer < 4 * 60000) return; ultAquecer = Date.now();
+  const lista = SERVIDORES_MODULOS.concat(window.MURAL_API && !/COLE_AQUI/.test(window.MURAL_API) ? [window.MURAL_API] : []);
+  lista.forEach(u => { try{ fetch(u, { mode:'no-cors', cache:'no-store' }).catch(() => {}); }catch(_){} });
+}
+setInterval(() => { if(document.visibilityState === 'visible' && S.eu) aquecerServidores(); }, 5 * 60000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && S.eu) aquecerServidores(); });
 /* quantos avisos novos a pessoa tem no Mural (aparece no menu e no card) */
 async function muralResumo(){
   const api = window.MURAL_API || '';

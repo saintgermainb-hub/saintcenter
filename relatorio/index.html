@@ -432,16 +432,28 @@ let diaAdiantado = null;
   $('bloqueio').hidden = false; $('bloqueio').textContent = 'Carregando…';
   diaAdiantado = { data:S.data, p:call('dia', S.data) }; // busca o dia junto com o início, em vez de esperar um pelo outro
   diaAdiantado.p.catch(() => {});
-  try{
-    const r = await call('iniciar');
-    Object.assign(S, { eu:r.eu, p:r.p, admin:r.admin, motivosRA:r.motivosRA||[], cfg:r.config||null });
-  }catch(e){ return bloqueio('Não foi possível abrir', e.message, /sess[aã]o|acesso/i.test(e.message)); }
+  const pIni = call('iniciar');
+  const bloquear = e => bloqueio('Não foi possível abrir', e.message, /sess[aã]o|acesso/i.test(e.message));
+  let guardado = null; try{ guardado = JSON.parse(localStorage.getItem(chaveIniRD()) || 'null'); }catch(_){}
+  if(guardado && guardado.eu && guardado.p){
+    abrirRD(guardado); carregarDia(); // abre na hora com o que já está guardado neste aparelho; o servidor confere em segundo plano
+    pIni.then(r => { const mudou = JSON.stringify(r.p) !== JSON.stringify(S.p) || r.admin !== S.admin; guardarIniRD(r); aplicarIniRD(r); if(mudou) montarAbas(); else if(S.dia) desenharRA(); })
+        .catch(e => { if(e.servidor) bloquear(e); });
+  } else {
+    let r; try{ r = await pIni; }catch(e){ return bloquear(e); }
+    guardarIniRD(r); abrirRD(r); carregarDia();
+  }
+})();
+function chaveIniRD(){ let l = ''; try{ l = (JSON.parse(localStorage.getItem('sc-user') || '{}').login) || ''; }catch(_){} return 'rd-ini:' + l; }
+function guardarIniRD(r){ try{ localStorage.setItem(chaveIniRD(), JSON.stringify({ eu:r.eu, p:r.p, admin:r.admin, motivosRA:r.motivosRA, config:r.config })); }catch(_){} }
+function aplicarIniRD(r){ Object.assign(S, { eu:r.eu, p:r.p, admin:r.admin, motivosRA:r.motivosRA||[], cfg:r.config||null }); }
+function abrirRD(r){
+  aplicarIniRD(r);
   $('bloqueio').hidden = true; $('app').hidden = false;
   $('quem').textContent = S.eu.nome + (S.admin ? ' · Administração' : '');
   montarAbas();
   $('data').value = S.data;
-  carregarDia();
-})();
+}
 
 function montarAbas(){
   const abas = [];
