@@ -406,7 +406,7 @@ function bloqueio(tit, txt, link){
 }
 
 /* ===== Início ===== */
-(async function iniciar(){
+async function iniciar(){
   try{ S.token = localStorage.getItem('sc-token') || ''; }catch(_){}
   if(!S.token) return bloqueio('Entre pelo Saint Center','O Customer SG usa o mesmo login do Saint Center.', true);
   // tudo pedido ao mesmo tempo: o servidor demora alguns segundos por pedido, então um não espera o outro
@@ -425,7 +425,7 @@ function bloqueio(tit, txt, link){
   }
   carregarProcessos(pProc);
   try{ receberDia(await pDia); }catch(e){ msg('mDia', e.message, 'erro'); }
-})();
+}
 function chaveIni(){ let l = ''; try{ l = (JSON.parse(localStorage.getItem('sc-user') || '{}').login) || ''; }catch(_){} return 'csg-ini:' + l; }
 function guardarIni(r){ try{ localStorage.setItem(chaveIni(), JSON.stringify({ eu:r.eu, admin:r.admin, ia:r.ia })); }catch(_){} }
 function abrirApp(r){
@@ -910,6 +910,8 @@ $('cfgAgenda').onclick = async () => {
   catch(e){ msg('mCfg','Não consegui ler a Agenda: ' + e.message, 'erro'); }
 };
 }
+// O início roda só aqui no fim, depois que todo o script foi lido: assim nenhuma variável (let/const) é usada antes de existir.
+iniciar();
 </script>
 </body>
 </html>

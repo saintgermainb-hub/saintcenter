@@ -426,7 +426,7 @@ function bloqueio(tit, txt, link){
 
 /* ===== Início ===== */
 let diaAdiantado = null;
-(async function iniciar(){
+async function iniciar(){
   try{ S.token = localStorage.getItem('sc-token') || ''; }catch(_){}
   if(!S.token) return bloqueio('Entre pelo Saint Center','O Relatório Diário usa o mesmo login do Saint Center.', true);
   $('bloqueio').hidden = false; $('bloqueio').textContent = 'Carregando…';
@@ -443,7 +443,7 @@ let diaAdiantado = null;
     let r; try{ r = await pIni; }catch(e){ return bloquear(e); }
     guardarIniRD(r); abrirRD(r); carregarDia();
   }
-})();
+}
 function chaveIniRD(){ let l = ''; try{ l = (JSON.parse(localStorage.getItem('sc-user') || '{}').login) || ''; }catch(_){} return 'rd-ini:' + l; }
 function guardarIniRD(r){ try{ localStorage.setItem(chaveIniRD(), JSON.stringify({ eu:r.eu, p:r.p, admin:r.admin, motivosRA:r.motivosRA, config:r.config })); }catch(_){} }
 function aplicarIniRD(r){ Object.assign(S, { eu:r.eu, p:r.p, admin:r.admin, motivosRA:r.motivosRA||[], cfg:r.config||null }); }
@@ -1229,6 +1229,8 @@ $('cfgSalvar').onclick = async () => {
   }catch(er){ msg('mCfg', er.message, 'erro'); }
   $('cfgSalvar').disabled = false;
 };
+// O início roda só aqui no fim, depois que todo o script foi lido: assim nenhuma variável (let/const) é usada antes de existir.
+iniciar();
 </script>
 </body>
 </html>
