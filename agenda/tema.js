@@ -72,9 +72,9 @@
       html.layout-head .tipo.alinhamento{background:${p.rosebg};border-color:${mistura(p.rosa, '#ffffff', .55)}}
       html.layout-head .tipo.projeto{background:${mistura(p.fundo, p.choc, .05)};border-color:${mistura(p.fundo, p.choc, .18)}}
       html[data-tema] .legenda .hj{background:${p.rose};border:1px solid ${p.roseB}}
-      /* atrasada: pulso discreto e lento no tom da paleta (antes era neon piscando rápido) */
+      /* atrasada: pisca no tom da paleta, mais suave que o neon antigo */
       :root{--neon:${neon}}
-      @keyframes neon{0%,100%{box-shadow:0 0 0 1px ${neon},0 0 16px 3px rgba(${neonRgb},.45);background-color:${mistura(p.rose, '#ffffff', .55)}}50%{box-shadow:0 0 0 1px rgba(${neonRgb},.35),0 0 0 0 rgba(${neonRgb},0)}}
+      @keyframes neon{0%,100%{box-shadow:0 0 0 2px ${neon},0 0 22px 5px rgba(${neonRgb},.55);background-color:${mistura(p.rose, '#ffffff', .35)}}50%{box-shadow:0 0 0 1px rgba(${neonRgb},.25),0 0 0 0 rgba(${neonRgb},0);background-color:${p.card}}}
       @keyframes neonTxt{0%,100%{color:${neon}}50%{color:${mistura(neon, '#ffffff', .45)}}}
       html[data-tema] .st-atrasada{border-color:${neon}!important;animation-duration:1.8s!important}
       html[data-tema] .legenda .al,html[data-tema] .sync-selo.ind i,html[data-tema] .sec-base button.mic.on{animation-duration:1.8s!important}
