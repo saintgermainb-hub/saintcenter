@@ -44,6 +44,11 @@
     b = b || {}; const o = {};
     new Set(Object.keys(l).concat(Object.keys(r))).forEach(k => {
       if(Array.isArray(l[k]) && Array.isArray(r[k]) && (l[k].concat(r[k])).every(x => x && x.id)) o[k] = juntarLista(b[k], l[k], r[k]);
+      else if(k === 'ajustes' && l[k] && r[k] && typeof l[k] === 'object' && typeof r[k] === 'object'){   // ajustes campo a campo: mudar a cor aqui e outro ajuste no celular não apaga um ao outro
+        const bb = (b[k] && typeof b[k] === 'object') ? b[k] : {}, oo = {};
+        new Set(Object.keys(l[k]).concat(Object.keys(r[k]))).forEach(c => { oo[c] = S(l[k][c]) === S(bb[c]) ? r[k][c] : l[k][c]; if(oo[c] === undefined) delete oo[c]; });
+        o[k] = oo;
+      }
       else o[k] = S(l[k]) === S(b[k]) ? r[k] : l[k];
     });
     if(!Array.isArray(o.itens)) o.itens = []; if(!Array.isArray(o.entradas)) o.entradas = [];
