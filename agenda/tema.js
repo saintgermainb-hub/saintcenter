@@ -58,6 +58,7 @@
     R.classList.add('layout-head');                 // layout sempre ligado: trocar cor não desmonta mais nada
     const meta = document.querySelector('meta[name="theme-color"]'); if(meta) meta.content = p.painel;
     const acFg = claro(p.rosa) ? p.choc : '#ffffff';
+    const neon = mistura(p.rosa, p.choc, .15), neonRgb = hex(neon).join(',');
     css.textContent = `
       :root{
         --h-fundo:${p.fundo};--h-card:${p.card};--h-painel:${p.painel};--h-painel2:${p.painel2};
@@ -71,7 +72,12 @@
       html.layout-head .tipo.alinhamento{background:${p.rosebg};border-color:${mistura(p.rosa, '#ffffff', .55)}}
       html.layout-head .tipo.projeto{background:${mistura(p.fundo, p.choc, .05)};border-color:${mistura(p.fundo, p.choc, .18)}}
       html[data-tema] .legenda .hj{background:${p.rose};border:1px solid ${p.roseB}}
-      html[data-tema] .st-atrasada{border-color:var(--neon)!important}
+      /* atrasada: pulso discreto e lento no tom da paleta (antes era neon piscando rápido) */
+      :root{--neon:${neon}}
+      @keyframes neon{0%,100%{box-shadow:0 0 0 1px ${neon},0 0 12px 0 rgba(${neonRgb},.22)}50%{box-shadow:0 0 0 1px rgba(${neonRgb},.55),0 0 0 0 rgba(${neonRgb},0)}}
+      @keyframes neonTxt{0%,100%{color:${neon};text-shadow:none}50%{color:${neon};text-shadow:none}}
+      html[data-tema] .st-atrasada{border-color:${neon}!important;animation-duration:3.2s!important}
+      html[data-tema] .legenda .al,html[data-tema] .sync-selo.ind i,html[data-tema] .sec-base button.mic.on{animation-duration:3.2s!important}
     `;
     window.dispatchEvent(new Event('sg-tema'));
   }
