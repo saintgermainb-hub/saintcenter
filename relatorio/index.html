@@ -670,7 +670,8 @@ function composicao(k){
 
 /* ===== Suporte: leitura do PDF / texto do AvantDesk ===== */
 function lerAvantDesk(txt){
-  const F = String(txt).replace(/ /g,' ').replace(/[ \t\r\n]+/g,' ');
+  // o leitor de PDF do navegador às vezes solta a pontuação da palavra ("Novo , na fila"): junta de volta antes de procurar
+  const F = String(txt).replace(/\u00a0/g,' ').replace(/[ \t\r\n]+/g,' ').replace(/ +([,.:;%])/g,'$1');
   const g = (re, i=1) => { const m = re.exec(F); return m && m[i] != null ? Number(m[i]) : null; };
   const o = {};
   const md = /Dia\s+(\d{2})\/(\d{2})\/(\d{4})/.exec(F); o.data = md ? `${md[3]}-${md[2]}-${md[1]}` : '';
@@ -700,7 +701,8 @@ function lerAvantDesk(txt){
   m = /Sem motivo classificado\s*(?:(\d+)\s*em branco[^\d]*?)?\s*(\d+)/i.exec(F);
   o.semMotivo = m ? Number(m[2]) : null; o.emBranco = m && m[1] != null ? Number(m[1]) : null;
   o.totalCriado = g(/TOTAL CRIADO NO DIA\s*(\d+)/i);
-  if(o.criados == null && o.totalCriado != null) o.criados = o.totalCriado;
+  // o "Tickets criados no dia" pode vir colado na data do rodapé (lia 30 em vez de 328): o total da folha é o número certo
+  if(o.totalCriado != null) o.criados = o.totalCriado;
   const achados = ['criados','resolvidos','semResolucao','novo','emAberto','pendente','espera'].filter(k => o[k] != null).length;
   o._ok = achados >= 5 && o.motivos.length > 0;
   o._achados = achados;
