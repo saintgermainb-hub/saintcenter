@@ -85,7 +85,7 @@ css.textContent = `
 .p11-pasta{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #f4dcea;border-radius:14px;padding:10px 12px;background:#fff;min-height:48px}
 .p11-pasta:hover{border-color:var(--rosa2)}
 .p11-pasta[aria-pressed="true"]{border-color:var(--rosa);box-shadow:0 0 0 3px var(--rosa-claro)}
-.p11-pasta svg{flex:none;width:20px;height:20px;color:#77503f}
+.p11-pasta svg{flex:none;width:20px;height:20px;color:var(--h-painel,#77503f)}
 .p11-pasta .nm{flex:1;font-size:14px;line-height:1.25}
 .p11-pasta .nm small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--g2);margin-top:2px}
 .p11-pasta .ct{flex:none;min-width:22px;text-align:center;font-size:11px;border-radius:999px;padding:2px 7px;background:var(--rosa-claro);color:var(--pink)}

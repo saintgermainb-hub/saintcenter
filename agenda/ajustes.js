@@ -40,7 +40,7 @@ css.textContent = `
   .reu-pauta .l input.pt-resp:focus{border-color:var(--pink);outline:none}
   .reu-pauta .l button.pt-levar{font-size:9px !important;letter-spacing:.14em;text-transform:uppercase;border:1px solid #f2c6dd;border-radius:999px;padding:5px 10px !important;color:var(--pink) !important;background:#fff;line-height:1.2}
   .reu-pauta .l button.pt-levar:hover{background:#fff3f9}
-  .reu-pauta .l .pt-tag{font-size:9px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:#f6ecec;color:#573529;white-space:nowrap}
+  .reu-pauta .l .pt-tag{font-size:9px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:var(--h-rosebg,#f6ecec);color:var(--h-choc,#573529);white-space:nowrap}
   .reu-pauta .l .pt-vinc{display:none !important}
   .mini-perigo{font-size:9px;letter-spacing:.14em;text-transform:uppercase;border:1px solid #f2c6dd;border-radius:999px;padding:3px 8px;color:#c2187a;background:#fff;margin-left:6px;cursor:pointer}
   .mini-perigo.conf{background:#c2187a;color:#fff;border-color:#c2187a}
@@ -343,7 +343,7 @@ cssT.textContent = `
   .hd-tipos{display:none}
   html.layout-head:not(.modo-app) .hd-side .hd-tipos{display:grid;gap:1px;margin:2px 0 8px 14px;padding-left:10px;border-left:1px solid rgba(246,236,236,.18)}
   .hd-tipos button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border-radius:10px;padding:7px 10px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(246,236,236,.78);background:none;border:0;cursor:pointer}
-  .hd-tipos button:hover{background:rgba(246,236,236,.07);color:#f6ecec}
+  .hd-tipos button:hover{background:rgba(246,236,236,.07);color:var(--h-rosebg,#f6ecec)}
   .hd-tipos button[aria-pressed="true"]{background:rgba(246,236,236,.14);color:#fff}
   .hd-tipos button small{font-size:9px;letter-spacing:0;opacity:.7}
   @media (min-width:981px){ html.layout-head:not(.modo-app) #pillsTipo{display:none} html.layout-head:not(.modo-app) .hd-side nav.abas [data-aba="lista"] .n{display:none} }

@@ -1,19 +1,19 @@
 /* Agenda Coordenação · Cores
-   "Vence hoje" em rosa delicado, o resto em marrom bem leve. Atrasada continua piscando.
+   Paletas só trocam os tons (variáveis --h-*); o layout Head fica sempre ligado.
    Botão "Cores" no topo para testar paletas (vale no computador e no aplicativo). */
 (function(){
   if(typeof LIBERADO === 'undefined' || !LIBERADO) return;
 
+  /* Cada paleta só troca os TONS. O layout (menu lateral, painel, cartões) fica sempre igual. */
   const PALETAS = [
-    { id:'head',       nome:'Head · Rosa & Chocolate', hoje:'#e0bcbc', outros:'#ffffff', acento:'#b75675', head:true },
-    { id:'bebe',       nome:'Rosinha bebê',     hoje:'#e4c6c6', outros:'#fff5fb', acento:'#573529', fundoRosa:true, tituloRosa:true, cartoesRosa:true },
-    { id:'rose',       nome:'Rosé & Chocolate', hoje:'#e4c6c6', outros:'#faf7f4', acento:'#573529' },
-    { id:'buttermilk', nome:'Buttermilk',       hoje:'#e4c6c6', outros:'#efece3', acento:'#573529' },
-    { id:'chocolate',  nome:'Chocolate leve',   hoje:'#e4c6c6', outros:'#f3ece7', acento:'#573529' },
-    { id:'nude',       nome:'Rosé suave',       hoje:'#efdcdc', outros:'#fcfaf8', acento:'#8a5f55' },
-    { id:'original',   nome:'Rosa original',    hoje:'#ff3ea5', outros:'#ffffff', acento:'' }
+    { id:'routinsie',  nome:'Rosinha Routinsie',  fundo:'#f9eef0', card:'#fffafb', painel:'#b97786', rose:'#f2d2d9', rosa:'#c47687', choc:'#6e3d49' },
+    { id:'head',       nome:'Head · Rosa & Chocolate', fundo:'#f8f8f8', card:'#ffffff', painel:'#77503f', painel2:'#7d5543', rose:'#e0bcbc', rosa:'#b75675', choc:'#4b290d', choc2:'#6b4a33', linha:'#efe2e2', rosebg:'#f6ecec' },
+    { id:'bebe',       nome:'Rosinha bebê',       fundo:'#fff5f9', card:'#ffffff', painel:'#c99aa6', rose:'#f6dbe3', rosa:'#d38aa0', choc:'#6b4450' },
+    { id:'buttermilk', nome:'Buttermilk',         fundo:'#f5f1e6', card:'#fffdf7', painel:'#8f705a', rose:'#ead2c8', rosa:'#b06a7d', choc:'#4f3326' },
+    { id:'chocolate',  nome:'Chocolate leve',     fundo:'#f3ece7', card:'#fffaf7', painel:'#573529', rose:'#e4c6c6', rosa:'#a35a6e', choc:'#3e2518' },
+    { id:'nude',       nome:'Rosé suave',         fundo:'#fcf8f6', card:'#ffffff', painel:'#9a7468', rose:'#efdcdc', rosa:'#b07a82', choc:'#5a3c33' }
   ];
-  const PADRAO = PALETAS[0];   // Head · Rosa & Chocolate
+  const PADRAO = PALETAS[0];   // Rosinha Routinsie
 
   /* ---------- contas de cor ---------- */
   const hex = h => { h = String(h || '').replace('#', ''); if(h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -22,73 +22,58 @@
   const lum = c => { const [r, g, b] = hex(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
   const claro = c => lum(c) > .45;
 
+  // "Minhas cores": vence hoje → rosé, demais → fundo, botões → rosa
+  function deMinhas(t){
+    const choc = mistura(t.acento || '#b75675', '#2a1510', .62);
+    return { id:'meu', nome:'Minhas cores', hoje:t.hoje, outros:t.outros, acento:t.acento,
+      fundo:t.outros, card:mistura(t.outros, '#ffffff', .7), painel:mistura(t.acento || '#b75675', choc, .35), rose:t.hoje, rosa:t.acento || '#b75675', choc };
+  }
+  // completa uma paleta com todos os tons derivados
+  function completa(p){
+    const q = Object.assign({}, p);
+    q.painel2 = q.painel2 || mistura(q.painel, '#ffffff', .08);
+    q.choc2 = q.choc2 || mistura(q.choc, q.fundo, .25);
+    q.linha = q.linha || mistura(q.rose, q.fundo, .55);
+    q.rosebg = q.rosebg || mistura(q.rose, '#ffffff', .55);
+    q.roseB = mistura(q.rose, q.choc, .14);
+    q.sideFg = claro(q.painel) ? q.choc : mistura(q.rose, '#ffffff', .75);
+    q.sideFg2 = claro(q.painel) ? q.choc2 : mistura(q.rose, '#ffffff', .4);
+    q.texto = mistura(q.choc, '#000000', .35);
+    q.hoje = q.hoje || q.rose; q.outros = q.outros || q.fundo; q.acento = q.acento || q.rosa;
+    return q;
+  }
+
   function atual(){
     const t = (DB.ajustes && DB.ajustes.tema) || null;
     if(!t) return PADRAO;
-    if(t.id && t.id !== 'meu') return PALETAS.find(p => p.id === t.id) || PADRAO;
-    return Object.assign({ id:'meu', nome:'Minhas cores', fundoRosa:true, tituloRosa:true }, t);
+    if(t.id === 'meu' && t.hoje) return deMinhas(t);
+    return PALETAS.find(p => p.id === t.id) || PADRAO;
   }
 
   const css = document.createElement('style'); css.id = 'temaCss'; document.head.appendChild(css);
   function aplicar(p){
-    p = p || atual();
-    document.documentElement.dataset.tema = p.id;
-    document.documentElement.classList.toggle('layout-head', !!p.head);
-    window.dispatchEvent(new Event('sg-tema'));
-    if(p.id === 'original'){ css.textContent = ''; return; }
-    const choc = '#573529';
-    const hojeFg = claro(p.hoje) ? choc : '#ffffff';
-    const hojeBorda = mistura(p.hoje, choc, .18);
-    const outBorda = mistura(p.outros, choc, .09);
-    const ac = p.acento || choc, acFg = claro(ac) ? choc : '#ffffff';
-    const acSuave = mistura(ac, '#ffffff', .86);
+    p = completa(p || atual());
+    const R = document.documentElement;
+    R.dataset.tema = p.id;
+    R.classList.add('layout-head');                 // layout sempre ligado: trocar cor não desmonta mais nada
+    const meta = document.querySelector('meta[name="theme-color"]'); if(meta) meta.content = p.painel;
+    const acFg = claro(p.rosa) ? p.choc : '#ffffff';
     css.textContent = `
-      :root{--grad:${ac};${p.cartoesRosa ? '' : `--pink:${ac};--rosa:${mistura(p.hoje, choc, .3)};--rosa2:${hojeBorda};--rosa-claro:${mistura(p.hoje, '#ffffff', .45)};--rosa-bg:${mistura(p.hoje, '#ffffff', .78)};--lilas-claro:${mistura(p.outros, choc, .04)};`}--t-hoje:${p.hoje};--t-hoje-fg:${hojeFg};--t-out:${p.outros};--t-out-b:${outBorda};--t-ac:${ac};--t-ac-fg:${acFg};--t-ac-s:${acSuave};
-        ${p.cartoesRosa ? '' : '--sombra:0 10px 28px -16px rgba(87,53,41,.22),0 2px 6px -2px rgba(65,65,66,.06)'}}
-      ${p.fundoRosa ? '' : `body{background-image:radial-gradient(900px 420px at 100% -10%,${mistura(p.hoje, '#ffffff', .55)} 0%,rgba(255,255,255,0) 60%),radial-gradient(700px 380px at -10% 110%,${mistura(p.outros, '#ffffff', .2)} 0%,rgba(255,255,255,0) 60%)}`}
-      ${p.tituloRosa ? 'h1.tit span{background:linear-gradient(135deg,#ff6fc0 0%,#ffa3d6 45%,#c9a6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}' : `h1.tit span{background:linear-gradient(135deg,${ac} 0%,${mistura(p.hoje, ac, .35)} 100%);-webkit-background-clip:text;background-clip:text;color:transparent}`}
-      .btn{background:${ac};color:${acFg};box-shadow:0 8px 18px -10px ${mistura(ac, '#ffffff', .2)}}
-      .btn:hover{box-shadow:0 10px 22px -10px ${ac}}
-      .btn.ghost,.btn.perigo{background:#fff;color:var(--g1);${p.cartoesRosa ? '' : `border-color:${outBorda};`}box-shadow:none}
-      .btn.ghost:hover{border-color:${ac}}
-      ${p.cartoesRosa ? '' : `nav.abas{border-color:${outBorda}}`}
-      nav.abas button[aria-selected="true"]{background:${ac};color:${acFg}}
-      nav.abas button .n{background:${acSuave};color:${ac}}
-      ${p.cartoesRosa ? '' : `.chk{border-color:${mistura(p.hoje, choc, .3)}}`}
-      .chk.on{background:${ac};color:${acFg}}
-      .pill[aria-pressed="true"]{background:${acSuave};border-color:${ac}}
-      .barra i{background:${ac}}
-      .anel{background:conic-gradient(${ac} calc(var(--p)*1%), ${p.cartoesRosa ? '#f7e6f1' : p.outros} 0)}
-      .dia.hoje-d{border-color:${ac}} .dia.hoje-d .num b{background:${ac};color:${acFg}}
-      input:focus,select:focus,textarea:focus{border-color:${ac};box-shadow:0 0 0 3px ${acSuave}}
-
-      ${p.cartoesRosa ? '' : `      /* os outros: marrom bem leve */
-      html[data-tema] .card,html[data-tema] .item,html[data-tema] .nota,html[data-tema] .dia{background-color:${p.outros};border-color:${outBorda}}
-      html[data-tema] .kpi::after{background:${mistura(p.outros, choc, .05)}}
-      html[data-tema] .vazio{background:${p.outros};border-color:${outBorda}}
-      html[data-tema] .grupo-t::after{background:${outBorda}}
-      html[data-tema] .captura textarea{background:#fff;border-color:${outBorda}}
-      html[data-tema] .item:hover{border-color:${mistura(p.hoje, choc, .3)}}`}
-      /* vence hoje: rosa delicado */
-      html[data-tema] .st-hoje{background:${p.hoje}!important;border-color:${hojeBorda}!important;color:${hojeFg}!important}
-      html[data-tema] .st-hoje .mut,html[data-tema] .st-hoje .when,html[data-tema] .st-hoje .meta,html[data-tema] .st-hoje .tipo,
-      html[data-tema] .st-hoje .k,html[data-tema] .st-hoje .d,html[data-tema] .st-hoje .v,html[data-tema] .st-hoje h2{color:${hojeFg}!important}
-      html[data-tema] .st-hoje .tipo{background:rgba(255,255,255,.55)!important;border-color:transparent!important}
-      html[data-tema] .st-hoje .chk{border-color:${hojeFg}!important;background:rgba(255,255,255,.6)}
-      html[data-tema] .st-hoje::after{background:rgba(255,255,255,.28)!important}
-      html[data-tema] .kpi.hoje .v{color:${hojeFg === '#ffffff' ? ac : choc}}
-      html[data-tema] .ev.st-hoje{color:${hojeFg}!important}
-      html[data-tema] .legenda .hj{background:${p.hoje};border:1px solid ${hojeBorda}}
-      html[data-tema] .dia .pontos i.st-hoje{background:${hojeBorda}}
-      ${p.cartoesRosa ? '' : `      /* secretária */
-      html[data-tema] .sec-msg.eu{background:${mistura(p.hoje, '#ffffff', .55)};border-color:${hojeBorda}}
-      html[data-tema] .sec-base button.mic{background:${ac};color:${acFg};box-shadow:none}
-      html[data-tema] .sec-base textarea{background:${p.outros};border-color:${outBorda}}
-      html[data-tema] .sec-fab,html[data-tema] .sec{border-color:${outBorda};box-shadow:0 18px 40px -20px rgba(87,53,41,.35)}
-      html[data-tema] dialog{box-shadow:0 30px 80px -24px rgba(87,53,41,.35)}`}
-      /* atrasada: continua piscando como está */
+      :root{
+        --h-fundo:${p.fundo};--h-card:${p.card};--h-painel:${p.painel};--h-painel2:${p.painel2};
+        --h-rose:${p.rose};--h-rose-b:${p.roseB};--h-rosa:${p.rosa};--h-choc:${p.choc};--h-choc2:${p.choc2};
+        --h-linha:${p.linha};--h-rosebg:${p.rosebg};--h-side-fg:${p.sideFg};--h-side-fg2:${p.sideFg2};
+        --h-texto:${p.texto};--h-g1:${mistura(p.choc, p.fundo, .1)};--h-g2:${mistura(p.choc, p.fundo, .4)};--h-g3:${mistura(p.choc, p.fundo, .65)};
+        --pink:${p.rosa};--grad:${p.rosa};--rosa:${p.rosa};--rosa2:${mistura(p.rosa, '#ffffff', .3)};
+        --rosa-claro:${p.rosebg};--rosa-bg:${mistura(p.rosebg, '#ffffff', .5)};--lilas-claro:${p.rosebg};
+        --sombra:0 10px 28px -16px ${mistura(p.choc, '#ffffff', .55)}55,0 2px 6px -2px rgba(65,65,66,.06)}
+      html.layout-head .btn{color:${acFg}}
+      html.layout-head .tipo.alinhamento{background:${p.rosebg};border-color:${mistura(p.rosa, '#ffffff', .55)}}
+      html.layout-head .tipo.projeto{background:${mistura(p.fundo, p.choc, .05)};border-color:${mistura(p.fundo, p.choc, .18)}}
+      html[data-tema] .legenda .hj{background:${p.rose};border:1px solid ${p.roseB}}
       html[data-tema] .st-atrasada{border-color:var(--neon)!important}
     `;
+    window.dispatchEvent(new Event('sg-tema'));
   }
 
   function guardar(t){ DB.ajustes = Object.assign({}, DB.ajustes || {}, { tema:t }); salvar(); }
@@ -119,15 +104,15 @@
     topo.insertBefore(b, $('btnNovo'));
     b.onclick = abrir;
   }
-  function pintarBotao(){ const b = $('btnCores'); if(!b) return; const p = atual(); b.innerHTML = `<i style="background:${p.hoje}"></i><i style="background:${p.outros}"></i><i style="background:${p.acento || '#ff3ea5'}"></i>Cores`; }
+  function pintarBotao(){ const b = $('btnCores'); if(!b) return; const p = atual(); b.innerHTML = `<i style="background:${p.painel}"></i><i style="background:${p.rose}"></i><i style="background:${p.rosa}"></i>Cores`; }
 
   document.body.insertAdjacentHTML('beforeend', `<dialog id="dlgCores"><div class="dlg">
-    <div><h3>Cores da agenda</h3><p class="mut" style="margin:6px 0 0;font-size:12px">Toque para testar. A cor de “vence hoje”, a dos demais e a dos botões. Atrasada continua piscando.</p></div>
+    <div><h3>Cores da agenda</h3><p class="mut" style="margin:6px 0 0;font-size:12px">Toque para testar. Só os tons mudam, o layout fica igual. Atrasada continua piscando.</p></div>
     <div class="pal" id="palLista"></div>
     <div class="c" style="display:grid;gap:8px"><span class="k">Minhas cores</span>
       <div class="meu">
         <label>Vence hoje<input type="color" id="cHoje"></label>
-        <label>Demais<input type="color" id="cOut"></label>
+        <label>Fundo<input type="color" id="cOut"></label>
         <label>Botões<input type="color" id="cAc"></label>
       </div>
     </div>
@@ -142,14 +127,14 @@
   function desenharLista(){
     const a = ESCOLHA || atual();
     $('palLista').innerHTML = PALETAS.map(p => `<button type="button" data-pal="${p.id}" aria-pressed="${a.id === p.id}">
-      <span class="sw"><span style="background:${p.hoje}"></span><span style="background:${p.outros}"></span><span style="background:${p.acento || '#ff3ea5'}"></span></span>
-      <span class="nm">${esc(p.nome)}<small>${p.id === PADRAO.id ? 'Padrão' : p.id === 'original' ? 'Como era antes' : ''}</small></span><span></span></button>`).join('');
-    $('cHoje').value = a.hoje; $('cOut').value = a.outros; $('cAc').value = a.acento || '#ff3ea5';
+      <span class="sw"><span style="background:${p.painel}"></span><span style="background:${p.rose}"></span><span style="background:${p.fundo}"></span><span style="background:${p.rosa}"></span></span>
+      <span class="nm">${esc(p.nome)}<small>${p.id === PADRAO.id ? 'Padrão' : ''}</small></span><span></span></button>`).join('');
+    $('cHoje').value = a.hoje || a.rose; $('cOut').value = a.outros || a.fundo; $('cAc').value = a.acento || a.rosa;
   }
   function abrir(){ ANTES = atual(); ESCOLHA = ANTES; desenharLista(); $('dlgCores').showModal(); }
   $('palLista').addEventListener('click', e => { const b = e.target.closest('[data-pal]'); if(!b) return; ESCOLHA = PALETAS.find(p => p.id === b.dataset.pal); aplicar(ESCOLHA); desenharLista(); });
   ['cHoje','cOut','cAc'].forEach(id => $(id).addEventListener('input', () => {
-    ESCOLHA = { id:'meu', nome:'Minhas cores', fundoRosa:true, tituloRosa:true, hoje:$('cHoje').value, outros:$('cOut').value, acento:$('cAc').value };
+    ESCOLHA = deMinhas({ hoje:$('cHoje').value, outros:$('cOut').value, acento:$('cAc').value });
     aplicar(ESCOLHA); desenharLista();
   }));
   $('cPadrao').onclick = () => { ESCOLHA = PADRAO; aplicar(PADRAO); desenharLista(); };

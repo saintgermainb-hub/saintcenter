@@ -3,7 +3,8 @@
    Menu lateral em chocolate, relógio ao vivo, monitoramento em tempo real, laço da Kah no sistema e na secretária. */
 (function(){
   if(typeof LIBERADO === 'undefined' || !LIBERADO) return;
-  const C = { painel:'#77503f', branco:'#f8f8f8', rose:'#e0bcbc', rosa:'#b75675', choc:'#4b290d', choc2:'#6b4a33', linha:'#efe2e2', roseBg:'#f6ecec' };
+  /* as cores vêm da paleta escolhida em Cores (tema.js); aqui só o layout */
+  const C = { painel:'var(--h-painel,#77503f)', painel2:'var(--h-painel2,#7d5543)', branco:'var(--h-fundo,#f8f8f8)', card:'var(--h-card,#fff)', rose:'var(--h-rose,#e0bcbc)', rosa:'var(--h-rosa,#b75675)', choc:'var(--h-choc,#4b290d)', choc2:'var(--h-choc2,#6b4a33)', linha:'var(--h-linha,#efe2e2)', roseBg:'var(--h-rosebg,#f6ecec)', sfg:'var(--h-side-fg,#f6ecec)', sfg2:'var(--h-side-fg2,#d9c7c0)' };
   const LACO_IMG = window.SG_LACO || 'laco.png?v=2';
 
   /* ---------- laço do sistema: troca o desenho pelo laço da Kah ---------- */
@@ -26,12 +27,12 @@
     h1.tit img.laco-fita{position:absolute;right:0;top:-18px;height:84px;width:auto;filter:drop-shadow(0 6px 8px rgba(75,41,13,.18));pointer-events:none;z-index:1}
     .selo.dona img.laco-img{height:24px}
 
-    html.layout-head body{background:${C.branco}!important;background-image:none!important;color:#1d1410}
-    html.layout-head{--fg:#1d1410;--g1:#4a3a33;--g2:#7a6a63;--g3:#b9a9a4}
+    html.layout-head body{background:${C.branco}!important;background-image:none!important;color:var(--h-texto,#1d1410)}
+    html.layout-head{--fg:var(--h-texto,#1d1410);--g1:var(--h-g1,#4a3a33);--g2:var(--h-g2,#7a6a63);--g3:var(--h-g3,#b9a9a4)}
 
     /* menu lateral */
     .hd-side{display:none}
-    html.layout-head .hd-side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:256px;z-index:20;background:linear-gradient(180deg,#7d5543 0%,${C.painel} 100%);color:#f6ecec;padding:26px 18px 18px;gap:18px;overflow:auto}
+    html.layout-head .hd-side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:256px;z-index:20;background:linear-gradient(180deg,${C.painel2} 0%,${C.painel} 100%);color:${C.sfg};padding:26px 18px 18px;gap:18px;overflow:auto}
     html.layout-head .wrap{margin-left:256px;max-width:none;padding:26px 34px 70px}
     .hd-perfil{display:grid;justify-items:center;text-align:center;gap:6px;padding-bottom:16px;border-bottom:1px solid rgba(246,236,236,.14)}
     .hd-perfil img{width:auto;height:104px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
@@ -40,24 +41,24 @@
     .hd-relogio{display:grid;gap:2px;text-align:center}
     .hd-relogio b{font-weight:400;font-size:34px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
     .hd-relogio b small{font-size:15px;color:${C.rose};margin-left:2px}
-    .hd-relogio span{font-size:11px;letter-spacing:.08em;color:#d9c7c0}
+    .hd-relogio span{font-size:11px;letter-spacing:.08em;color:${C.sfg2}}
     .hd-vivo{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:${C.rose}}
     .hd-vivo i{width:7px;height:7px;border-radius:50%;background:#ff8fb4;box-shadow:0 0 0 0 rgba(255,143,180,.7);animation:vivo 1.8s infinite}
     @keyframes vivo{0%{box-shadow:0 0 0 0 rgba(255,143,180,.7)}70%{box-shadow:0 0 0 9px rgba(255,143,180,0)}100%{box-shadow:0 0 0 0 rgba(255,143,180,0)}}
     html.layout-head .hd-side nav.abas{flex-direction:column;flex-wrap:nowrap;gap:3px;background:transparent;border:0;box-shadow:none;padding:0;margin:0!important;border-radius:0}
-    html.layout-head .hd-side nav.abas button{text-align:left;border-radius:12px;padding:12px 14px;color:#f6ecec;font-size:10px;letter-spacing:.22em;display:flex;justify-content:space-between;align-items:center}
+    html.layout-head .hd-side nav.abas button{text-align:left;border-radius:12px;padding:12px 14px;color:${C.sfg};font-size:10px;letter-spacing:.22em;display:flex;justify-content:space-between;align-items:center}
     html.layout-head .hd-side nav.abas button:hover{background:rgba(246,236,236,.07)}
     html.layout-head .hd-side nav.abas button[aria-selected="true"]{background:${C.rose};color:${C.choc}}
     html.layout-head .hd-side nav.abas button .n{background:${C.rosa};color:#fff}
     html.layout-head .hd-side nav.abas button[aria-selected="true"] .n{background:${C.choc};color:#fff}
     .hd-sec{margin-top:auto;display:grid;gap:10px;margin-bottom:22px}
-    .hd-sec button.sec-bt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(246,236,236,.08);border:1px solid rgba(224,188,188,.35);border-radius:16px;padding:10px 12px;color:#f6ecec}
+    .hd-sec button.sec-bt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(246,236,236,.08);border:1px solid rgba(224,188,188,.35);border-radius:16px;padding:10px 12px;color:${C.sfg}}
     .hd-sec button.sec-bt:hover{background:rgba(246,236,236,.14)}
     .hd-sec button.sec-bt img{width:auto;height:44px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
     .hd-sec .sec-bt b{display:block;font-weight:400;font-size:14px;letter-spacing:.06em}
     .hd-sec .sec-bt small{display:block;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:${C.rose};margin-top:3px}
     .hd-sec .sec-bt small.off{color:#d9a2a2}
-    html.layout-head .sync-selo{left:24px;bottom:12px;color:#cdb9b2;z-index:21}
+    html.layout-head .sync-selo{left:24px;bottom:12px;color:${C.sfg2};z-index:21}
     html.layout-head .sync-selo.ok i{background:${C.rose}}
     html.layout-head .sec-fab{display:none}
 
@@ -81,7 +82,7 @@
     html.layout-head .pill[aria-pressed="true"]{background:${C.rose};border-color:${C.rose};color:${C.choc}}
 
     /* cartões */
-    html.layout-head .card{background:#fff!important;border:1px solid ${C.linha};border-radius:22px;box-shadow:0 18px 40px -30px rgba(75,41,13,.35),0 1px 2px rgba(75,41,13,.04)}
+    html.layout-head .card{background:${C.card}!important;border:1px solid ${C.linha};border-radius:22px;box-shadow:0 18px 40px -30px rgba(75,41,13,.35),0 1px 2px rgba(75,41,13,.04)}
     html.layout-head .card h2{color:${C.choc}}
     html.layout-head .k{color:${C.choc2}}
     html.layout-head .kpi{padding:20px 22px}
@@ -93,16 +94,16 @@
     html.layout-head .kpi.st-hoje{background:${C.rose}!important;border-color:${C.rose}!important}
     html.layout-head .kpi.st-hoje .v,html.layout-head .kpi.st-hoje .k{color:${C.choc}!important}
     html.layout-head .kpi.st-hoje::after{background:rgba(255,255,255,.35)!important}
-    html.layout-head .item{background:#fff;border-color:${C.linha};border-radius:16px}
+    html.layout-head .item{background:${C.card};border-color:${C.linha};border-radius:16px}
     html.layout-head .item:hover{border-color:${C.rose}}
     html.layout-head .item .when{color:${C.choc2}}
-    html.layout-head .st-hoje{background:${C.rose}!important;border-color:#d4a9a9!important;color:${C.choc}!important}
+    html.layout-head .st-hoje{background:${C.rose}!important;border-color:var(--h-rose-b,#d4a9a9)!important;color:${C.choc}!important}
     html.layout-head .st-hoje .t,html.layout-head .st-hoje .when,html.layout-head .st-hoje .meta,html.layout-head .st-hoje .mut{color:${C.choc}!important}
     html.layout-head .chk{border-color:${C.rose}}
     html.layout-head .chk.on{background:${C.rosa}}
     html.layout-head .st-hoje .chk{border-color:${C.choc}!important;background:rgba(255,255,255,.55)}
     html.layout-head .tipo{background:${C.branco};border-color:${C.linha};color:${C.choc2}}
-    html.layout-head .tipo.reuniao{background:#f6ecec;border-color:#e6cfcf;color:${C.choc}}
+    html.layout-head .tipo.reuniao{background:${C.roseBg};border-color:#e6cfcf;color:${C.choc}}
     html.layout-head .tipo.alinhamento{background:#fbeef2;border-color:#e9b9c8;color:${C.rosa}}
     html.layout-head .tipo.projeto{background:#f3ece7;border-color:#dccbbf;color:${C.choc}}
     html.layout-head .tipo.plano{background:#fff;border-color:${C.rosa};color:${C.rosa}}
@@ -112,7 +113,7 @@
     html.layout-head .grupo-t::after{background:${C.linha}}
     html.layout-head .captura textarea{background:${C.branco};border-color:${C.linha}}
     html.layout-head .anel{background:conic-gradient(${C.rosa} calc(var(--p)*1%), ${C.roseBg} 0)}
-    html.layout-head .dia{background:#fff;border-color:${C.linha}}
+    html.layout-head .dia{background:${C.card};border-color:${C.linha}}
     html.layout-head .dia.hoje-d{border-color:${C.rosa}} html.layout-head .dia.hoje-d .num b{background:${C.rosa}}
     html.layout-head input:focus,html.layout-head select:focus,html.layout-head textarea:focus{border-color:${C.rose};box-shadow:0 0 0 3px ${C.roseBg}}
     html.layout-head dialog{box-shadow:0 40px 90px -30px rgba(75,41,13,.45)}
@@ -126,7 +127,7 @@
     .hd-mon .cel[data-ir]:hover{background:rgba(246,236,236,.05)}
     .hd-mon .r{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:${C.rose};display:flex;align-items:center;gap:7px}
     .hd-mon .t{font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .hd-mon .s{font-size:11px;color:#d9c7c0;letter-spacing:.04em}
+    .hd-mon .s{font-size:11px;color:${C.sfg2};letter-spacing:.04em}
     .hd-mon .big{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
     .hd-mon .barra2{height:6px;border-radius:999px;background:rgba(246,236,236,.15);overflow:hidden;margin-top:4px}
     .hd-mon .barra2 i{display:block;height:100%;background:${C.rose};border-radius:999px;transition:width .6s}
