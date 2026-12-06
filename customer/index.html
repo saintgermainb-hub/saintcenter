@@ -142,6 +142,31 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .scroll{overflow-x:auto}
 .seta-s{color:var(--sobe)}.seta-d{color:var(--desce)}
 
+/* rotina */
+.rt-topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px}
+.rt-prog{display:flex;align-items:center;gap:12px;min-width:240px}
+.rt-prog .tr{flex:1;height:8px;background:var(--soft)}.rt-prog .tr i{display:block;height:100%;background:var(--fg);transition:width .3s}
+.rt-prog b{font-weight:400;font-size:26px;font-variant-numeric:tabular-nums}
+.rt-sec{margin:26px 0 10px}
+.rt{border:1px solid var(--g3);margin-bottom:10px;background:var(--bg)}
+.rt.ok{border-color:var(--fg)}
+.rt-cab{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 18px}
+.rt-chk{width:30px;height:30px;min-height:30px;padding:0;border:1px solid var(--fg);background:var(--bg);color:var(--bg);font-size:16px;letter-spacing:0;display:grid;place-items:center;margin-top:2px}
+.rt.ok .rt-chk{background:var(--fg)}
+.rt h3{font-weight:400;font-size:17px;margin:0 0 4px}
+.rt.ok h3{text-decoration:line-through;text-decoration-color:var(--g3)}
+.rt .comp{font-size:12px;color:var(--g2);margin-top:6px}
+.rt-abre{min-height:0;padding:6px 0}
+.rt-corpo{padding:0 18px 18px 76px;display:grid;gap:10px}
+.rt-corpo label{display:grid;gap:5px;font-size:12px;color:var(--g1)}
+.rt-corpo .qtd{max-width:200px}
+.rt-corpo textarea{min-height:80px}
+.rt-sexta{border-left:2px solid var(--fg);padding-left:12px}
+.rt-base{background:var(--soft);padding:12px 14px;font-size:13px;line-height:1.55;max-height:260px;overflow:auto}
+.rt-base p{margin:0 0 8px}
+.mk{display:inline-block;width:22px;text-align:center}
+.mk.s{color:var(--desce)}.mk.n{color:var(--g3)}
+
 /* jornada */
 #frJornada{display:block;width:100%;min-height:640px;border:0}
 .nota-j{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -149,6 +174,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;font-size:13px;z-index:20}
 
 @media (max-width:860px){
+  .rt-cab{grid-template-columns:36px minmax(0,1fr);padding:14px}.rt-cab>.rt-abre{grid-column:2;justify-self:start}.rt-corpo{padding:0 14px 14px}
   .wrap{padding:20px 16px 120px}.barra{padding:10px 16px}
   .l-ra,.l-pc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .l-ra>label:nth-child(3),.l-pc>label:nth-child(4){grid-column:1/-1}
@@ -178,6 +204,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     </div>
   </div>
   <nav class="abas" role="tablist" id="abas"></nav>
+
+  <!-- ROTINA -->
+  <section id="pRot" hidden>
+    <div class="rt-topo">
+      <div><span class="k" id="rtDia">Rotina do dia</span><h2 style="font-weight:400;font-size:22px;margin:4px 0 0">Demandas do time de Customer</h2>
+        <div class="mut">Marque cada demanda quando concluir. Tudo é salvo na hora.</div></div>
+      <div class="rt-prog"><span class="tr"><i id="rtBarra" style="width:0"></i></span><b id="rtConta">0/7</b></div>
+    </div>
+    <div class="msg" id="mRot" style="margin-bottom:14px"></div>
+    <div id="rtLista"></div>
+  </section>
 
   <!-- LANÇAR DO DIA -->
   <section id="pDia" hidden>
@@ -433,22 +470,23 @@ function abrirApp(r){
   $('bloqueio').hidden = true; $('app').hidden = false;
   $('quem').textContent = S.eu.nome + (S.admin ? ' · Administração' : '');
   $('data').value = S.data;
-  const abas = [['dia','Lançar o dia'],['proc','Processos']];
+  const abas = [['rot','Rotina'],['dia','Lançar o dia'],['proc','Processos']];
   if(S.admin) abas.push(['painel','Painel']);
   abas.push(['jor','Jornada do cliente']);
   if(S.admin) abas.push(['cfg','Configurar']);
   $('abas').innerHTML = abas.map(([k,t]) => `<button type="button" role="tab" data-aba="${k}">${t}</button>`).join('');
   let pref = S.aba; if(!pref){ try{ pref = localStorage.getItem('csg-aba') || ''; }catch(_){} }
-  irAba(abas.some(a => a[0]===pref) ? pref : 'dia');
+  irAba(abas.some(a => a[0]===pref) ? pref : 'rot');
 }
 
 $('abas').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if(b) irAba(b.dataset.aba); });
 function irAba(k){
   S.aba = k; try{ localStorage.setItem('csg-aba', k); }catch(_){}
   document.querySelectorAll('#abas button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba===k)));
-  $('pDia').hidden = k!=='dia'; $('pProc').hidden = k!=='proc'; $('pPainel').hidden = k!=='painel'; $('pJor').hidden = k!=='jor'; $('pCfg').hidden = k!=='cfg';
+  $('pRot').hidden = k!=='rot'; $('pDia').hidden = k!=='dia'; $('pProc').hidden = k!=='proc'; $('pPainel').hidden = k!=='painel'; $('pJor').hidden = k!=='jor'; $('pCfg').hidden = k!=='cfg';
   $('barra').hidden = k!=='dia';
-  $('datas').style.visibility = (k==='dia' || k==='painel') ? 'visible' : 'hidden';
+  $('datas').style.visibility = (k==='dia' || k==='painel' || k==='rot') ? 'visible' : 'hidden';
+  if(k==='rot') carregarRotina();
   if(k==='proc') desenharProcessos();
   if(k==='painel') carregarPainel();
   if(k==='jor') abrirJornada();
@@ -459,7 +497,7 @@ function irAba(k){
 function mudarData(d){
   if(S.aba==='dia' && mudou() && !confirmar('Há mudanças não salvas neste dia. Trocar de dia mesmo assim?')) { $('data').value = S.data; return; }
   S.data = d; $('data').value = d;
-  if(S.aba==='painel') carregarPainel(); else carregarDia();
+  if(S.aba==='painel') carregarPainel(); else if(S.aba==='rot'){ carregarRotina(); carregarDia(); } else { carregarDia(); RT.data = ''; }
 }
 let confirmado = false;
 function confirmar(t){ // sem diálogos do navegador: o segundo clique confirma
@@ -470,6 +508,86 @@ $('data').addEventListener('change', () => { if($('data').value) mudarData($('da
 $('dAnt').onclick = () => mudarData(somaDias(S.data,-1));
 $('dProx').onclick = () => mudarData(somaDias(S.data,1));
 $('dHoje').onclick = () => mudarData(isoHoje());
+
+/* ===== Rotina (checklist diário) ===== */
+const ROT = [
+  { id:'site', t:'Site e experiência do cliente', d:'Analisar o site, identificar problemas e mapear melhorias na experiência.', nota:'Problemas e melhorias encontrados' },
+  { id:'instagram', t:'Instagram', d:'Direcionar ao suporte os clientes que pedirem ajuda nos comentários. Se já tiverem falado com o suporte, localizar no sistema e dar continuidade ao atendimento.', qtd:'Clientes direcionados ou atendidos' },
+  { id:'facebook', t:'Facebook / Meta', d:'Analisar os comentários e ocultar os negativos, seguindo as orientações da empresa.', qtd:'Comentários ocultados' },
+  { id:'ra', t:'Reclame Aqui', d:'Acompanhar e resolver os casos. Verificar se há problemas recorrentes e sinalizar os principais.', qtd:'Casos tratados', nota:'Problemas recorrentes de hoje' },
+  { id:'grupos', t:'Grupos de LIVE e Customer', d:'Acompanhar os grupos e entrar em contato com os clientes encaminhados para dar continuidade ao atendimento.', qtd:'Clientes contatados' },
+  { id:'furos', t:'Falta de estoque', d:'Chamar os clientes afetados para resolver rápido. Primeiro por ligação; se não conseguir, pelo WhatsApp.', qtd:'Clientes contatados' },
+  { id:'juridico', t:'Apoio ao Jurídico', d:'Acompanhar o grupo do Jurídico e enviar as informações e os documentos necessários para as audiências.', qtd:'Casos apoiados' }
+];
+const ROT_SEXTA = { id:'relra', t:'Relatório semanal do Reclame Aqui', d:'Preparar o relatório com os principais problemas do Reclame Aqui da semana e apresentar um plano de ação para tratá-los.', nota:'Principais problemas da semana', plano:'Plano de ação' };
+const ehSexta = iso => new Date(iso+'T12:00:00').getDay() === 5;
+const itensDoDia = iso => ehSexta(iso) ? ROT.concat([ROT_SEXTA]) : ROT;
+const RT = { data:'', itens:{}, abertos:{}, base:null, tSalvar:null, salvando:false, pendente:false };
+async function carregarRotina(){
+  if(RT.data === S.data) return desenharRotina();
+  RT.data = S.data; RT.itens = {}; RT.abertos = {}; RT.base = null; desenharRotina(); msg('mRot','Carregando…');
+  const pedido = S.data;
+  try{ const r = await call('rotina', pedido); if(RT.data !== pedido) return;
+    RT.itens = (r && r.itens) || {}; msg('mRot', r && r._em ? `Salvo às ${hora(r._em)}.` : '', r && r._em ? 'ok' : ''); desenharRotina(); }
+  catch(e){ if(RT.data === pedido){ msg('mRot', e.message, 'erro'); RT.data = ''; } }
+  if(ehSexta(pedido)) carregarBaseSexta(pedido);
+}
+async function carregarBaseSexta(sexta){
+  try{ const l = await call('rotinaSemana', somaDias(sexta,-6), sexta); if(RT.data !== sexta) return; RT.base = l; desenharRotina(); }catch(_){ RT.base = []; }
+}
+function desenharRotina(){
+  const lista = itensDoDia(S.data), feitos = lista.filter(x => (RT.itens[x.id]||{}).ok).length;
+  const ds = new Date(S.data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long', day:'2-digit', month:'2-digit'});
+  $('rtDia').textContent = 'Rotina · ' + ds;
+  $('rtConta').textContent = `${feitos}/${lista.length}`; $('rtBarra').style.width = (feitos/lista.length*100).toFixed(1)+'%';
+  const card = x => { const v = RT.itens[x.id] || {}, ab = RT.abertos[x.id] ?? (!v.ok && !!(v.nota||v.qtd||v.plano));
+    const extra = (x.qtd || x.nota || x.plano);
+    return `<div class="rt${v.ok?' ok':''}" data-rt="${x.id}">
+      <div class="rt-cab">
+        <button type="button" class="rt-chk" data-chk="${x.id}" role="checkbox" aria-checked="${!!v.ok}" aria-label="Concluído: ${esc(x.t)}">✓</button>
+        <div><h3>${esc(x.t)}</h3><div class="mut">${esc(x.d)}</div>
+          ${v.ok && v.em ? `<div class="comp">Concluído às ${hora(v.em)}${v.qtd?` · ${esc(x.qtd||'')}: ${v.qtd}`:''}</div>` : (v.qtd && x.qtd ? `<div class="comp">${esc(x.qtd)}: ${v.qtd}</div>` : '')}</div>
+        ${extra ? `<button type="button" class="link rt-abre" data-abre="${x.id}" aria-expanded="${!!ab}">${ab?'Fechar':'Anotar'}</button>` : '<span></span>'}
+      </div>
+      ${extra && ab ? `<div class="rt-corpo${x.id==='relra'?' rt-sexta':''}">
+        ${x.id==='relra' ? baseSexta() : ''}
+        ${x.qtd ? `<label>${esc(x.qtd)}<input class="qtd" type="number" min="0" inputmode="numeric" data-rf="qtd" data-id="${x.id}" value="${v.qtd||''}"></label>` : ''}
+        ${x.nota ? `<label>${esc(x.nota)}<textarea data-rf="nota" data-id="${x.id}" placeholder="Opcional">${esc(v.nota||'')}</textarea></label>` : ''}
+        ${x.plano ? `<label>${esc(x.plano)}<textarea data-rf="plano" data-id="${x.id}" placeholder="O que vamos fazer, quem faz e até quando">${esc(v.plano||'')}</textarea></label>` : ''}
+      </div>` : ''}
+    </div>`; };
+  $('rtLista').innerHTML = `<div class="k rt-sec" style="margin-top:0">Todo dia</div>${ROT.map(card).join('')}`
+    + (ehSexta(S.data) ? `<div class="k rt-sec">Toda sexta-feira</div>${card(ROT_SEXTA)}` : '');
+}
+function baseSexta(){
+  if(RT.base == null) return '<div class="mut">Carregando o que o time anotou na semana…</div>';
+  const l = RT.base.filter(b => b.item==='ra');
+  return `<div><span class="k">Anotado pelo time no Reclame Aqui (últimos 7 dias)</span><div class="rt-base" style="margin-top:6px">${l.length ? l.map(b => `<p><span class="k">${esc(b.nome)} · ${esc(br(b.data))}</span><br>${esc(b.nota).replace(/\n/g,'<br>')}</p>`).join('') : 'Ninguém anotou problemas recorrentes nesta semana.'}</div></div>`;
+}
+function salvarRotina(ja){
+  clearTimeout(RT.tSalvar);
+  if(!ja){ RT.tSalvar = setTimeout(() => salvarRotina(true), 900); msg('mRot','Salvando…'); return; }
+  if(RT.salvando){ RT.pendente = true; return; }
+  RT.salvando = true; const data = RT.data, itens = JSON.parse(JSON.stringify(RT.itens));
+  call('salvarRotina', data, { itens })
+    .then(r => { if(RT.data === data) msg('mRot', `Salvo às ${hora(r._em)}.`, 'ok'); })
+    .catch(e => msg('mRot', 'Não salvou: ' + e.message, 'erro'))
+    .finally(() => { RT.salvando = false; if(RT.pendente){ RT.pendente = false; salvarRotina(true); } });
+}
+$('rtLista').addEventListener('click', e => {
+  const c = e.target.closest('[data-chk]'), a = e.target.closest('[data-abre]');
+  if(c){ if(RT.data !== S.data) return; const id = c.dataset.chk, v = RT.itens[id] = RT.itens[id] || {};
+    v.ok = !v.ok; v.em = v.ok ? new Date().toISOString() : ''; if(v.ok) RT.abertos[id] = false;
+    desenharRotina(); salvarRotina(true); }
+  else if(a){ const id = a.dataset.abre, v = RT.itens[id] || {}; RT.abertos[id] = !(RT.abertos[id] ?? (!v.ok && !!(v.nota||v.qtd||v.plano))); desenharRotina();
+    const f = document.querySelector(`[data-rt="${id}"] [data-rf]`); if(f && RT.abertos[id]) f.focus(); }
+});
+$('rtLista').addEventListener('input', e => {
+  const t = e.target; if(!t.dataset.rf || RT.data !== S.data) return;
+  const v = RT.itens[t.dataset.id] = RT.itens[t.dataset.id] || {};
+  v[t.dataset.rf] = t.dataset.rf === 'qtd' ? int(t.value) : t.value;
+  salvarRotina();
+});
 
 /* ===== Lançar o dia ===== */
 const vazioDia = () => ({ ra:[], procon:[], furos:{ total:'', enviados:'', cancelados:'', pendentes:'', motivos:[] }, obs:'' });
@@ -820,9 +938,29 @@ function desenharPainel(){
   <div class="bloco"><div class="topo"><div><span class="k">Quem lançou</span><h2>Lançamentos no período</h2></div></div>
     ${Object.keys(quem).length ? `<table class="tab"><thead><tr><th>Pessoa</th><th class="n">Dias lançados</th><th class="n">RAs</th><th class="n">Procon</th><th class="n">Furos</th></tr></thead><tbody>
       ${Object.values(quem).map(q => `<tr style="cursor:default"><td>${esc(q.nome)}</td><td class="n">${q.n}</td><td class="n">${q.ra}</td><td class="n">${q.pc}</td><td class="n">${q.f}</td></tr>`).join('')}</tbody></table>` : '<div class="vazio">Ninguém lançou neste período.</div>'}</div>
+  ${painelRotina(T)}
   ${obs.length ? `<div class="bloco"><div class="topo"><div><span class="k">Observações</span></div></div>${obs.map(l => `<p style="margin:0 0 12px"><span class="k">${esc(l.nome)} · ${esc(br(l.data))}</span><br>${esc(l.r.obs)}</p>`).join('')}</div>` : ''}`;
   SER.forEach(([,fn],j) => grafico($('g'+j), dias, dias.map(fn)));
   S.pnRes = { T, D, DP, PR, PRp, cart, per };
+}
+function painelRotina(T){
+  const L = (S.pn.rotina || []).filter(l => l.data >= T.ini && l.data <= T.fim);
+  const pessoas = {}; L.forEach(l => { (pessoas[l.login] = pessoas[l.login] || { nome:l.nome, dias:[] }).dias.push(l); });
+  const todos = ROT.concat([ROT_SEXTA]);
+  const um = T.ini === T.fim;
+  const cel = (p, x) => { const ds = p.dias.filter(l => x.id!=='relra' || ehSexta(l.data)); if(!ds.length) return '<td class="n">—</td>';
+    const ok = ds.filter(l => ((l.r.itens||{})[x.id]||{}).ok).length, q = ds.reduce((s,l) => s + int(((l.r.itens||{})[x.id]||{}).qtd), 0);
+    return `<td class="n">${um ? `<span class="mk ${ok?'s':'n'}">${ok?'✓':'—'}</span>` : `${ok}/${ds.length}`}${q?`<span class="sub">${q}</span>`:''}</td>`; };
+  const notas = []; L.forEach(l => todos.forEach(x => { const v = (l.r.itens||{})[x.id]; if(v && (v.nota||v.plano)) notas.push({ l, x, v }); }));
+  notas.sort((a,b) => (b.l.data+b.x.id).localeCompare(a.l.data+a.x.id));
+  const curto = { site:'Site', instagram:'Insta', facebook:'Face', ra:'RA', grupos:'Grupos', furos:'Estoque', juridico:'Jurídico', relra:'Rel. sexta' };
+  return `<div class="bloco"><div class="topo"><div><span class="k">Rotina do time</span><h2>Demandas concluídas</h2>
+      <div class="mut">${um ? '✓ concluído · — não marcado' : 'dias concluídos / dias com rotina aberta'} · número embaixo = quantidade informada</div></div></div>
+    ${Object.keys(pessoas).length ? `<div class="scroll"><table class="tab"><thead><tr><th>Pessoa</th>${todos.map(x => `<th class="n">${curto[x.id]}</th>`).join('')}</tr></thead><tbody>
+      ${Object.values(pessoas).map(p => `<tr style="cursor:default"><td>${esc(p.nome)}</td>${todos.map(x => cel(p,x)).join('')}</tr>`).join('')}</tbody></table></div>`
+      : '<div class="vazio">Ninguém marcou a rotina neste período.</div>'}
+    ${notas.length ? `<div class="k" style="margin:20px 0 8px">Anotações</div>${notas.slice(0,40).map(({l,x,v}) => `<p style="margin:0 0 12px;font-size:14px;line-height:1.55"><span class="k">${esc(x.t)} · ${esc(l.nome)} · ${esc(br(l.data))}</span><br>${esc(v.nota||'').replace(/\n/g,'<br>')}${v.plano?`<br><b style="font-weight:400">Plano de ação:</b> ${esc(v.plano).replace(/\n/g,'<br>')}`:''}</p>`).join('')}` : ''}
+  </div>`;
 }
 $('pn').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if(b) irAba(b.dataset.ir); });
 $('pnCopiar').onclick = async () => {
@@ -909,9 +1047,9 @@ $('cfgAgenda').onclick = async () => {
     if(!k) return msg('mCfg','Sua Agenda não tem chave da inteligência salva.','erro'); salvarChave(String(k).trim()); }
   catch(e){ msg('mCfg','Não consegui ler a Agenda: ' + e.message, 'erro'); }
 };
-}
 // O início roda só aqui no fim, depois que todo o script foi lido: assim nenhuma variável (let/const) é usada antes de existir.
 iniciar();
+}
 </script>
 </body>
 </html>

@@ -76,6 +76,7 @@ const ABAS = {
   dias: ['chave', 'data', 'login', 'nome', 'json', 'em'],
   processos: ['id', 'json', 'por', 'em'],
   radar: ['chave', 'json', 'em'],
+  rotina: ['chave', 'data', 'login', 'nome', 'json', 'em'],
   config: ['chave', 'json', 'em'],
   log: ['em', 'login', 'acao', 'detalhe']
 };
@@ -170,6 +171,23 @@ function limparDia(o) {
     },
     obs: txt(o.obs, 2000)
   };
+}
+/* rotina diária (checklist) */
+const ROTINA_IDS = ['site', 'instagram', 'facebook', 'ra', 'grupos', 'furos', 'juridico', 'relra'];
+function limparRotina(o) {
+  o = o || {};
+  const it = o.itens || {}, out = {};
+  ROTINA_IDS.forEach(id => {
+    const x = it[id];
+    if (!x || typeof x !== 'object') return;
+    const v = { ok: x.ok === true, qtd: inteiro(x.qtd), nota: txt(x.nota, 4000), plano: txt(x.plano, 4000), em: txt(x.em, 40) };
+    if (v.ok || v.qtd || v.nota || v.plano) out[id] = v;
+  });
+  return { itens: out };
+}
+function lerRotinas(ini, fim) {
+  return linhas('rotina').filter(l => String(l[1]) >= ini && String(l[1]) <= fim)
+    .map(l => ({ data: String(l[1]), login: String(l[2]), nome: String(l[3]), r: json(l[4], {}), em: String(l[5] || '') }));
 }
 function limparProcesso(p) {
   p = p || {};
@@ -288,6 +306,34 @@ const API_FN = {
     });
   },
 
+  /* rotina diária (checklist) de quem está usando */
+  rotina(ctx, data) {
+    data = checarData(data);
+    const r = acharLinha('rotina', data + '|' + ctx.u.login);
+    if (!r) return null;
+    const v = aba('rotina').getRange(r, 1, 1, 6).getValues()[0];
+    return Object.assign(json(v[4], {}), { _em: String(v[5] || '') });
+  },
+  salvarRotina(ctx, data, obj) {
+    data = checarData(data);
+    const limpo = limparRotina(obj);
+    return travar(() => {
+      const em = agora();
+      gravarLinha('rotina', data + '|' + ctx.u.login, [data + '|' + ctx.u.login, data, ctx.u.login, ctx.u.nome || ctx.u.login, JSON.stringify(limpo), em]);
+      return { _em: em };
+    });
+  },
+  /* anotações do time na semana (base do relatório de sexta do Reclame Aqui) */
+  rotinaSemana(ctx, ini, fim) {
+    ini = checarData(ini); fim = checarData(fim);
+    const out = [];
+    lerRotinas(ini, fim).forEach(l => ['ra', 'site'].forEach(id => {
+      const x = ((l.r || {}).itens || {})[id];
+      if (x && x.nota) out.push({ data: l.data, nome: l.nome, item: id, nota: x.nota });
+    }));
+    return out;
+  },
+
   /* processos */
   processos(ctx) {
     return lerProcessos();
@@ -353,7 +399,7 @@ const API_FN = {
     ini = checarData(ini); fim = checarData(fim);
     const dias = linhas('dias').filter(l => String(l[1]) >= ini && String(l[1]) <= fim)
       .map(l => ({ data: String(l[1]), login: String(l[2]), nome: String(l[3]), r: json(l[4], {}), em: String(l[5] || '') }));
-    return { dias, processos: lerProcessos() };
+    return { dias, processos: lerProcessos(), rotina: lerRotinas(ini, fim) };
   },
 
   /* jornada do cliente (radar de concorrentes) — mesma tela da Agenda */
