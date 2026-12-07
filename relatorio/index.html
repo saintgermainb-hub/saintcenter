@@ -540,6 +540,18 @@ $('raSrBox').addEventListener('input', () => {
     catch(er){ msg('mRA', er.message, 'erro'); }
   }, 1000);
 });
+/* Fila do Reclame Aqui: um lançamento (+ ou −) vai ao servidor por vez, e a lista que o servidor devolve
+   só é aplicada quando a fila esvazia. Antes, cada resposta substituía a lista inteira e desfazia na tela
+   os cliques que ainda estavam a caminho — o número "voltava" ao tocar várias vezes seguidas no −. */
+let filaRA = Promise.resolve(), pendRA = 0;
+function naFilaRA(data, tarefa){
+  pendRA++;
+  const p = filaRA.then(tarefa).then(
+    r => { pendRA--; if(!pendRA && data === S.data && Array.isArray(r)){ S.dia.ra = r; desenharRA(); desenharRelatorio(); } return r; },
+    er => { pendRA--; if(!pendRA && data === S.data) carregarDia(); throw er; });
+  filaRA = p.catch(() => {});
+  return p;
+}
 $('raMotivos').addEventListener('click', async e => {
   const b = e.target.closest('[data-mot]'); if(!b || b.disabled) return;
   const qtd = Math.max(1, Number($('raQtd').value)||1), obs = $('raObs').value.trim(), motivo = b.dataset.mot;
@@ -547,9 +559,8 @@ $('raMotivos').addEventListener('click', async e => {
   S.dia.ra = (S.dia.ra||[]).concat(tmp); desenharRA(); desenharRelatorio();
   $('raQtd').value = 1; $('raObs').value = '';
   msg('mRA', `Lançando ${qtd} · ${motivo}…`);
-  try{ S.dia.ra = await call('raAdicionar', S.data, motivo, qtd, obs); msg('mRA', `${qtd} · ${motivo} lançado.`, 'ok'); }
-  catch(er){ S.dia.ra = (S.dia.ra||[]).filter(l => l.id !== tmp.id); msg('mRA', er.message, 'erro'); }
-  desenharRA(); desenharRelatorio();
+  try{ await naFilaRA(S.data, () => call('raAdicionar', S.data, motivo, qtd, obs)); msg('mRA', `${qtd} · ${motivo} lançado.`, 'ok'); }
+  catch(er){ msg('mRA', er.message, 'erro'); }
 });
 /* − no motivo: tira 1 do último lançamento desse motivo */
 $('raMotivos').addEventListener('click', async e => {
@@ -561,12 +572,13 @@ $('raMotivos').addEventListener('click', async e => {
   S.dia.ra = l.qtd > 1 ? antes.map(x => x.id === l.id ? Object.assign({}, x, { qtd: x.qtd - 1, id: 'tmp' + x.id }) : x) : antes.filter(x => x.id !== l.id);
   desenharRA(); desenharRelatorio(); msg('mRA', `Tirando 1 de ${motivo}…`);
   try{
-    let r = await call('raRemover', data, l.id);
-    if(l.qtd > 1) r = await call('raAdicionar', data, motivo, l.qtd - 1, l.obs);
-    if(data === S.data) S.dia.ra = r;
+    await naFilaRA(data, async () => {
+      let r = await call('raRemover', data, l.id);
+      if(l.qtd > 1) r = await call('raAdicionar', data, motivo, l.qtd - 1, l.obs);
+      return r;
+    });
     msg('mRA', `${motivo}: tirei 1.`, 'ok');
-  }catch(er){ if(data === S.data) S.dia.ra = antes; msg('mRA', er.message, 'erro'); }
-  desenharRA(); desenharRelatorio();
+  }catch(er){ msg('mRA', er.message, 'erro'); }
 });
 $('raNovoBtn').onclick = async () => {
   const v = $('raNovoNome').value.trim(); if(!v) return;
@@ -581,9 +593,9 @@ $('raLista').addEventListener('click', async e => {
   const l = (S.dia.ra||[]).find(x => x.id === b.dataset.apaga);
   if(!l || !confirm(`Apagar o lançamento "${l.qtd} · ${l.motivo}" das ${hora(l.em)}?`)) return;
   b.disabled = true;
-  try{ S.dia.ra = await call('raRemover', S.data, l.id); msg('mRA','Lançamento apagado.','ok'); }
-  catch(er){ msg('mRA', er.message, 'erro'); }
-  desenharRA(); desenharRelatorio();
+  const data = S.data;
+  try{ await naFilaRA(data, () => call('raRemover', data, l.id)); msg('mRA','Lançamento apagado.','ok'); }
+  catch(er){ msg('mRA', er.message, 'erro'); b.disabled = false; }
 });
 
 /* ===== Lentes ===== */
