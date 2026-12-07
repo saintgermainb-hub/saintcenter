@@ -50,7 +50,8 @@ textarea{resize:vertical;min-height:90px}
 .motivos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .mot{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--g3);background:var(--bg);color:var(--fg);padding:14px;text-transform:none;letter-spacing:.02em;font-size:14px;text-align:left}
 .mot:hover:not(:disabled){border-color:var(--fg)}
-.mot b{font-weight:400;font-size:20px;min-width:28px;text-align:right}
+.mot b{font-weight:400;font-size:20px;min-width:28px;text-align:right;flex:none}
+.mot>span:first-child{min-width:0;overflow-wrap:anywhere}
 .mot .mais{font-size:11px;letter-spacing:.14em;color:var(--g2)}
 .mot.tem{background:var(--soft)}
 .motw{display:flex;min-width:0}.motw .mot{flex:1;min-width:0}
