@@ -40,7 +40,42 @@
     });
     return out;
   }
+  // Pauta 1:1: junta ponto por ponto (nunca substitui a pauta inteira) e guarda copias de seguranca
+  function idsOk(a){ return a.every(x => x && x.id); }
+  function juntarPauta(b, l, r){
+    b = b || {}; l = l || {}; r = r || {};
+    const lista = (x, k) => Array.isArray(x[k]) ? x[k] : [];
+    const listaJunta = k => {
+      const bb = lista(b, k), ll = lista(l, k), rr = lista(r, k);
+      return (idsOk(bb) && idsOk(ll) && idsOk(rr)) ? juntarLista(bb, ll, rr) : (ll.length ? ll : rr);
+    };
+    const o = Object.assign({}, r, l);
+    o.pontos = listaJunta('pontos');
+    o.colabs = listaJunta('colabs');
+    o.tags = Array.from(new Set(lista(r, 'tags').concat(lista(l, 'tags'))));
+    o.acessosEm = [l.acessosEm, r.acessosEm].filter(Boolean).sort().pop() || '';
+    return o;
+  }
+  function copiaPauta(p){
+    try{
+      if(!p || !Array.isArray(p.pontos) || !p.pontos.length) return;
+      const K = 'sg-pauta11-copias';
+      const a = JSON.parse(localStorage.getItem(K) || '[]');
+      const s = JSON.stringify(p);
+      if(a.length && a[0].dados === s) return;
+      a.unshift({ em: new Date().toISOString(), dados: s });
+      localStorage.setItem(K, JSON.stringify(a.slice(0, 10)));
+    }catch(e){}
+  }
   function juntar(b, l, r){
+    const o = juntar0(b, l, r);
+    if((l && l.pauta11) || (r && r.pauta11)){
+      copiaPauta(l && l.pauta11); copiaPauta(r && r.pauta11);
+      o.pauta11 = juntarPauta(b && b.pauta11, l && l.pauta11, r && r.pauta11);
+    }
+    return o;
+  }
+  function juntar0(b, l, r){
     b = b || {}; const o = {};
     new Set(Object.keys(l).concat(Object.keys(r))).forEach(k => {
       if(Array.isArray(l[k]) && Array.isArray(r[k]) && (l[k].concat(r[k])).every(x => x && x.id)) o[k] = juntarLista(b[k], l[k], r[k]);
