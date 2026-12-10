@@ -111,7 +111,8 @@ main{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden
 .no.topo{background:var(--fg);color:var(--bg)}
 .no.topo .cargo,.no.topo .det{color:var(--g3)}
 .no-acoes{display:flex;gap:2px;justify-content:center;margin-top:8px}
-.no-acoes button{padding:3px 7px;font-size:11px;letter-spacing:0;text-transform:none;background:transparent;color:inherit;border-color:var(--g3)}
+.no .no-acoes button{padding:3px 7px;font-size:11px;letter-spacing:0;text-transform:none;background:transparent;color:inherit;border:1px solid var(--g3)}
+.no.topo .no-acoes button{border-color:var(--g2)}
 .editando .no{cursor:grab}
 .no.arrastando{opacity:.4}
 .no.alvo{outline:2px dashed var(--fg);outline-offset:3px}
@@ -497,9 +498,13 @@ function prepararSistemas(lista){
 let ORG_SALVO = null; try{ const o = JSON.parse(localStorage.getItem('sc-org') || 'null'); if(Array.isArray(o) && o.length) ORG_SALVO = o; }catch(_){}
 const ORG_K = 'organograma'; // registro interno guardado junto com a lista de sistemas (não aparece como sistema)
 function aplicarSistemas(lista){
-  const o = (lista||[]).find(m => m && m.k === ORG_K);
-  if(o){ try{ const d = JSON.parse(o.desc || '[]'); if(Array.isArray(d) && d.length){ ORG_SALVO = d; try{ localStorage.setItem('sc-org', o.desc); }catch(_){} } }catch(_){} }
-  lista = (lista||[]).filter(m => m && m.k !== ORG_K);
+  const ehOrg = m => m && typeof m.k === 'string' && (m.k === ORG_K || m.k.startsWith(ORG_K + 'n'));
+  const nos = (lista||[]).filter(m => ehOrg(m) && m.k !== ORG_K);
+  if(nos.length){
+    ORG_SALVO = nos.map(m => ({ id:m.k.slice(ORG_K.length), pai:(m.niveis && m.niveis.admin !== '-') ? (m.niveis.admin||'') : '', cargo:m.area === '-' ? '' : (m.area||''), nome:m.nome === '-' ? '' : (m.nome||''), det:m.desc||'' }));
+    try{ localStorage.setItem('sc-org', JSON.stringify(ORG_SALVO)); }catch(_){}
+  }
+  lista = (lista||[]).filter(m => !ehOrg(m));
   SISTEMAS = prepararSistemas(lista);
   const sa = SISTEMAS.findIndex(m => m.k === 'saintacademy');
   if(sa > 0) SISTEMAS.unshift(SISTEMAS.splice(sa,1)[0]);
@@ -792,7 +797,8 @@ const ORG_PADRAO = [
 ];
 const ORG = { edit:false, rasc:null, noEd:null, arr:null };
 function orgAtual(){ return ORG.edit ? ORG.rasc : (ORG_SALVO || ORG_PADRAO); }
-function orgRegistro(){ return ORG_SALVO ? [{k:ORG_K, nome:'Organograma (configuração)', area:'Configuração', desc:JSON.stringify(ORG_SALVO), url:'', status:'oculto', niveis:{equipe:'Equipe', admin:'Administração'}}] : []; }
+// cada pessoa do organograma vira um registro oculto na lista de sistemas (o servidor limita o tamanho de cada campo)
+function orgRegistro(){ return ORG_SALVO ? ORG_SALVO.map(n => ({k:ORG_K + n.id, nome:n.nome || '-', area:n.cargo || '-', desc:n.det || '', url:'', status:'oculto', niveis:{equipe:'organograma', admin:n.pai || '-'}})) : []; }
 function orgFilhos(lista, id){ return lista.filter(n => (n.pai||'') === id); }
 function orgDescende(lista, id, alvo){ // alvo está abaixo de id?
   let n = lista.find(x => x.id === alvo);
@@ -825,7 +831,7 @@ function desenharOrg(){
     ${ORG.edit?`<div class="org-dica">Arraste um cartão sobre outro para mudar a quem ele responde. Use ← → para mudar a ordem, + para incluir alguém abaixo e ✎ para editar ou excluir.</div>`:''}
     <div class="msg" id="mOrg" role="status"></div>`;
 }
-function orgId(){ return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function orgId(){ return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2,5).replace(/[^a-z0-9]/g,''); }
 function orgAbrirNo(id, paiNovo){
   const l = ORG.rasc, n = id ? l.find(x => x.id === id) : null;
   ORG.noEd = id ? {id} : {id:'', pai:paiNovo||''};
@@ -868,7 +874,8 @@ async function orgSalvar(btn){
   ORG_SALVO = ORG.rasc.map(n => ({id:n.id, pai:n.pai||'', cargo:n.cargo||'', nome:n.nome||'', det:n.det||''}));
   btn.disabled = true; msg('mOrg','Salvando…');
   try{
-    await run('salvarSistemas', SISTEMAS.map(limparSis).concat(orgRegistro()));
+    const l = await run('salvarSistemas', SISTEMAS.map(limparSis).concat(orgRegistro()));
+    if(Array.isArray(l) && l.length){ aplicarSistemas(l); try{ localStorage.setItem('sc-sistemas', JSON.stringify(l)); }catch(_){} }
     try{ localStorage.setItem('sc-org', JSON.stringify(ORG_SALVO)); }catch(_){}
     ORG.edit = false; ORG.rasc = null; desenharOrg(); msg('mOrg','Organograma salvo.','ok');
   }catch(er){ ORG_SALVO = antes; btn.disabled = false; msg('mOrg', er.message, 'erro'); }
