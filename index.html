@@ -85,6 +85,37 @@ main{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden
 .cab .sub{color:var(--g2);font-size:13px;margin-top:8px}
 
 .area{margin-bottom:40px}
+/* ---------- Organograma ---------- */
+.org{margin-bottom:46px}
+.org-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.org-cab .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.org-cab button{padding:8px 14px;font-size:11px}
+.org-area{overflow-x:auto;border:1px solid var(--g3);padding:26px 12px 22px}
+.org-area.editando{background:var(--soft)}
+.arvore,.arvore ul{display:flex;justify-content:center;list-style:none;margin:0;padding:0}
+.arvore ul{padding-top:22px;position:relative}
+.arvore li{position:relative;padding:22px 6px 0;display:flex;flex-direction:column;align-items:center}
+.arvore>li{padding-top:0}
+.arvore li::before,.arvore li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:22px;border-top:1px solid var(--g3)}
+.arvore li::after{right:auto;left:50%;border-left:1px solid var(--g3)}
+.arvore li:only-child::before,.arvore li:only-child::after{display:none}
+.arvore li:only-child{padding-top:0}
+.arvore li:first-child::before,.arvore li:last-child::after{border:0 none}
+.arvore li:last-child::before{border-right:1px solid var(--g3)}
+.arvore>li::before,.arvore>li::after{display:none}
+.arvore ul::before{content:'';position:absolute;top:0;left:50%;height:22px;border-left:1px solid var(--g3)}
+.no{border:1px solid var(--fg);background:var(--bg);padding:10px 14px;min-width:130px;max-width:190px;text-align:center}
+.no .cargo{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--g2)}
+.no .nome{font-size:15px;margin-top:4px}
+.no .det{font-size:12px;color:var(--g2);margin-top:4px;line-height:1.4}
+.no.topo{background:var(--fg);color:var(--bg)}
+.no.topo .cargo,.no.topo .det{color:var(--g3)}
+.no-acoes{display:flex;gap:2px;justify-content:center;margin-top:8px}
+.no-acoes button{padding:3px 7px;font-size:11px;letter-spacing:0;text-transform:none;background:transparent;color:inherit;border-color:var(--g3)}
+.editando .no{cursor:grab}
+.no.arrastando{opacity:.4}
+.no.alvo{outline:2px dashed var(--fg);outline-offset:3px}
+.org-dica{font-size:12px;color:var(--g2);margin-top:10px}
 .area>.k{display:block;margin-bottom:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .card{border:1px solid var(--g3);padding:24px 22px 20px;display:flex;flex-direction:column;gap:10px;min-height:190px;
@@ -269,6 +300,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
         <div class="cab">
           <div><span class="k" id="hoje"></span><h2 id="ola"></h2><div class="sub">Seus sistemas, organizados por área.</div></div>
         </div>
+        <section class="org" id="org"></section>
         <div id="areas"></div>
       </div>
     </div>
@@ -372,6 +404,23 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </form>
 </dialog>
 
+<dialog id="dlgNo">
+  <form class="dlg" id="fNo" method="dialog">
+    <div><span class="k">Organograma</span><h3 id="dnTitulo">Pessoa</h3></div>
+    <div class="grade2">
+      <label class="campo"><span class="k">Cargo / nível</span><input id="dnCargo" placeholder="ex.: Supervisão"></label>
+      <label class="campo"><span class="k">Nome</span><input id="dnNome" placeholder="ex.: Vitória"></label>
+    </div>
+    <label class="campo"><span class="k">Detalhe (opcional)</span><input id="dnDet" placeholder="ex.: Suporte · turno 12x36"></label>
+    <label class="campo"><span class="k">Responde a</span><select id="dnPai"></select></label>
+    <div class="rodape-dlg">
+      <button type="button" class="ghost" id="dnExcluir" style="margin-right:auto">Excluir</button>
+      <button type="button" class="ghost" id="dnCancelar">Cancelar</button>
+      <button type="submit">OK</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="dlgSistema">
   <form class="dlg" id="fSistema" method="dialog">
     <div><span class="k" id="dsK">Sistema</span><h3 id="dsTitulo">Novo sistema</h3></div>
@@ -445,7 +494,12 @@ function prepararSistemas(lista){
     breve: (m.status || 'ativo') === 'breve'
   }));
 }
+let ORG_SALVO = null; try{ const o = JSON.parse(localStorage.getItem('sc-org') || 'null'); if(Array.isArray(o) && o.length) ORG_SALVO = o; }catch(_){}
+const ORG_K = 'organograma'; // registro interno guardado junto com a lista de sistemas (não aparece como sistema)
 function aplicarSistemas(lista){
+  const o = (lista||[]).find(m => m && m.k === ORG_K);
+  if(o){ try{ const d = JSON.parse(o.desc || '[]'); if(Array.isArray(d) && d.length){ ORG_SALVO = d; try{ localStorage.setItem('sc-org', o.desc); }catch(_){} } }catch(_){} }
+  lista = (lista||[]).filter(m => m && m.k !== ORG_K);
   SISTEMAS = prepararSistemas(lista);
   const sa = SISTEMAS.findIndex(m => m.k === 'saintacademy');
   if(sa > 0) SISTEMAS.unshift(SISTEMAS.splice(sa,1)[0]);
@@ -699,6 +753,7 @@ function montarMenu(){
 }
 
 function montarInicio(){
+  if(!ORG.edit) desenharOrg();
   const d = new Date();
   $('hoje').textContent = d.toLocaleDateString('pt-BR',{weekday:'long', day:'numeric', month:'long'});
   const hora = d.getHours();
@@ -720,6 +775,134 @@ function montarInicio(){
     }).join('') + `</div></section>`;
   }).join('');
 }
+
+/* ===== Organograma (Início) ===== */
+const ORG_PADRAO = [
+  {id:'n1', pai:'',   cargo:'Diretoria',   nome:'Catarina', det:''},
+  {id:'n2', pai:'n1', cargo:'Gerência',    nome:'Alana',    det:''},
+  {id:'n3', pai:'n2', cargo:'Coordenação', nome:'Karine',   det:''},
+  {id:'n4', pai:'n3', cargo:'Supervisão',  nome:'Guilherme', det:'Suporte'},
+  {id:'n5', pai:'n3', cargo:'Supervisão',  nome:'Vitória',  det:'Suporte'},
+  {id:'n6', pai:'n3', cargo:'Supervisão',  nome:'Fernanda', det:'Suporte'},
+  {id:'n7', pai:'n3', cargo:'Supervisão',  nome:'Nicole',   det:'Customer'},
+  {id:'n8', pai:'n4', cargo:'Equipe Suporte', nome:'Turno 12x36', det:''},
+  {id:'n9', pai:'n5', cargo:'Equipe Suporte', nome:'Turno 12x36', det:''},
+  {id:'n10',pai:'n6', cargo:'Equipe Suporte', nome:'Turno 12x36', det:''},
+  {id:'n11',pai:'n7', cargo:'Customer Success', nome:'02 CS', det:''}
+];
+const ORG = { edit:false, rasc:null, noEd:null, arr:null };
+function orgAtual(){ return ORG.edit ? ORG.rasc : (ORG_SALVO || ORG_PADRAO); }
+function orgRegistro(){ return ORG_SALVO ? [{k:ORG_K, nome:'Organograma (configuração)', area:'Configuração', desc:JSON.stringify(ORG_SALVO), url:'', status:'oculto', niveis:{equipe:'Equipe', admin:'Administração'}}] : []; }
+function orgFilhos(lista, id){ return lista.filter(n => (n.pai||'') === id); }
+function orgDescende(lista, id, alvo){ // alvo está abaixo de id?
+  let n = lista.find(x => x.id === alvo);
+  while(n){ if(n.pai === id) return true; n = lista.find(x => x.id === n.pai); }
+  return false;
+}
+function orgNo(lista, n, nivel){
+  const fs = orgFilhos(lista, n.id), ed = ORG.edit;
+  const irmaos = orgFilhos(lista, n.pai||''), pos = irmaos.indexOf(n);
+  return `<li><div class="no${nivel===0?' topo':''}" data-no="${esc(n.id)}" ${ed?'draggable="true"':''}>
+      <div class="cargo">${esc(n.cargo)}</div>${n.nome?`<div class="nome">${esc(n.nome)}</div>`:''}${n.det?`<div class="det">${esc(n.det)}</div>`:''}
+      ${ed?`<div class="no-acoes">
+        <button type="button" data-org="esq" data-id="${esc(n.id)}" ${pos<=0?'disabled':''} title="Mover para a esquerda" aria-label="Mover para a esquerda">←</button>
+        <button type="button" data-org="dir" data-id="${esc(n.id)}" ${pos>=irmaos.length-1?'disabled':''} title="Mover para a direita" aria-label="Mover para a direita">→</button>
+        <button type="button" data-org="add" data-id="${esc(n.id)}" title="Incluir alguém abaixo" aria-label="Incluir alguém abaixo">+</button>
+        <button type="button" data-org="edit" data-id="${esc(n.id)}" title="Editar" aria-label="Editar">✎</button>
+      </div>`:''}
+    </div>${fs.length?`<ul>${fs.map(f => orgNo(lista, f, nivel+1)).join('')}</ul>`:''}</li>`;
+}
+function desenharOrg(){
+  const box = $('org'); if(!box || !S.eu) return;
+  const lista = orgAtual(), adm = !!S.eu.centerAdmin;
+  const raizes = lista.filter(n => !n.pai || !lista.some(x => x.id === n.pai));
+  box.innerHTML = `<div class="org-cab"><span class="k">Organograma · estrutura e hierarquia</span>
+      ${adm?`<div class="acoes">${ORG.edit
+        ? `<button type="button" class="ghost" data-org="novo">+ Pessoa no topo</button><button type="button" class="ghost" data-org="cancelar">Cancelar</button><button type="button" data-org="salvar">Salvar organograma</button>`
+        : `<button type="button" class="ghost" data-org="editar">Editar organograma</button>`}</div>`:''}
+    </div>
+    <div class="org-area${ORG.edit?' editando':''}"><ul class="arvore">${raizes.map(n => orgNo(lista, n, 0)).join('')}</ul></div>
+    ${ORG.edit?`<div class="org-dica">Arraste um cartão sobre outro para mudar a quem ele responde. Use ← → para mudar a ordem, + para incluir alguém abaixo e ✎ para editar ou excluir.</div>`:''}
+    <div class="msg" id="mOrg" role="status"></div>`;
+}
+function orgId(){ return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function orgAbrirNo(id, paiNovo){
+  const l = ORG.rasc, n = id ? l.find(x => x.id === id) : null;
+  ORG.noEd = id ? {id} : {id:'', pai:paiNovo||''};
+  $('dnTitulo').textContent = n ? (n.nome || n.cargo || 'Pessoa') : 'Nova pessoa';
+  $('dnCargo').value = n ? n.cargo : ''; $('dnNome').value = n ? n.nome : ''; $('dnDet').value = n ? (n.det||'') : '';
+  const pai = n ? (n.pai||'') : (paiNovo||'');
+  const ops = l.filter(x => !n || (x.id !== n.id && !orgDescende(l, n.id, x.id)));
+  $('dnPai').innerHTML = `<option value="">— Ninguém (topo) —</option>` + ops.map(x => `<option value="${esc(x.id)}" ${x.id===pai?'selected':''}>${esc((x.cargo||'') + (x.nome?' · '+x.nome:''))}</option>`).join('');
+  $('dnExcluir').hidden = !n;
+  $('dlgNo').showModal();
+}
+$('fNo').addEventListener('submit', e => {
+  e.preventDefault();
+  const l = ORG.rasc, d = { cargo:$('dnCargo').value.trim(), nome:$('dnNome').value.trim(), det:$('dnDet').value.trim(), pai:$('dnPai').value };
+  if(!d.cargo && !d.nome){ $('dnCargo').focus(); return; }
+  if(ORG.noEd.id){
+    const n = l.find(x => x.id === ORG.noEd.id);
+    if(n.pai !== d.pai){ l.splice(l.indexOf(n),1); l.push(n); } // muda de chefe: entra no fim da fila
+    Object.assign(n, d);
+  } else l.push(Object.assign({id:orgId()}, d));
+  $('dlgNo').close(); desenharOrg();
+});
+$('dnCancelar').onclick = () => $('dlgNo').close();
+$('dnExcluir').onclick = () => {
+  const l = ORG.rasc, n = l.find(x => x.id === ORG.noEd.id); if(!n) return;
+  const fs = orgFilhos(l, n.id);
+  if(!confirm(`Tirar "${n.nome || n.cargo}" do organograma?` + (fs.length ? `\n\nQuem está abaixo passa a responder a ${n.pai ? 'quem está acima' : 'ninguém (topo)'}.` : ''))) return;
+  fs.forEach(f => f.pai = n.pai || '');
+  l.splice(l.indexOf(n),1);
+  $('dlgNo').close(); desenharOrg();
+};
+function orgMover(id, dir){
+  const l = ORG.rasc, n = l.find(x => x.id === id), irm = orgFilhos(l, n.pai||''), i = irm.indexOf(n), o = irm[i+dir];
+  if(!o) return;
+  const a = l.indexOf(n), b = l.indexOf(o); [l[a], l[b]] = [l[b], l[a]];
+  desenharOrg();
+}
+async function orgSalvar(btn){
+  const antes = ORG_SALVO;
+  ORG_SALVO = ORG.rasc.map(n => ({id:n.id, pai:n.pai||'', cargo:n.cargo||'', nome:n.nome||'', det:n.det||''}));
+  btn.disabled = true; msg('mOrg','Salvando…');
+  try{
+    await run('salvarSistemas', SISTEMAS.map(limparSis).concat(orgRegistro()));
+    try{ localStorage.setItem('sc-org', JSON.stringify(ORG_SALVO)); }catch(_){}
+    ORG.edit = false; ORG.rasc = null; desenharOrg(); msg('mOrg','Organograma salvo.','ok');
+  }catch(er){ ORG_SALVO = antes; btn.disabled = false; msg('mOrg', er.message, 'erro'); }
+}
+$('org').addEventListener('click', e => {
+  const b = e.target.closest('button[data-org]'); if(!b || b.disabled) return;
+  const a = b.dataset.org, id = b.dataset.id;
+  if(a === 'editar'){ ORG.edit = true; ORG.rasc = JSON.parse(JSON.stringify(ORG_SALVO || ORG_PADRAO)); desenharOrg(); }
+  else if(a === 'cancelar'){ ORG.edit = false; ORG.rasc = null; desenharOrg(); }
+  else if(a === 'salvar') orgSalvar(b);
+  else if(a === 'novo') orgAbrirNo('', '');
+  else if(a === 'add') orgAbrirNo('', id);
+  else if(a === 'edit') orgAbrirNo(id);
+  else if(a === 'esq') orgMover(id, -1);
+  else if(a === 'dir') orgMover(id, 1);
+});
+$('org').addEventListener('dblclick', e => { if(!ORG.edit) return; const c = e.target.closest('.no'); if(c && !e.target.closest('button')) orgAbrirNo(c.dataset.no); });
+$('org').addEventListener('dragstart', e => { const c = e.target.closest('.no'); if(!ORG.edit || !c) return; ORG.arr = c.dataset.no; c.classList.add('arrastando'); e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', ORG.arr); }catch(_){} });
+$('org').addEventListener('dragend', () => { ORG.arr = null; document.querySelectorAll('#org .arrastando,#org .alvo').forEach(x => x.classList.remove('arrastando','alvo')); });
+$('org').addEventListener('dragover', e => {
+  const c = e.target.closest('.no'); if(!ORG.edit || !ORG.arr || !c) return;
+  const alvo = c.dataset.no;
+  if(alvo === ORG.arr || orgDescende(ORG.rasc, ORG.arr, alvo)) return;
+  e.preventDefault(); document.querySelectorAll('#org .alvo').forEach(x => x !== c && x.classList.remove('alvo')); c.classList.add('alvo');
+});
+$('org').addEventListener('dragleave', e => { const c = e.target.closest('.no'); if(c && !c.contains(e.relatedTarget)) c.classList.remove('alvo'); });
+$('org').addEventListener('drop', e => {
+  const c = e.target.closest('.no'); if(!ORG.edit || !ORG.arr || !c) return;
+  e.preventDefault();
+  const l = ORG.rasc, n = l.find(x => x.id === ORG.arr), alvo = c.dataset.no;
+  if(!n || alvo === n.id || orgDescende(l, n.id, alvo)) return;
+  n.pai = alvo; l.splice(l.indexOf(n),1); l.push(n);
+  ORG.arr = null; desenharOrg();
+});
 
 function irPara(rota){
   document.body.classList.remove('menu-aberto'); $('btnMenu').setAttribute('aria-expanded','false');
@@ -997,7 +1180,7 @@ function limparSis(m){ return { k:m.k, nome:m.nome, area:m.area, desc:m.desc||''
 async function salvarSistemas(nova, aviso){
   const antes = SISTEMAS.map(limparSis);
   try{
-    const l = await run('salvarSistemas', nova.map(limparSis));
+    const l = await run('salvarSistemas', nova.map(limparSis).concat(orgRegistro()));
     aplicarSistemas(Array.isArray(l) && l.length ? l : nova);
     montarMenu(); montarInicio(); desenharSistemas();
     if(aviso) msg('mSistemas', aviso, 'ok');
