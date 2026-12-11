@@ -651,7 +651,7 @@ $('fPrimeira').addEventListener('submit', async e => {
 /* ===== App ===== */
 /* O Mural de Avisos aparece para todo mundo que entra no Saint Center (o time só lê; quem publica é definido no servidor do mural). */
 const paraTodos = m => /^mural/.test(m.k);
-const temAcesso = m => !!(S.eu && (S.eu.centerAdmin || paraTodos(m) || (S.eu.perms && S.eu.perms[m.k]))); // quem administra o Saint Center vê todos os sistemas ativos
+const temAcesso = m => !!(S.eu && (paraTodos(m) || (S.eu.perms && S.eu.perms[m.k]))); // só vê o sistema quem a coordenação liberou em Pessoas e acessos
 const meus = () => MODULOS.filter(temAcesso);
 
 async function carregarSistemas(){

@@ -1240,6 +1240,8 @@ $('cfgSalvar').onclick = async () => {
     // 2) o que cada uma vê e edita aqui dentro
     msg('mCfg','Salvando permissões…');
     Object.keys(S.acessoEd).forEach(l => { if(!S.acessoEd[l]) S.cfgEd.acessos[l] = {ra:'',lentes:'',relatorio:''}; });
+    // quem aparece como Administração recebe acesso completo aqui dentro também (liberado = acessa)
+    S.pessoas.filter(p => p.adminMod).forEach(p => { S.cfgEd.acessos[p.login] = {ra:'editar',lentes:'editar',relatorio:'gerar'}; });
     const r = await call('salvarConfig', S.cfgEd); S.cfg = r; S.cfgEd = JSON.parse(JSON.stringify(r)); S.motivosRA = r.motivosRA;
     desenharMotivos(); desenharRA(); desenharPessoasCfg(); $('barraSalvar').classList.remove('pend');
     msg('mCfg', mudar.length ? `Salvo. Quem ganhou acesso agora precisa sair e entrar de novo no Saint Center para ver o Relatório Diário no menu.` : 'Salvo.', 'ok');
