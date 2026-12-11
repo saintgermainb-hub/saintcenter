@@ -1225,15 +1225,17 @@ $('cfgSalvar').onclick = async () => {
   $('cfgSalvar').disabled = true;
   try{
     // 1) libera ou tira o sistema do menu de cada pessoa no Saint Center
-    const mudar = S.pesSC ? S.pessoas.filter(p => !p.adminMod && p.sc && S.acessoEd[p.login] !== p.temAcesso) : [];
+    // quem administra o Saint Center aparece aqui como "Administração", mas só vê o sistema no menu se tiver a liberação gravada no Saint Center
+    const mudar = S.pesSC ? S.pessoas.filter(p => p.sc && (p.adminMod ? !(p.sc.perms||{})[MOD_KEY] : S.acessoEd[p.login] !== p.temAcesso)) : [];
     for(let i=0;i<mudar.length;i++){
       const p = mudar[i], sc = p.sc, perms = Object.assign({}, sc.perms||{});
-      if(S.acessoEd[p.login]) perms[MOD_KEY] = 'equipe'; else delete perms[MOD_KEY];
+      if(p.adminMod) perms[MOD_KEY] = 'admin';
+      else if(S.acessoEd[p.login]) perms[MOD_KEY] = 'equipe'; else delete perms[MOD_KEY];
       msg('mCfg', `Atualizando o Saint Center (${i+1} de ${mudar.length}): ${p.nome}…`);
       const r = await fetch(SC_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'salvarPessoa',args:[S.token,
         { loginOriginal:sc.login, nome:sc.nome, login:sc.login, email:sc.email||'', cargo:sc.cargo||'', centerAdmin:!!sc.centerAdmin, ativo:sc.ativo!==false, perms, senhaInicial:'', enviarEmail:false }]})});
       const j = await r.json(); if(!j.ok) throw new Error(`${p.nome}: ${j.erro}`);
-      sc.perms = perms; p.temAcesso = S.acessoEd[p.login];
+      sc.perms = perms; p.temAcesso = p.adminMod ? true : S.acessoEd[p.login];
     }
     // 2) o que cada uma vê e edita aqui dentro
     msg('mCfg','Salvando permissões…');
