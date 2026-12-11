@@ -651,7 +651,7 @@ $('fPrimeira').addEventListener('submit', async e => {
 /* ===== App ===== */
 /* O Mural de Avisos aparece para todo mundo que entra no Saint Center (o time só lê; quem publica é definido no servidor do mural). */
 const paraTodos = m => /^mural/.test(m.k);
-const temAcesso = m => !!(S.eu && S.eu.perms && (S.eu.perms[m.k] || paraTodos(m)));
+const temAcesso = m => !!(S.eu && (S.eu.centerAdmin || paraTodos(m) || (S.eu.perms && S.eu.perms[m.k]))); // quem administra o Saint Center vê todos os sistemas ativos
 const meus = () => MODULOS.filter(temAcesso);
 
 async function carregarSistemas(){
@@ -703,6 +703,13 @@ async function muralResumo(){
 window.addEventListener('message', ev => {
   if(ev.origin !== location.origin || !ev.data || ev.data.saintCenter !== 'mural' || !S.eu) return;
   S.mural = { novos: ev.data.novos || 0, urgentes: ev.data.urgentes || 0 }; atualizarTela();
+});
+/* permissões novas aparecem sem precisar sair e entrar: confere ao voltar para a aba (no máximo a cada 2 min) */
+let ultEu = Date.now();
+document.addEventListener('visibilitychange', async () => {
+  if(document.visibilityState !== 'visible' || !S.eu || !S.token || Date.now() - ultEu < 120000) return;
+  ultEu = Date.now();
+  try{ const r = await run('eu'); if(r && !r.trocar){ guardar(Object.assign({token:S.token}, r)); atualizarTela(); } }catch(_){}
 });
 setInterval(() => { if(document.visibilityState === 'visible' && S.eu && !S.frames[(MODULOS.find(paraTodos)||{}).k]) muralResumo(); }, 5 * 60000);
 /* o mascote do Mural aparece quando há aviso novo (some dentro do próprio Mural) */
