@@ -53,6 +53,10 @@
   }
   const minhas = () => Array.isArray(DB.datas) ? DB.datas : (DB.datas = []);
   const time = () => Array.isArray(DB.time) ? DB.time : (DB.time = []);
+  // situação do colaborador: ativo, afastado por doença, licença maternidade ou desligado
+  const SIT = { ativo:'Ativo', doenca:'Afastado · doença', maternidade:'Licença maternidade', desligado:'Desligado' };
+  const sit = c => SIT[c.situacao] ? c.situacao : 'ativo';
+  const noTime = () => time().filter(c => sit(c) !== 'desligado');
   function datasDe(iso){
     const a = +iso.slice(0, 4), md = iso.slice(5);
     const cal = doAno(a).filter(x => x.data === iso);
@@ -71,7 +75,7 @@
   }
   function comemoracoes(de, ate){
     const out = [];
-    time().forEach(c => marcos(c, ate).forEach(mk => { if(mk.data >= de && mk.data <= isoD(ate)) out.push(Object.assign({ c }, mk)); }));
+    noTime().forEach(c => marcos(c, ate).forEach(mk => { if(mk.data >= de && mk.data <= isoD(ate)) out.push(Object.assign({ c }, mk)); }));
     return out.sort((a, b) => a.data.localeCompare(b.data));
   }
 
@@ -105,6 +109,13 @@
     .dt-r .s{font-size:12px;color:#7a6a63;line-height:1.5;margin-top:2px}
     .dt-r.passou{opacity:.5}
     .dt-r.hoje{border-color:var(--h-rosa,#b75675);box-shadow:0 0 0 2px var(--h-rosebg,#f6ecec)}
+    .tm-sit{display:inline-block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;background:#f3e6d8;color:#7a4a1d}
+    .tm-sit.maternidade{background:var(--h-rosebg,#f6ecec);color:var(--h-rosa,#b75675)}
+    .tm-sit.desligado{background:#eee;color:#666}
+    .dt-r.afastado{background:#fffaf5}
+    .tm-abas{display:flex;gap:6px;margin:0 0 12px}
+    .tm-abas button{font:inherit;font-size:10px;letter-spacing:.16em;text-transform:uppercase;border-radius:999px;padding:6px 12px;border:1px solid var(--h-linha,#efe2e2);background:#fff;color:var(--h-choc2,#6b4a3a);cursor:pointer}
+    .tm-abas button[aria-selected="true"]{background:var(--h-rosa,#b75675);border-color:var(--h-rosa,#b75675);color:#fff}
     .dt-mes{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#7a6a63;margin:12px 0 2px}
   `;
   document.head.appendChild(css);
@@ -158,7 +169,7 @@
   const irAbaAnt = irAba;
   irAba = function(a){ irAbaAnt(a); sec.hidden = a !== 'datas'; };
   bAba.onclick = () => irAba('datas');
-  let ANO = new Date().getFullYear();
+  let ANO = new Date().getFullYear(), TM_ABA = 'time';
 
   function desenharAba(){
     const h = isoD(hojeD()), ateAno = new Date(ANO, 11, 31);
@@ -168,19 +179,27 @@
     const linhasCal = cal.map(x => { const m = +x.data.slice(5, 7) - 1; const cab = m !== mesAnt ? `<div class="dt-mes">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][m]}</div>` : ''; mesAnt = m;
       return cab + `<div class="dt-r ${x.data < h ? 'passou' : x.data === h ? 'hoje' : ''}"><div class="d">${x.data.slice(8,10)}<small>${MES[m]}</small></div><div><div class="t">${esc(x.nome)}</div><div class="s">${esc(x.texto)}</div></div>
         <div>${x.tipo === 'minha' ? `<button class="btn ghost min" data-dt-ed="${esc(x.id)}">Editar</button>` : `<span class="dt-chip ${x.tipo}">${x.tipo === 'feriado' ? 'Feriado' : x.tipo === 'facultativo' ? 'Facultativo' : 'Comemorativa'}</span>`}</div></div>`; }).join('');
-    const tl = time().slice().sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+    const todos = time().slice().sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+    const nDeslig = todos.filter(c => sit(c) === 'desligado').length, nAtivos = todos.length - nDeslig;
+    const tl = todos.filter(c => TM_ABA === 'desligados' ? sit(c) === 'desligado' : sit(c) !== 'desligado');
     const hoje = hojeD();
     const linhasTime = tl.map(c => {
+      const s = sit(c);
+      if(s === 'desligado') return `<div class="dt-r passou"><div class="d">·</div><div><div class="t">${esc(c.nome)}${c.setor ? ` <span style="color:#7a6a63;font-size:12px">· ${esc(c.setor)}</span>` : ''}</div>
+        <div class="s">Entrou em ${esc(dmy(c.entrada))}${c.sitDesde ? ' · desligado em ' + esc(dmy(c.sitDesde)) : ''}</div></div>
+        <div><button class="btn ghost min" data-tm-ed="${esc(c.id)}">Editar</button></div></div>`;
+      const tag = s !== 'ativo' ? `<span class="tm-sit ${s}">${esc(SIT[s])}${c.sitDesde ? ' desde ' + esc(dmy(c.sitDesde)) : ''}${c.sitAte ? ' · volta ' + esc(dmy(c.sitAte)) : ''}</span>` : '';
       const prox = marcos(c, mais(hoje, 3 * 366)).find(mk => mk.data >= h);
       const casa = c.entrada ? (() => { const [a, m, d] = c.entrada.split('-').map(Number); let meses = (hoje.getFullYear() - a) * 12 + (hoje.getMonth() - (m - 1)); if(hoje.getDate() < d) meses--; return meses < 12 ? meses + (meses === 1 ? ' mês' : ' meses') : Math.floor(meses / 12) + (Math.floor(meses / 12) === 1 ? ' ano' : ' anos') + (meses % 12 ? ' e ' + (meses % 12) + (meses % 12 === 1 ? ' mês' : ' meses') : ''); })() : '';
-      return `<div class="dt-r"><div class="d">🎀</div><div><div class="t">${esc(c.nome)}${c.setor ? ` <span style="color:#7a6a63;font-size:12px">· ${esc(c.setor)}</span>` : ''}</div>
+      return `<div class="dt-r${s !== 'ativo' ? ' afastado' : ''}"><div class="d">🎀</div><div><div class="t">${esc(c.nome)}${c.setor ? ` <span style="color:#7a6a63;font-size:12px">· ${esc(c.setor)}</span>` : ''}${tag}</div>
         <div class="s">Entrou em ${esc(dmy(c.entrada))}${casa ? ' · ' + esc(casa) + ' de casa' : ''}${prox ? ' · próxima: ' + esc(prox.rot) + ' em ' + esc(dmy(prox.data)) : ''}${c.origem === 'acessos' ? ' · do Acessos' : ''}</div></div>
         <div><button class="btn ghost min" data-tm-ed="${esc(c.id)}">Editar</button></div></div>`;
     }).join('');
     sec.innerHTML = `<div class="dt-grade">
       <div class="card"><div class="cab"><h2>Comemoração do time</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn min" data-dt="novoTime">+ Colaborador</button></div></div>
         <p class="mut" style="margin:0 0 12px;font-size:12px;line-height:1.5">Aviso automático aos 3 meses, 1 ano, 2 anos e assim por diante. Aparece no painel uma semana antes e no calendário.</p>
-        <div class="dt-l">${linhasTime || '<div class="vazio">Cadastre a data de entrada de cada colaborador. Quando o Acessos tiver a data de entrada, ela aparece aqui sozinha.</div>'}</div></div>
+        <div class="tm-abas"><button type="button" data-tm-aba="time" aria-selected="${TM_ABA !== 'desligados'}">Time · ${nAtivos}</button><button type="button" data-tm-aba="desligados" aria-selected="${TM_ABA === 'desligados'}">Desligados · ${nDeslig}</button></div>
+        <div class="dt-l">${linhasTime || (TM_ABA === 'desligados' ? '<div class="vazio">Ninguém desligado. Quando alguém sair, mude a situação para Desligado e ele vem para cá.</div>' : '<div class="vazio">Cadastre a data de entrada de cada colaborador. Quando o Acessos tiver a data de entrada, ela aparece aqui sozinha.</div>')}</div></div>
       <div class="card"><div class="cab"><h2>Calendário ${ANO}</h2><div style="display:flex;gap:6px"><button class="btn ghost min" data-dt="ant">‹</button><button class="btn ghost min" data-dt="prox">›</button><button class="btn min" data-dt="novaData">+ Minha data</button></div></div>
         <p class="mut" style="margin:0 0 4px;font-size:12px">Feriados nacionais, datas comemorativas e as suas datas.</p>
         <div class="dt-l">${linhasCal}</div></div></div>`;
@@ -188,6 +207,7 @@
   sec.addEventListener('click', e => {
     const b = e.target.closest('[data-dt]');
     if(b){ const q = b.dataset.dt; if(q === 'ant'){ ANO--; desenharAba(); } if(q === 'prox'){ ANO++; desenharAba(); } if(q === 'novaData') abrirData(null); if(q === 'novoTime') abrirTime(null); if(q === 'acessos') puxarAcessos(true); return; }
+    const ab = e.target.closest('[data-tm-aba]'); if(ab){ TM_ABA = ab.dataset.tmAba; desenharAba(); return; }
     const ed = e.target.closest('[data-dt-ed]'); if(ed){ abrirData(minhas().find(x => x.id === ed.dataset.dtEd)); return; }
     const tm = e.target.closest('[data-tm-ed]'); if(tm){ abrirTime(time().find(x => x.id === tm.dataset.tmEd)); }
   });
@@ -202,6 +222,9 @@
     <dialog id="dlgTime"><form class="dlg" id="fTime" method="dialog"><h3 id="tmTit">Colaborador</h3>
       <label class="c"><span class="k">Nome</span><input id="tmNome" required></label>
       <div class="g2"><label class="c"><span class="k">Data de entrada</span><input id="tmEntrada" type="date" required></label><label class="c"><span class="k">Setor</span><input id="tmSetor" placeholder="Opcional"></label></div>
+      <div class="g2"><label class="c"><span class="k">Situação</span><select id="tmSit"><option value="ativo">Ativo</option><option value="doenca">Afastado · doença</option><option value="maternidade">Licença maternidade</option><option value="desligado">Desligado</option></select></label>
+        <label class="c" id="tmDesdeL"><span class="k" id="tmDesdeK">Desde</span><input id="tmDesde" type="date"></label></div>
+      <label class="c" id="tmAteL"><span class="k">Previsão de volta</span><input id="tmAte" type="date"></label>
       <div class="rodape"><button type="button" class="btn perigo min" id="tmExcluir">Excluir</button><div class="dir"><button type="button" class="btn ghost" id="tmCancelar">Cancelar</button><button class="btn">Salvar</button></div></div></form></dialog>`);
   let ED = null, TM = null;
   function abrirData(x){ ED = x || null; $('dtTit').textContent = x ? 'Editar data' : 'Minha data comemorativa'; $('dtNome').value = x ? x.nome : ''; $('dtData').value = x ? x.data : ''; $('dtAnual').checked = !x || x.anual !== false; $('dtTexto').value = x ? (x.texto || '') : ''; $('dtExcluir').hidden = !x; $('dtExcluir').dataset.c = ''; $('dtExcluir').textContent = 'Excluir'; $('dlgData').showModal(); }
@@ -209,9 +232,12 @@
     if(ED) Object.assign(ED, d); else minhas().push(Object.assign({ id:uid() }, d)); salvar(); $('dlgData').close(); render(); toast('Data salva.'); });
   $('dtCancelar').onclick = () => $('dlgData').close();
   $('dtExcluir').onclick = () => { if(!ED) return; if($('dtExcluir').dataset.c !== '1'){ $('dtExcluir').dataset.c = '1'; $('dtExcluir').textContent = 'Confirmar exclusão'; return; } DB.datas = minhas().filter(x => x.id !== ED.id); salvar(); $('dlgData').close(); render(); };
-  function abrirTime(x){ TM = x || null; $('tmTit').textContent = x ? 'Editar colaborador' : 'Colaborador'; $('tmNome').value = x ? x.nome : ''; $('tmEntrada').value = x ? x.entrada : ''; $('tmSetor').value = x ? (x.setor || '') : ''; $('tmExcluir').hidden = !x; $('tmExcluir').dataset.c = ''; $('tmExcluir').textContent = 'Excluir'; $('dlgTime').showModal(); }
-  $('fTime').addEventListener('submit', e => { e.preventDefault(); const d = { nome:$('tmNome').value.trim(), entrada:$('tmEntrada').value, setor:$('tmSetor').value.trim() }; if(!d.nome || !d.entrada) return;
+  function abrirTime(x){ TM = x || null; $('tmTit').textContent = x ? 'Editar colaborador' : 'Colaborador'; $('tmNome').value = x ? x.nome : ''; $('tmEntrada').value = x ? x.entrada : ''; $('tmSetor').value = x ? (x.setor || '') : ''; $('tmSit').value = x ? sit(x) : 'ativo'; $('tmDesde').value = x ? (x.sitDesde || '') : ''; $('tmAte').value = x ? (x.sitAte || '') : ''; ajustaSit(); $('tmExcluir').hidden = !x; $('tmExcluir').dataset.c = ''; $('tmExcluir').textContent = 'Excluir'; $('dlgTime').showModal(); }
+  $('fTime').addEventListener('submit', e => { e.preventDefault(); const s = $('tmSit').value;
+    const d = { nome:$('tmNome').value.trim(), entrada:$('tmEntrada').value, setor:$('tmSetor').value.trim(), situacao:s, sitDesde: s === 'ativo' ? '' : $('tmDesde').value, sitAte: (s === 'doenca' || s === 'maternidade') ? $('tmAte').value : '' }; if(!d.nome || !d.entrada) return;
     if(TM) Object.assign(TM, d, { manual:true }); else time().push(Object.assign({ id:uid(), origem:'manual' }, d)); salvar(); $('dlgTime').close(); render(); toast('Colaborador salvo.'); });
+  function ajustaSit(){ const s = $('tmSit').value; $('tmDesdeL').hidden = s === 'ativo'; $('tmAteL').hidden = !(s === 'doenca' || s === 'maternidade'); $('tmDesdeK').textContent = s === 'desligado' ? 'Desligado em' : 'Desde'; }
+  $('tmSit').addEventListener('change', ajustaSit);
   $('tmCancelar').onclick = () => $('dlgTime').close();
   $('tmExcluir').onclick = () => { if(!TM) return; if($('tmExcluir').dataset.c !== '1'){ $('tmExcluir').dataset.c = '1'; $('tmExcluir').textContent = 'Confirmar exclusão'; return; } DB.time = time().filter(x => x.id !== TM.id); salvar(); $('dlgTime').close(); render(); };
 
