@@ -146,6 +146,12 @@ td.txt small{display:block;color:var(--mut);font-size:12px;line-height:1.35;marg
  </section>
 
  <section class="sec">
+  <div class="cab"><div><h2>Pagamento</h2><p id="pgTit">Formas de pagamento oferecidas no site de cada empresa.</p></div></div>
+  <div class="scroll"><table id="pagto"></table></div>
+  <p class="aviso">● marca mais parcelas sem juros e o maior desconto à vista. “Não confirmado” = o site não mostra sem entrar no checkout.</p>
+ </section>
+
+ <section class="sec">
   <div class="cab"><div><h2>Trocas e devoluções</h2><p>Prazos contados a partir do recebimento, conforme a política publicada no site.</p></div></div>
   <div class="scroll"><table id="trocas"></table></div>
   <p class="aviso">● marca o prazo mais longo para o cliente.</p>
@@ -257,7 +263,7 @@ const url=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
 const nomeLk=e=>url(e.site)?`<a class="lk" href="${esc(url(e.site))}" target="_blank" rel="noopener">${esc(e.nome)}</a>`:esc(e.nome);
 const lk=(u,t)=>url(u)?`<a class="lk" href="${esc(url(u))}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
 const segTxt=v=>v==null||v===''||isNaN(v)?'—':v>=1e6?(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':v>=1e3?(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':int(v);
-const SI={sim:['sim','Tem'],parcial:['parcial','Em parte'],nao:['nao','Não tem']};
+const SI={sim:['sim','Tem'],parcial:['parcial','Em parte'],nao:['nao','Não tem'],nd:['nd','Não confirmado']};
 const simNao=v=>{const k=/^sim/i.test(v||'')?'sim':/parte|parcial/i.test(v||'')?'parcial':/^n[ãa]o/i.test(v||'')?'nao':'nd';return `<span class="si ${k}">${esc(v||'sem dado')}</span>`};
 
 function filtroUI(){
@@ -327,7 +333,7 @@ function render(){
   /* histórico */
   $('hist').innerHTML=es.map(e=>{const h=(e.historico||[]).slice(-6);return h.length?`<div class="r"><span>${nomeLk(e)}</span>${h.map(m=>`<div class="m ${slugRep(m.status)}">${esc(m.status)}<small>${esc(m.mes)}</small></div>`).join('')}</div>`:''}).join('')||'<div class="vazio">Sem histórico ainda.</div>';
 
-  atend(es);trocas(es);redes(es);prop(es);desenhar();matriz();lista();selects();empLista();
+  atend(es);pagto(es);trocas(es);redes(es);prop(es);desenhar();matriz();lista();selects();empLista();
 }
 
 /* tabela genérica por empresa */
@@ -353,6 +359,24 @@ function atend(es){
   ]);
   const d=es.map(e=>e.levantadoEm).filter(Boolean).sort().pop();
   $('atTit').textContent='Canais oferecidos no site de cada empresa'+(d?' · levantado em '+dmy(d):'')+'.';
+}
+
+/* pagamento */
+function pagto(es){
+  const fp=k=>(v,e)=>{const c=((e.pagamento||{})[k]);if(!c)return '<span class="si nd">sem dado</span>';const m=SI[c.tem]||SI.nd;return `<span class="si ${m[0]}">${m[1]}</span><small>${esc(c.det||'')}</small>`};
+  const P=e=>e.pagamento||{};
+  tabela('pagto',es,[
+   ['Pix',e=>null,fp('pix')],
+   ['Boleto',e=>null,fp('boleto')],
+   ['Cartão de crédito',e=>null,fp('cartao')],
+   ['Parcelas sem juros (máx.)',e=>P(e).parcelas,(v,e)=>v==null?'<span class="si nd">Não confirmado</span>'+(P(e).parcelasTxt?`<small>${esc(P(e).parcelasTxt)}</small>`:''):`<b style="font-weight:400;font-size:17px">${v}x</b><small>${esc(P(e).parcelasTxt||'')}</small>`,'max'],
+   ['Desconto à vista',e=>P(e).descontoPct,(v,e)=>v==null?`<span class="si nd">${P(e).descontoTxt?'Tem':'Não informado'}</span><small>${esc(P(e).descontoTxt||'')}</small>`:`<b style="font-weight:400;font-size:17px">${v}%</b><small>${esc(P(e).descontoTxt||'')}</small>`,'max'],
+   ['Pix parcelado / pague depois',e=>null,fp('bnpl')],
+   ['Outras formas',e=>null,(v,e)=>esc(P(e).outros||'—')],
+   ['Quantas formas confirmadas',e=>e.pagamento?['pix','boleto','cartao','bnpl'].filter(k=>(P(e)[k]||{}).tem==='sim').length+(P(e).outros&&P(e).outros!=='—'?1:0):null,v=>v==null?'—':String(v),'max']
+  ]);
+  const d=es.map(e=>P(e).em).filter(Boolean).sort().pop();
+  $('pgTit').textContent='Formas de pagamento oferecidas no site de cada empresa'+(d?' · levantado em '+dmy(d):'')+'.';
 }
 
 /* trocas */
