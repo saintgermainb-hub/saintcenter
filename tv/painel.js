@@ -1,0 +1,97 @@
+// Os números vêm da extensão "Conector" (pasta conector/), que lê o AvantDesk com o login deste navegador.
+const META_PADRAO = 600;
+const INTERVALO = 60000;
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('pt-BR');
+
+const lerLocal = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+
+let pedido = 0;
+function buscar() {
+  return new Promise((ok, erro) => {
+    const id = ++pedido;
+    let t = setTimeout(() => fim(erro, 'conector'), 3000);
+    function fim(f, v) { clearTimeout(t); removeEventListener('message', ouvir); f(f === erro ? new Error(v) : v); }
+    function ouvir(e) {
+      const m = e.data;
+      if (e.source !== window || !m || m.id !== id) return;
+      if (m.sgtv === 'recebido') { clearTimeout(t); t = setTimeout(() => fim(erro, 'rede'), 50000); }
+      if (m.sgtv === 'dados') m.erro ? fim(erro, m.erro) : fim(ok, m.dados);
+    }
+    addEventListener('message', ouvir);
+    postMessage({ sgtv: 'pedir', id }, location.origin);
+  });
+}
+
+let dados = null, ultima = null;
+let meta = Number(lerLocal('tv-meta')) || META_PADRAO;
+
+function desenharMeta() {
+  $('metaVal').textContent = fmt(meta);
+  if (!dados) return;
+  const falta = meta - dados.time, ok = falta <= 0;
+  $('metaBox').classList.toggle('batida', ok);
+  $('falta').textContent = ok ? (falta ? '+' + fmt(-falta) : fmt(dados.time)) : fmt(falta);
+  $('faltaTxt').textContent = ok ? (falta ? 'acima da meta' : 'Meta batida!') : (falta === 1 ? 'falta para a meta' : 'faltam para a meta');
+  $('barra').style.width = Math.min(100, dados.time / meta * 100) + '%';
+  $('feitos').textContent = fmt(dados.time) + ' resolvidos';
+  $('pct').textContent = Math.floor(dados.time / meta * 100) + '%';
+}
+
+function desenhar() {
+  $('entraram').textContent = fmt(dados.entraram);
+  $('resolvidos').textContent = fmt(dados.time);
+  $('resolvidosSub').textContent = `pelo time (${fmt(dados.saidas)} somando IA e encerramento automático)`;
+  $('abertos').textContent = fmt(dados.abertos);
+  $('top').replaceChildren(...dados.top.map((p, i) => {
+    const tr = document.createElement('tr');
+    [i + 1, p.nome, fmt(p.resolvidos), fmt(p.atendidos), p.reabertura].forEach(v => { tr.insertCell().textContent = v; });
+    return tr;
+  }));
+  if (!dados.top.length) {
+    const td = $('top').insertRow().insertCell(); td.colSpan = 5; td.className = 'vazio'; td.textContent = 'Ninguém resolveu tickets hoje ainda.';
+  }
+  desenharMeta();
+}
+
+const ERROS = {
+  conector: 'O conector parou de responder. Recarregue a página.',
+  login: 'Entre no AvantDesk neste navegador para o painel voltar a atualizar.',
+  layout: 'O AvantDesk mudou a tela de relatórios e o painel não conseguiu ler os números.',
+  rede: 'Sem resposta do AvantDesk. Tentando de novo em 1 minuto.'
+};
+
+async function atualizar() {
+  try {
+    dados = await buscar();
+    $('aviso').hidden = true;
+    ultima = new Date();
+    desenhar();
+    document.querySelector('footer').className = '';
+    $('status').textContent = `Atualizado às ${ultima.toLocaleTimeString('pt-BR')}. Atualiza a cada minuto.`;
+  } catch (e) {
+    if (e.message === 'conector' && !ultima) $('aviso').hidden = false;
+    document.querySelector('footer').className = 'erro';
+    $('status').textContent = (ERROS[e.message] || ERROS.rede) + (ultima ? ` Números de ${ultima.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` : '');
+  }
+  setTimeout(atualizar, INTERVALO);
+}
+
+function relogio() {
+  const d = new Date();
+  $('hora').textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  $('data').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+$('metaBtn').onclick = () => { $('metaBtn').hidden = true; $('metaForm').hidden = false; $('metaIn').value = meta; $('metaIn').select(); };
+const fechar = () => { $('metaBtn').hidden = false; $('metaForm').hidden = true; };
+$('metaForm').onsubmit = e => { e.preventDefault(); meta = Number($('metaIn').value); try { localStorage.setItem('tv-meta', meta); } catch (_) {} fechar(); desenharMeta(); };
+$('metaIn').onkeydown = e => { if (e.key === 'Escape') fechar(); };
+$('cheia').onclick = () => document.documentElement.requestFullscreen();
+
+// Impede a TV de apagar a tela enquanto o painel está aberto.
+const acordado = () => navigator.wakeLock?.request('screen').catch(() => {});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) acordado(); });
+
+acordado(); relogio(); setInterval(relogio, 1000); desenharMeta(); atualizar();

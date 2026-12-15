@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Painel TV · Saint Center</title><link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="painel.css?v=1"></head><body>
+<header><h1>Suporte Saint Germain</h1><div id="data"></div><div id="hora"></div></header>
+<section class="nums">
+  <div><h2>Entraram em contato hoje</h2><b id="entraram">–</b><p>tickets abertos por clientes</p></div>
+  <div><h2>Resolvidos hoje</h2><b id="resolvidos">–</b><p id="resolvidosSub">pelo time</p></div>
+  <div><h2>Sem resolução</h2><b id="abertos">–</b><p>tickets em aberto agora, de todos os dias</p></div>
+</section>
+<main>
+  <section class="meta" id="metaBox">
+    <h2>Meta do dia</h2>
+    <button id="metaBtn" title="Clique para mudar a meta"><span id="metaVal">–</span> <small>tickets resolvidos pelo time</small></button>
+    <form id="metaForm" hidden><input id="metaIn" type="number" min="1" max="99999" step="1" required aria-label="Meta do dia"><button>Salvar</button></form>
+    <div class="falta"><b id="falta">–</b><span id="faltaTxt">faltam para a meta</span></div>
+    <div class="barra"><i id="barra"></i></div>
+    <p class="pe"><span id="feitos"></span><span id="pct"></span></p>
+  </section>
+  <section class="top">
+    <h2>Top 5 do dia</h2>
+    <table><thead><tr><th></th><th>Agente</th><th>Resolvidos</th><th>Atendimentos</th><th>Reabertura</th></tr></thead><tbody id="top"></tbody></table>
+  </section>
+</main>
+<footer><span id="status">Carregando…</span><button id="cheia">Tela cheia</button></footer>
+<section id="aviso" hidden><div>
+  <h1>Falta o conector neste computador</h1>
+  <p>Ele busca os números do AvantDesk a cada minuto. Instale uma vez em cada computador que for mostrar o painel.</p>
+  <ol>
+    <li>Baixe o conector e extraia a pasta. Não apague a pasta depois.</li>
+    <li>No Chrome, abra <code>chrome://extensions</code> e ligue o Modo do desenvolvedor.</li>
+    <li>Clique em Carregar sem compactação e escolha a pasta <code>conector-painel-tv</code>.</li>
+    <li>Entre no AvantDesk neste mesmo Chrome e recarregue esta página.</li>
+  </ol>
+  <a class="baixar" href="conector-painel-tv.zip" download>Baixar conector</a>
+</div></section>
+<script src="painel.js?v=1"></script></body></html>
