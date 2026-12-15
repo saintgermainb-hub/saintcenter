@@ -10,9 +10,9 @@ header{display:flex;align-items:baseline;gap:2rem}
 h1{font-size:2.3rem;flex:1}
 #data{font-size:1.6rem;color:#b5b5b5}#hora{font-size:2.3rem}
 h2{font-size:1.6rem;color:#c8c8c8}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #444}
-.nums>div{padding:1.4rem 2rem}.nums>div:first-child{padding-left:0}.nums>div+div{border-left:1px solid #444}
-.nums b{display:block;font-size:7.4rem;line-height:1.08}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #444}
+.nums>div{padding:1.4rem 1.6rem}.nums>div:first-child{padding-left:0}.nums>div+div{border-left:1px solid #444}
+.nums b{display:block;font-size:7rem;line-height:1.08}
 .nums p{font-size:1.3rem;color:#b5b5b5}
 main{display:grid;grid-template-columns:33rem 1fr;gap:3rem;min-height:0}
 .meta{background:#fff;color:#000;padding:1.8rem 2.2rem;display:flex;flex-direction:column}

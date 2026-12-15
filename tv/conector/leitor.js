@@ -1,13 +1,17 @@
 const num = t => { const s = (t || '').trim(); return /^\d[\d.]*$/.test(s) ? Number(s.replace(/\./g, '')) : null; };
 
+// Cartões do topo do Relatório diário (só o time, sem o que a IA concluiu sozinha).
 function lerGeral(doc) {
-  const card = k => {
-    const a = doc.querySelector(`a[href$="visao-geral/tickets?k=${k}"]`);
-    const n = a && num(a.children[1]?.textContent);
-    if (n == null) throw new Error('layout');
-    return n;
+  const card = b => {
+    const a = [...doc.querySelectorAll('a[href*="/relatorios/diario/detalhe"]')]
+      .find(x => new URL(x.getAttribute('href'), 'https://x').searchParams.get('b') === b);
+    const m = a && a.textContent.trim().match(/^\+?\s*(\d[\d.]*)/);
+    return m ? num(m[1]) : null;
   };
-  return { entraram: card('novos'), saidas: card('resolvidos'), time: card('por_pessoa'), abertos: card('abertos') };
+  const g = { criados: card('criados'), time: card('resolvidos-equipe'), regua: card('regua') ?? 0, atendidos: card('atendidos'),
+    semResolver: card('atendidos-sem-resolver') ?? 0, abertos: card('backlog'), aguardando: card('backlog-time') ?? 0 };
+  if ([g.criados, g.time, g.atendidos, g.abertos].includes(null)) throw new Error('layout');
+  return g;
 }
 
 function lerAgentes(doc) {

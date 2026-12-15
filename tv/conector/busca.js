@@ -11,7 +11,7 @@ async function pagina(caminho) {
 
 chrome.runtime.onMessage.addListener((m, quem, responder) => {
   if (m !== 'buscar') return;
-  Promise.all([pagina('/relatorios/visao-geral'), pagina('/relatorios/individual?p=hoje')])
+  Promise.all([pagina('/relatorios/diario'), pagina('/relatorios/individual?p=hoje')])
     .then(([geral, agentes]) => responder({ geral, agentes }), e => responder({ erro: e.message === 'login' ? 'login' : 'rede' }));
   return true;
 });

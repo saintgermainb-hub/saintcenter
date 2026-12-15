@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Painel TV · Saint Center</title><link rel="icon" type="image/png" href="../favicon.png">
-<link rel="stylesheet" href="painel.css?v=1"></head><body>
+<link rel="stylesheet" href="painel.css?v=2"></head><body>
 <header><h1>Suporte Saint Germain</h1><div id="data"></div><div id="hora"></div></header>
 <section class="nums">
-  <div><h2>Entraram em contato hoje</h2><b id="entraram">–</b><p>tickets abertos por clientes</p></div>
-  <div><h2>Resolvidos hoje</h2><b id="resolvidos">–</b><p id="resolvidosSub">pelo time</p></div>
-  <div><h2>Sem resolução</h2><b id="abertos">–</b><p>tickets em aberto agora, de todos os dias</p></div>
+  <div><h2>Tickets criados no dia</h2><b id="criados">–</b></div>
+  <div><h2>Resolvidos pela equipe</h2><b id="resolvidos">–</b><p id="resolvidosSub"></p></div>
+  <div><h2>Atendidos no dia</h2><b id="atendidos">–</b><p id="atendidosSub"></p></div>
+  <div><h2>Sem resolução até agora</h2><b id="abertos">–</b><p id="abertosSub"></p></div>
 </section>
 <main>
   <section class="meta" id="metaBox">
     <h2>Meta do dia</h2>
-    <button id="metaBtn" title="Clique para mudar a meta"><span id="metaVal">–</span> <small>tickets resolvidos pelo time</small></button>
+    <button id="metaBtn" title="Clique para mudar a meta"><span id="metaVal">–</span> <small>resolvidos pela equipe</small></button>
     <form id="metaForm" hidden><input id="metaIn" type="number" min="1" max="99999" step="1" required aria-label="Meta do dia"><button>Salvar</button></form>
     <div class="falta"><b id="falta">–</b><span id="faltaTxt">faltam para a meta</span></div>
     <div class="barra"><i id="barra"></i></div>
@@ -34,4 +35,4 @@
   </ol>
   <a class="baixar" href="conector-painel-tv.zip" download>Baixar conector</a>
 </div></section>
-<script src="painel.js?v=1"></script></body></html>
+<script src="painel.js?v=2"></script></body></html>

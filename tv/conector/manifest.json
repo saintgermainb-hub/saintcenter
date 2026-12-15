@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Conector do Painel TV - Saint Center",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Leva os números do dia do AvantDesk para o Painel TV do Saint Center.",
   "host_permissions": ["https://saintgermain.desk.avantt.ia.br/*"],
   "background": { "service_worker": "busca.js" },

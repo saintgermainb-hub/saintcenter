@@ -1,4 +1,6 @@
 // Os números vêm da extensão "Conector" (pasta conector/), que lê o AvantDesk com o login deste navegador.
+// Também aceita os números da própria página do AvantDesk, quando o painel está aberto dentro dela.
+const DESK = 'https://saintgermain.desk.avantt.ia.br';
 const META_PADRAO = 600;
 const INTERVALO = 60000;
 
@@ -15,12 +17,14 @@ function buscar() {
     function fim(f, v) { clearTimeout(t); removeEventListener('message', ouvir); f(f === erro ? new Error(v) : v); }
     function ouvir(e) {
       const m = e.data;
-      if (e.source !== window || !m || m.id !== id) return;
+      const confiavel = e.source === window || (e.source === parent && e.origin === DESK);
+      if (!confiavel || !m || m.id !== id) return;
       if (m.sgtv === 'recebido') { clearTimeout(t); t = setTimeout(() => fim(erro, 'rede'), 50000); }
       if (m.sgtv === 'dados') m.erro ? fim(erro, m.erro) : fim(ok, m.dados);
     }
     addEventListener('message', ouvir);
     postMessage({ sgtv: 'pedir', id }, location.origin);
+    if (parent !== window && location.ancestorOrigins?.[0] === DESK) parent.postMessage({ sgtv: 'pedir', id }, DESK);
   });
 }
 
@@ -40,10 +44,13 @@ function desenharMeta() {
 }
 
 function desenhar() {
-  $('entraram').textContent = fmt(dados.entraram);
+  $('criados').textContent = fmt(dados.criados);
   $('resolvidos').textContent = fmt(dados.time);
-  $('resolvidosSub').textContent = `pelo time (${fmt(dados.saidas)} somando IA e encerramento automático)`;
+  $('resolvidosSub').textContent = `+ ${fmt(dados.regua)} encerrados pela régua`;
+  $('atendidos').textContent = fmt(dados.atendidos);
+  $('atendidosSub').textContent = `+ ${fmt(dados.semResolver)} respondidos sem resolver`;
   $('abertos').textContent = fmt(dados.abertos);
+  $('abertosSub').textContent = `${fmt(dados.aguardando)} aguardando o time`;
   $('top').replaceChildren(...dados.top.map((p, i) => {
     const tr = document.createElement('tr');
     [i + 1, p.nome, fmt(p.resolvidos), fmt(p.atendidos), p.reabertura].forEach(v => { tr.insertCell().textContent = v; });
