@@ -17,7 +17,9 @@ h2{font-size:1.6rem;color:#c8c8c8}
 main{display:grid;grid-template-columns:33rem 1fr;gap:3rem;min-height:0}
 .meta{background:#fff;color:#000;padding:1.8rem 2.2rem;display:flex;flex-direction:column}
 .meta h2{color:#444}
-#metaBtn{text-align:left;font-size:3.6rem;padding:0;line-height:1.15}#metaBtn small{font-size:1.4rem;color:#444}
+#metaLinha{display:flex;justify-content:space-between;align-items:center;font-size:3.6rem;line-height:1.15}#metaLinha small{font-size:1.3rem;color:#444}
+#metaBtn{font-size:1.3rem;border:2px solid #000;padding:.4rem .9rem;white-space:nowrap}#metaBtn:focus-visible,#metaForm :focus-visible{outline-color:#000}
+#metaVelha{font-size:1.3rem;background:#ffc94d;padding:.2rem .6rem;margin-top:.5rem}
 #metaForm{display:flex;gap:1rem;font-size:2.4rem}
 #metaIn{font:inherit;width:12rem;border:2px solid #000;padding:0 .6rem}#metaForm button{background:#000;color:#fff;padding:.2rem 1.4rem;font-size:1.6rem}
 .falta{margin:auto 0;display:flex;align-items:baseline;gap:1.2rem}
@@ -39,6 +41,7 @@ footer.erro #status{color:#000;background:#ffc94d;padding:.2rem .8rem;font-size:
 :fullscreen #cheia{display:none}
 #aviso{position:fixed;inset:0;background:#000;overflow:auto;padding:3rem;font-size:16px;line-height:1.6}
 #aviso div{max-width:640px;margin:auto}#aviso h1{font-size:30px;line-height:1.2;margin-bottom:12px}
+#aviso h2{font-size:20px;color:#fff;margin-top:28px}#aviso .baixar{margin:16px 0;cursor:grab}
 #aviso ol{margin:18px 0;padding-left:22px}#aviso li{margin:8px 0}#aviso p{color:#c8c8c8}
 #aviso a{color:#fff}#aviso .baixar{display:inline-block;background:#fff;color:#000;padding:12px 20px;text-decoration:none}
 #aviso code{font-family:monospace;font-size:15px}

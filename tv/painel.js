@@ -30,9 +30,11 @@ function buscar() {
 
 let dados = null, ultima = null;
 let meta = Number(lerLocal('tv-meta')) || META_PADRAO;
+const hoje = () => new Date().toLocaleDateString('sv-SE');
 
 function desenharMeta() {
   $('metaVal').textContent = fmt(meta);
+  $('metaVelha').hidden = lerLocal('tv-meta-dia') === hoje();
   if (!dados) return;
   const falta = meta - dados.time, ok = falta <= 0;
   $('metaBox').classList.toggle('batida', ok);
@@ -91,9 +93,9 @@ function relogio() {
   $('data').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
-$('metaBtn').onclick = () => { $('metaBtn').hidden = true; $('metaForm').hidden = false; $('metaIn').value = meta; $('metaIn').select(); };
-const fechar = () => { $('metaBtn').hidden = false; $('metaForm').hidden = true; };
-$('metaForm').onsubmit = e => { e.preventDefault(); meta = Number($('metaIn').value); try { localStorage.setItem('tv-meta', meta); } catch (_) {} fechar(); desenharMeta(); };
+$('metaBtn').onclick = () => { $('metaLinha').hidden = true; $('metaForm').hidden = false; $('metaIn').value = meta; $('metaIn').select(); };
+const fechar = () => { $('metaLinha').hidden = false; $('metaForm').hidden = true; };
+$('metaForm').onsubmit = e => { e.preventDefault(); meta = Number($('metaIn').value); try { localStorage.setItem('tv-meta', meta); localStorage.setItem('tv-meta-dia', hoje()); } catch (_) {} fechar(); desenharMeta(); };
 $('metaIn').onkeydown = e => { if (e.key === 'Escape') fechar(); };
 $('cheia').onclick = () => document.documentElement.requestFullscreen();
 
@@ -102,3 +104,4 @@ const acordado = () => navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) acordado(); });
 
 acordado(); relogio(); setInterval(relogio, 1000); desenharMeta(); atualizar();
+$('favorito').onclick = e => { e.preventDefault(); $('favAviso').textContent = 'Não é para clicar aqui: arraste o botão até a barra de favoritos.'; };

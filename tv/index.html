@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Painel TV · Saint Center</title><link rel="icon" type="image/png" href="../favicon.png">
-<link rel="stylesheet" href="painel.css?v=2"></head><body>
+<link rel="stylesheet" href="painel.css?v=3"></head><body>
 <header><h1>Suporte Saint Germain</h1><div id="data"></div><div id="hora"></div></header>
 <section class="nums">
   <div><h2>Tickets criados no dia</h2><b id="criados">–</b></div>
@@ -12,8 +12,9 @@
 <main>
   <section class="meta" id="metaBox">
     <h2>Meta do dia</h2>
-    <button id="metaBtn" title="Clique para mudar a meta"><span id="metaVal">–</span> <small>resolvidos pela equipe</small></button>
+    <div id="metaLinha"><span><span id="metaVal">–</span> <small>resolvidos pela equipe</small></span><button id="metaBtn">Ajustar meta</button></div>
     <form id="metaForm" hidden><input id="metaIn" type="number" min="1" max="99999" step="1" required aria-label="Meta do dia"><button>Salvar</button></form>
+    <p id="metaVelha" hidden>Esta é a última meta salva. Ajuste a de hoje.</p>
     <div class="falta"><b id="falta">–</b><span id="faltaTxt">faltam para a meta</span></div>
     <div class="barra"><i id="barra"></i></div>
     <p class="pe"><span id="feitos"></span><span id="pct"></span></p>
@@ -25,14 +26,17 @@
 </main>
 <footer><span id="status">Carregando…</span><button id="cheia">Tela cheia</button></footer>
 <section id="aviso" hidden><div>
-  <h1>Falta o conector neste computador</h1>
-  <p>Ele busca os números do AvantDesk a cada minuto. Instale uma vez em cada computador que for mostrar o painel.</p>
+  <h1>Painel TV do suporte</h1>
+  <p>Arraste este botão para a barra de favoritos do Chrome. É uma vez só em cada computador.</p>
+  <a class="baixar" id="favorito" href="javascript:(()=>{if(location.host!=='saintgermain.desk.avantt.ia.br'){location.href='https://saintgermain.desk.avantt.ia.br/relatorios/diario';return}const s=document.createElement('script');s.src='https://saintgermainb-hub.github.io/saintcenter/tv/abrir.js?v='+Date.now();document.body.append(s)})()">Painel TV</a>
+  <p>Se a barra não aparece, aperte Ctrl + Shift + B.</p>
+  <h2>Todos os dias</h2>
   <ol>
-    <li>Baixe o conector e extraia a pasta. Não apague a pasta depois.</li>
-    <li>No Chrome, abra <code>chrome://extensions</code> e ligue o Modo do desenvolvedor.</li>
-    <li>Clique em Carregar sem compactação e escolha a pasta <code>conector-painel-tv</code>.</li>
-    <li>Entre no AvantDesk neste mesmo Chrome e recarregue esta página.</li>
+    <li>Entre no <a href="https://saintgermain.desk.avantt.ia.br/relatorios/diario" target="_blank" rel="noopener">AvantDesk</a> e deixe essa aba só para a TV.</li>
+    <li>Clique no favorito Painel TV. O painel abre por cima do AvantDesk.</li>
+    <li>Clique em Ajustar meta e coloque a meta do dia.</li>
+    <li>Clique em Tela cheia e espelhe na TV.</li>
   </ol>
-  <a class="baixar" href="conector-painel-tv.zip" download>Baixar conector</a>
+  <p id="favAviso" role="status"></p>
 </div></section>
-<script src="painel.js?v=2"></script></body></html>
+<script src="painel.js?v=3"></script></body></html>
