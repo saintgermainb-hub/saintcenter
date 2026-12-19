@@ -67,8 +67,38 @@
       localStorage.setItem(K, JSON.stringify(a.slice(0, 10)));
     }catch(e){}
   }
+  // Incidentes: registro permanente. Junta um por um e nunca deixa um incidente sumir:
+  // se ele existe aqui, no servidor ou na última cópia sincronizada, ele fica.
+  function juntarIncidentes(b, l, r){
+    b = b || {}; l = l || {}; r = r || {};
+    const lista = x => (Array.isArray(x.lista) ? x.lista : []).filter(i => i && i.id);
+    const mapa = x => new Map(lista(x).map(i => [i.id, i]));
+    const mb = mapa(b), ml = mapa(l), mr = mapa(r);
+    const o = Object.assign({}, b, r, l);
+    o.lista = Array.from(new Set([...mr.keys(), ...ml.keys(), ...mb.keys()])).map(id => {
+      const bi = mb.get(id), li = ml.get(id), ri = mr.get(id);
+      if(!li) return ri || bi;
+      if(!ri) return li;
+      return S(li) === S(bi) ? ri : li;
+    });
+    o.cats = Array.from(new Set([].concat(r.cats || [], l.cats || [], b.cats || [])));
+    return o;
+  }
+  function copiaIncidentes(p){
+    try{
+      if(!p || !Array.isArray(p.lista) || !p.lista.length) return;
+      const K = 'sg-incidentes-copias', a = JSON.parse(localStorage.getItem(K) || '[]'), s = JSON.stringify(p);
+      if(a.some(x => x.dados === s)) return;
+      a.unshift({ em: new Date().toISOString(), dados: s });
+      localStorage.setItem(K, JSON.stringify(a.slice(0, 10)));
+    }catch(e){}
+  }
   function juntar(b, l, r){
     const o = juntar0(b, l, r);
+    if((l && l.incidentes) || (r && r.incidentes) || (b && b.incidentes)){
+      copiaIncidentes(l && l.incidentes); copiaIncidentes(r && r.incidentes);
+      o.incidentes = juntarIncidentes(b && b.incidentes, l && l.incidentes, r && r.incidentes);
+    }
     if((l && l.pauta11) || (r && r.pauta11)){
       copiaPauta(l && l.pauta11); copiaPauta(r && r.pauta11);
       o.pauta11 = juntarPauta(b && b.pauta11, l && l.pauta11, r && r.pauta11);
@@ -84,6 +114,8 @@
         new Set(Object.keys(l[k]).concat(Object.keys(r[k]))).forEach(c => { oo[c] = S(l[k][c]) === S(bb[c]) ? r[k][c] : l[k][c]; if(oo[c] === undefined) delete oo[c]; });
         o[k] = oo;
       }
+      // aparelho que nunca sincronizou esta parte: vale o servidor (o modelo vazio criado ao abrir não pode apagar o que já existe)
+      else if(b[k] === undefined && r[k] && typeof r[k] === 'object') o[k] = r[k];
       else o[k] = S(l[k]) === S(b[k]) ? r[k] : l[k];
     });
     if(!Array.isArray(o.itens)) o.itens = []; if(!Array.isArray(o.entradas)) o.entradas = [];

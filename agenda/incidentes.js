@@ -241,7 +241,7 @@ document.body.insertAdjacentHTML('beforeend', `
 <div class="c"><span class="k">Prints e documentos</span>
 <div class="inc-drop" id="incDrop">Cole aqui com Ctrl+V, arraste os arquivos ou <label class="btn ghost min" style="cursor:pointer">escolher arquivo<input type="file" id="incArq" multiple hidden></label></div>
 <div id="incAnx"></div></div>
-<div class="rodape"><button type="button" class="btn perigo min" id="incExcluir">Excluir</button>
+<div class="rodape"><span></span>
 <div class="dir"><button type="button" class="btn ghost" id="incCancelar">Cancelar</button><button type="submit" class="btn" id="incSalvar">Salvar</button></div></div>
 </form></dialog>`);
 
@@ -262,7 +262,7 @@ $('incPorque').value = i ? (i.porque || '') : '';
 $('incAcoes').value = i ? (i.acoes || '') : '';
 $('incPedidos').value = i ? (i.pedidos || '') : '';
 $('incCatNovaBox').hidden = true; $('incCatNova').value = '';
-$('incExcluir').hidden = !i; $('incExcluir').dataset.c = ''; $('incExcluir').textContent = 'Excluir';
+
 formI();
 $('dlgInc').showModal(); setTimeout(() => $('incTitulo').focus(), 40);
 }
@@ -330,17 +330,16 @@ const d = { titulo, data, hora:$('incHora').value, dataFim:fim, status, categori
 volume:$('incVol').value, media:$('incMedia').value, oque:$('incOque').value.trim(), porque:$('incPorque').value.trim(),
 acoes:$('incAcoes').value.trim(), pedidos:$('incPedidos').value.trim(), anexos:R.anexos.slice() };
 if(d.media) base().ultimaMedia = d.media;
-if(ED) Object.assign(ED, d, { editadoEm:new Date().toISOString() });
+if(ED){ // a sincronização pode ter trocado a lista com a janela aberta: grava no registro atual
+const at = lista().find(x => x.id === ED.id), ed = { editadoEm:new Date().toISOString() };
+if(at) Object.assign(at, d, ed); else lista().push(Object.assign({}, ED, d, ed));
+}
 else lista().push(Object.assign({ id:uid(), criadoEm:new Date().toISOString(), por:quem() }, d));
 salvar(); $('dlgInc').close(); render();
 toast(ED ? 'Incidente atualizado.' : 'Incidente registrado.');
 });
 $('incCancelar').onclick = () => $('dlgInc').close();
-$('incExcluir').onclick = () => {
-if(!ED) return;
-if($('incExcluir').dataset.c !== '1'){ $('incExcluir').dataset.c = '1'; $('incExcluir').textContent = 'Confirmar exclusão'; return; }
-base().lista = lista().filter(i => i.id !== ED.id); salvar(); $('dlgInc').close(); render(); toast('Incidente excluído.');
-};
+/* não existe exclusão: incidente é registro permanente (pode ser editado, nunca apagado) */
 
 /* ---------- liga tudo ---------- */
 const renderAnt = render;
