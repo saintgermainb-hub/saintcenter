@@ -86,9 +86,9 @@ async function copiar(manual){
   if(!manual && copias().some(x => x.dia === hojeISO())) return false;
   COPIANDO = true; ERRO = '';
   try{
-    const em = new Date(), id = 'copia-agenda-' + hojeISO() + '-' + uid();
+    const em = new Date(), id = 'c' + uid();   // o servidor só aceita letras e números no id
     const txt = JSON.stringify(DB), n = contar(DB);
-    await SG_nuvem.call('agendaAnexoSalvar', id, id + '.json', 'application/json', paraB64(txt));
+    await SG_nuvem.call('agendaAnexoSalvar', id, 'copia-agenda-' + hojeISO() + '-' + id + '.json', 'application/json', paraB64(txt));
     const r = await SG_nuvem.call('agendaAnexoLer', id);                     // confere: só vale se voltar igual
     if(!r || !r.b64 || deB64(r.b64) !== txt) throw new Error('a cópia não conferiu');
     copias().push({ id, dia:hojeISO(), em:em.toISOString(), n }); salvar();
@@ -179,7 +179,7 @@ sec.addEventListener('click', async e => {
       if(d.lxAbrir){ LENDO = id; desenhar(); }
       const t = await lerCopia(id);
       if(d.lxAbrir) ABERTA = { em:(copias().find(x => x.id === id) || {}).em, dados:JSON.parse(t) };
-      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type:'application/json' })); a.download = id + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type:'application/json' })); a.download = 'copia-agenda-' + ((copias().find(x => x.id === id) || {}).dia || '') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
     }catch(_){ toast('Não consegui abrir essa cópia agora.'); }
     LENDO = ''; desenhar();
   }
