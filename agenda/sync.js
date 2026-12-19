@@ -68,8 +68,8 @@
     }catch(e){}
   }
   // Incidentes: registro permanente. Junta um por um e nunca deixa um incidente sumir:
-  // se ele existe aqui, no servidor ou na última cópia sincronizada, ele fica.
-  function juntarIncidentes(b, l, r){
+  // se ele existe aqui, no servidor ou na última cópia sincronizada, ele fica. Só sai da lista se estiver na lixeira.
+  function juntarIncidentes(b, l, r, lixo){
     b = b || {}; l = l || {}; r = r || {};
     const lista = x => (Array.isArray(x.lista) ? x.lista : []).filter(i => i && i.id);
     const mapa = x => new Map(lista(x).map(i => [i.id, i]));
@@ -80,7 +80,7 @@
       if(!li) return ri || bi;
       if(!ri) return li;
       return S(li) === S(bi) ? ri : li;
-    });
+    }).filter(i => !lixo.has('incidentes:' + i.id));
     o.cats = Array.from(new Set([].concat(r.cats || [], l.cats || [], b.cats || [])));
     return o;
   }
@@ -97,7 +97,7 @@
     const o = juntar0(b, l, r);
     if((l && l.incidentes) || (r && r.incidentes) || (b && b.incidentes)){
       copiaIncidentes(l && l.incidentes); copiaIncidentes(r && r.incidentes);
-      o.incidentes = juntarIncidentes(b && b.incidentes, l && l.incidentes, r && r.incidentes);
+      o.incidentes = juntarIncidentes(b && b.incidentes, l && l.incidentes, r && r.incidentes, new Set((o.lixeira || []).map(x => x.id)));
     }
     if((l && l.pauta11) || (r && r.pauta11)){
       copiaPauta(l && l.pauta11); copiaPauta(r && r.pauta11);

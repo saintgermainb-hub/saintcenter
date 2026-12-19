@@ -436,6 +436,8 @@ $('fCofreTroca').addEventListener('submit', async e => {
   const novos = [], novas = [];
   for(const x of ABERTOS){ const { id, em, ...d } = x; const cc = await cifrar(nova, d); novos.push({ id, em, iv:cc.iv, ct:cc.ct }); }
   for(const x of NOTAS){ const { id, em, ...d } = x; const cc = await cifrar(nova, d); novas.push({ id, em, iv:cc.iv, ct:cc.ct }); }
+  // o que está na lixeira do cofre também passa para a senha nova, para continuar recuperável
+  for(const e of (DB.lixeira || []).filter(e => e.col === 'cofre' || e.col === 'cofre11')){ try{ const cc = await cifrar(nova, await decifrar(atual, e.dado)); e.dado = Object.assign({}, e.dado, { iv:cc.iv, ct:cc.ct }); }catch(_){} }
   DB.cofreChave = { sal:b64(sal), voltas:VOLTAS, iv:v.iv, ct:v.ct, criadoEm:new Date().toISOString() };
   DB.cofre = novos; DB.cofre11 = novas; CHAVE_MEM = nova; SAL_MEM = DB.cofreChave.sal; ASSIN = assinatura(); salvar();
   $('dlgCofreTroca').close(); desenhar(); toast('Senha mestra trocada.');

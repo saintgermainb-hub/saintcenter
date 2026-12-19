@@ -732,7 +732,7 @@
     if(rm){
       if(rm.dataset.conf !== '1'){ rm.dataset.conf = '1'; rm.textContent = 'Confirmar'; setTimeout(() => { rm.dataset.conf = ''; rm.textContent = 'Remover'; }, 3000); return; }
       R.anexos = R.anexos.filter(x => x.id !== a.id);
-      apagarArq(a.id).catch(() => {});
+      // o arquivo continua guardado: a lixeira e as cópias ainda apontam para ele
       if(urlsAnexo[a.id]){ URL.revokeObjectURL(urlsAnexo[a.id]); delete urlsAnexo[a.id]; }
       salvar(); desenharAnexos(); toast('Anexo removido. O que já tinha ido para a pauta e as anotações continua lá.');
     }
@@ -1766,7 +1766,7 @@
     const it = (EDIT && DB.itens.includes(EDIT)) ? EDIT : DB.itens.slice().reverse().find(i => i.titulo === tit);
     if(!it) return;
     const antes = (it.anexos || []).map(a => a.id), agora = new Set(IANX.map(a => a.id));
-    antes.filter(id => !agora.has(id)).forEach(id => apagarArq(id).catch(() => {}));
+    void agora; // anexo tirado da tarefa não é apagado: continua guardado para recuperação
     if(IANX.length || antes.length){ it.anexos = IANX.map(a => { const x = Object.assign({}, a); delete x.pct; if(x.estado === 'lendo') x.estado = 'guardado'; return x; }); salvar(); }
     IANX_SALVO = true;
   });

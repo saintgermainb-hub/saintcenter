@@ -241,7 +241,7 @@ document.body.insertAdjacentHTML('beforeend', `
 <div class="c"><span class="k">Prints e documentos</span>
 <div class="inc-drop" id="incDrop">Cole aqui com Ctrl+V, arraste os arquivos ou <label class="btn ghost min" style="cursor:pointer">escolher arquivo<input type="file" id="incArq" multiple hidden></label></div>
 <div id="incAnx"></div></div>
-<div class="rodape"><span></span>
+<div class="rodape"><button type="button" class="btn perigo min" id="incExcluir">Excluir</button>
 <div class="dir"><button type="button" class="btn ghost" id="incCancelar">Cancelar</button><button type="submit" class="btn" id="incSalvar">Salvar</button></div></div>
 </form></dialog>`);
 
@@ -250,6 +250,7 @@ function abrirInc(i){
 ED = i || null;
 R = { categoria: i ? i.categoria : '', impacto: i ? (i.impacto || 'Médio') : 'Médio', canais: (i && i.canais || []).slice(), anexos: (i && i.anexos || []).slice() };
 $('incTit').textContent = i ? 'Editar incidente' : 'Registrar incidente';
+$('incExcluir').hidden = !i; $('incExcluir').dataset.c = ''; $('incExcluir').textContent = 'Excluir';
 $('incTitulo').value = i ? (i.titulo || '') : '';
 $('incData').value = i ? (i.data || '') : (DIA || isoD(new Date()));
 $('incHora').value = i ? (i.hora || '') : '';
@@ -339,7 +340,11 @@ salvar(); $('dlgInc').close(); render();
 toast(ED ? 'Incidente atualizado.' : 'Incidente registrado.');
 });
 $('incCancelar').onclick = () => $('dlgInc').close();
-/* não existe exclusão: incidente é registro permanente (pode ser editado, nunca apagado) */
+$('incExcluir').onclick = () => {
+if(!ED) return;
+if($('incExcluir').dataset.c !== '1'){ $('incExcluir').dataset.c = '1'; $('incExcluir').textContent = 'Confirmar: mandar para a lixeira'; return; }
+base().lista = lista().filter(i => i.id !== ED.id); salvar(); $('dlgInc').close(); render(); toast('Incidente na lixeira. Dá para recuperar em Lixeira e cópias.');
+};
 
 /* ---------- liga tudo ---------- */
 const renderAnt = render;

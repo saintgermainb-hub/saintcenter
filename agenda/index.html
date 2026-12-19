@@ -856,7 +856,7 @@ $('iExcluir').onclick = () => {
   DB.itens = DB.itens.filter(i => i.id !== EDIT.id);
   DB.itens.forEach(i => { if(i.paiId === EDIT.id) i.paiId = ''; });
   $('iExcluir').dataset.conf = ''; $('iExcluir').textContent = 'Excluir';
-  salvar(); $('dlgItem').close(); render(); toast('Excluído.');
+  salvar(); $('dlgItem').close(); render(); toast('Foi para a lixeira. Dá para recuperar em Lixeira e cópias.');
 };
 
 /* cliques gerais */
@@ -981,7 +981,7 @@ if(LIBERADO){
   window.addEventListener('storage', ev => { if(ev.key === CHAVE){ carregar(); render(); } });
 }
 </script>
-<script src="extras.js?v=19"></script>
+<script src="extras.js?v=20"></script>
 <script src="secretaria-conversa.js?v=3"></script>
 <script src="lacos.js?v=1"></script>
 <script src="tema.js?v=6"></script>
@@ -989,18 +989,19 @@ if(LIBERADO){
 <script src="visual.js?v=6"></script>
 <script src="datas.js?v=5"></script>
 <script src="pauta11.js?v=2"></script>
-<script src="cofre.js?v=2"></script>
+<script src="cofre.js?v=3"></script>
 <script src="radar.js?v=2"></script>
-<script src="incidentes.js?v=2"></script>
+<script src="incidentes.js?v=3"></script>
 <script src="secretaria-ia.js?v=5"></script>
-<script src="sync.js?v=7"></script>
+<script src="lixeira.js?v=1"></script>
+<script src="sync.js?v=8"></script>
 <script src="concluir.js?v=1"></script>
 <script src="ajustes.js?v=7"></script>
 <script src="corretor.js?v=1"></script>
 <script>
 /* atualiza sozinha quando sai uma versão nova (aba ou aplicativo aberto há muito tempo) */
 (function(){
-  const VERSAO = '2026-12-19-1';
+  const VERSAO = '2026-12-19-2';
   async function checar(){
     try{
       const j = await fetch('../versao.json?x=' + Date.now(), { cache:'no-store' }).then(r => r.json());
