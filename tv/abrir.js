@@ -22,11 +22,11 @@ function lerGeral(doc) {
 function lerAgentes(doc) {
   for (const t of doc.querySelectorAll('table')) {
     const h = [...t.querySelectorAll('thead th')].map(x => x.textContent.trim());
-    const [a, r, at, re] = ['Agente', 'Resolvidos', 'Atendidos', 'Reabertura'].map(n => h.indexOf(n));
-    if ([a, r, at, re].includes(-1)) continue;
+    const [a, r, at] = ['Agente', 'Resolvidos', 'Atendidos'].map(n => h.indexOf(n));
+    if ([a, r, at].includes(-1)) continue;
     return [...t.querySelectorAll('tbody tr')].map(tr => ({
       nome: tr.cells[a]?.textContent.trim() || '', resolvidos: num(tr.cells[r]?.textContent),
-      atendidos: num(tr.cells[at]?.textContent), reabertura: tr.cells[re]?.textContent.trim() || '—'
+      atendidos: num(tr.cells[at]?.textContent)
     })).filter(x => x.nome && !/sem dono/i.test(x.nome) && x.resolvidos != null && x.atendidos != null && x.resolvidos + x.atendidos > 0)
       .sort((x, y) => y.resolvidos - x.resolvidos || y.atendidos - x.atendidos).slice(0, 5);
   }
@@ -34,12 +34,41 @@ function lerAgentes(doc) {
   return null;
 }
 
-async function pagina(caminho) {
+async function baixar(caminho) {
   const r = await fetch(caminho, { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(40000) });
   if (r.status === 401 || r.status === 403) throw new Error('login');
   if (!r.ok) throw new Error('rede');
   if (new URL(r.url).pathname !== caminho.split('?')[0]) throw new Error('login');
-  return new DOMParser().parseFromString(await r.text(), 'text/html');
+  return r.text();
+}
+const pagina = async caminho => new DOMParser().parseFromString(await baixar(caminho), 'text/html');
+
+function lerCsv(s) {
+  const linhas = []; let l = [], c = '', aspas = false;
+  for (let i = 0; i < s.length; i++) {
+    const x = s[i];
+    if (aspas) { if (x !== '"') c += x; else if (s[i + 1] === '"') { c += '"'; i++; } else aspas = false; }
+    else if (x === '"') aspas = true;
+    else if (x === ';') { l.push(c); c = ''; }
+    else if (x === '\n') { l.push(c.replace(/\r$/, '')); linhas.push(l); l = []; c = ''; }
+    else c += x;
+  }
+  if (c || l.length) { l.push(c); linhas.push(l); }
+  return linhas;
+}
+
+// Tickets com status Pendente (aguardando resposta do cliente) agora, por responsável.
+// Se esta leitura falhar, a coluna mostra "–" e o resto do painel segue normal.
+async function lerPendentes() {
+  try {
+    const dia = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+    const [h, ...linhas] = lerCsv(await baixar('/api/relatorios/diario?date=' + dia));
+    const [st, dono, aberto] = ['status', 'atribuido', 'conta_sem_resolucao'].map(n => h.indexOf(n));
+    if ([st, dono, aberto].includes(-1)) return null;
+    const m = new Map();
+    for (const l of linhas) if (l[st] === 'pendente' && l[aberto] === 'sim') m.set(l[dono].trim(), (m.get(l[dono].trim()) || 0) + 1);
+    return m;
+  } catch (_) { return null; }
 }
 
 const f = document.createElement('iframe');
@@ -51,10 +80,10 @@ addEventListener('message', async e => {
   const id = e.data.id, responder = m => f.contentWindow?.postMessage({ ...m, id }, SC);
   responder({ sgtv: 'recebido' });
   try {
-    const [g, a] = await Promise.all([pagina('/relatorios/diario'), pagina('/relatorios/individual?p=hoje')]);
+    const [g, a, pend] = await Promise.all([pagina('/relatorios/diario'), pagina('/relatorios/individual?p=hoje'), lerPendentes()]);
     const geral = lerGeral(g), top = lerAgentes(a);
     if (!top && geral.time > 0) throw new Error('layout');
-    responder({ sgtv: 'dados', dados: { ...geral, top: top || [] } });
+    responder({ sgtv: 'dados', dados: { ...geral, top: (top || []).map(p => ({ ...p, pendentes: pend ? pend.get(p.nome) || 0 : null })) } });
   } catch (x) {
     responder({ sgtv: 'dados', erro: ['login', 'layout'].includes(x.message) ? x.message : 'rede' });
   }

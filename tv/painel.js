@@ -55,7 +55,7 @@ function desenhar() {
   $('abertosSub').textContent = `${fmt(dados.aguardando)} aguardando o time`;
   $('top').replaceChildren(...dados.top.map((p, i) => {
     const tr = document.createElement('tr');
-    [i + 1, p.nome, fmt(p.resolvidos), fmt(p.atendidos), p.reabertura].forEach(v => { tr.insertCell().textContent = v; });
+    [i + 1, p.nome, fmt(p.resolvidos), fmt(p.atendidos), p.pendentes == null ? '–' : fmt(p.pendentes)].forEach(v => { tr.insertCell().textContent = v; });
     return tr;
   }));
   if (!dados.top.length) {

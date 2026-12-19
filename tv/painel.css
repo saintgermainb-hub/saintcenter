@@ -29,7 +29,8 @@ main{display:grid;grid-template-columns:33rem 1fr;gap:3rem;min-height:0}
 .batida .barra i{background:#1c8a4b}.batida .falta b{color:#14713b}
 .top{display:flex;flex-direction:column;min-height:0}
 table{width:100%;flex:1;border-collapse:collapse;margin-top:.4rem}
-th{font-size:1.35rem;color:#b5b5b5;text-align:right;padding:.3rem 0}
+th{font-size:1.35rem;color:#b5b5b5;text-align:right;vertical-align:bottom;padding:.3rem 0}
+th small{display:block;font-size:1.1rem}
 td{text-align:right;font-size:2.5rem;border-top:1px solid #444}
 th:nth-child(2),td:nth-child(2){text-align:left}
 td:first-child{width:3.6rem;text-align:left;color:#b5b5b5}
