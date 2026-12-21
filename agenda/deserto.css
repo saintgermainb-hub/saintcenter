@@ -1,0 +1,109 @@
+/* Agenda Coordenação · tema "Deserto rosé": vidro fosco, blocos arredondados e pílulas pretas.
+   Só aparência. Vale quando a paleta escolhida em Cores é "Deserto rosé"; nenhum dado passa por aqui. */
+html.layout-head[data-tema="deserto"]{--vidro:rgba(255,247,247,.62);--vidro2:rgba(255,255,255,.55);--fio:rgba(255,255,255,.65);--preto:#1f1d1e;
+  --fg:#231c1d;--g1:#4a3d3f;--g2:#665558;--g3:#a8979a;--sombra:0 24px 50px -30px rgba(60,25,35,.55)}
+html.layout-head[data-tema="deserto"] body{background:#d9b0b2!important}
+html.layout-head[data-tema="deserto"] body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(deserto.jpg) center 60%/cover no-repeat;pointer-events:none}
+@media (max-width:700px){ html.layout-head[data-tema="deserto"] body::before{background-image:url(deserto-cel.jpg)} }
+
+/* menu lateral */
+@media (min-width:981px){
+  html.layout-head[data-tema="deserto"]:not(.modo-app) .hd-side{left:16px;top:16px;bottom:16px;width:240px;border-radius:32px}
+  html.layout-head[data-tema="deserto"]:not(.modo-app) .wrap{padding-left:34px}
+}
+html.layout-head[data-tema="deserto"] .hd-side{background:rgba(58,42,46,.62);-webkit-backdrop-filter:blur(26px) saturate(1.15);backdrop-filter:blur(26px) saturate(1.15);border:1px solid rgba(255,255,255,.22);box-shadow:var(--sombra);color:#fff;scrollbar-width:none}
+html.layout-head[data-tema="deserto"] .hd-side::-webkit-scrollbar{display:none}
+html.layout-head[data-tema="deserto"] .hd-side nav.abas button{color:#fff;border-radius:999px;letter-spacing:.14em}
+html.layout-head[data-tema="deserto"] .hd-side nav.abas button:hover{background:rgba(255,255,255,.14)}
+html.layout-head[data-tema="deserto"] .hd-side nav.abas button[aria-selected="true"]{background:#fff;color:var(--preto)}
+html.layout-head[data-tema="deserto"] .hd-side nav.abas button[aria-selected="true"] .n{background:var(--preto)}
+html.layout-head[data-tema="deserto"] .hd-relogio span,html.layout-head[data-tema="deserto"] .hd-perfil .c,html.layout-head[data-tema="deserto"] .hd-vivo,html.layout-head[data-tema="deserto"] .sync-selo{color:rgba(255,255,255,.86)}
+html.layout-head[data-tema="deserto"] .hd-sec button.sec-bt{background:var(--preto);border-color:transparent;border-radius:22px}
+html.layout-head[data-tema="deserto"]:not(.modo-app) .sync-selo{left:40px;bottom:26px}
+
+/* topo */
+html.layout-head[data-tema="deserto"] .marca,html.layout-head[data-tema="deserto"] #ola,html.layout-head[data-tema="deserto"] .sub{color:#3a2a2e}
+html.layout-head[data-tema="deserto"] h1.tit{color:var(--preto)}
+html.layout-head[data-tema="deserto"] h1.tit span{-webkit-text-fill-color:#fff;color:#fff}
+html.layout-head[data-tema="deserto"] .busca .cx{background:var(--vidro);border-color:var(--fio);border-radius:999px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
+/* botões */
+html.layout-head[data-tema="deserto"] .btn{background:var(--preto);color:#fff;letter-spacing:.1em;box-shadow:0 12px 24px -14px rgba(0,0,0,.7)}
+html.layout-head[data-tema="deserto"] .btn:hover{background:#000}
+html.layout-head[data-tema="deserto"] .btn.ghost,html.layout-head[data-tema="deserto"] .btn.perigo{background:rgba(255,255,255,.72);color:var(--preto);border-color:rgba(255,255,255,.8)}
+html.layout-head[data-tema="deserto"] .btn.ghost:hover{background:#fff;border-color:#fff}
+html.layout-head[data-tema="deserto"] .pill{background:rgba(255,255,255,.6);border-color:transparent;color:var(--g1)}
+html.layout-head[data-tema="deserto"] .pill[aria-pressed="true"]{background:var(--preto);border-color:var(--preto);color:#fff}
+
+/* cartões de vidro */
+html.layout-head[data-tema="deserto"] .card{background:var(--vidro)!important;border:1px solid var(--fio);border-radius:28px;-webkit-backdrop-filter:blur(24px) saturate(1.1);backdrop-filter:blur(24px) saturate(1.1);box-shadow:var(--sombra)}
+html.layout-head[data-tema="deserto"] .card .card{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;background:var(--vidro2)!important}
+html.layout-head[data-tema="deserto"] .kpi::after{background:radial-gradient(circle at 35% 30%,#ffe3e8,#f5a3b3);opacity:.75}
+html.layout-head[data-tema="deserto"] .kpi.st-hoje{background:rgba(250,205,214,.86)!important;border-color:#fff!important}
+html.layout-head[data-tema="deserto"] .hd-mon{background:var(--preto);border-radius:28px;box-shadow:var(--sombra)}
+html.layout-head[data-tema="deserto"] .hd-mon .s{color:#cdbfc1}
+html.layout-head[data-tema="deserto"] .hd-mon .contagem{background:#f4cdd6;color:var(--preto)}
+
+/* itens */
+html.layout-head[data-tema="deserto"] .item,html.layout-head[data-tema="deserto"] .nota,html.layout-head[data-tema="deserto"] .pv{background:var(--vidro2);border-color:rgba(255,255,255,.7);border-radius:20px}
+html.layout-head[data-tema="deserto"] .item:hover{border-color:#fff;background:rgba(255,255,255,.8)}
+html.layout-head[data-tema="deserto"] .item .when{color:var(--g1)}
+html.layout-head[data-tema="deserto"] .st-hoje{background:#f6d3da!important;border-color:#fff!important}
+html.layout-head[data-tema="deserto"] .chk{border-color:#cf9aa6}
+html.layout-head[data-tema="deserto"] .chk.on{background:var(--preto)}
+html.layout-head[data-tema="deserto"] .tipo{background:rgba(255,255,255,.7);border-color:transparent;color:var(--g1)}
+html.layout-head[data-tema="deserto"] .tipo.reuniao{background:#f4cdd6;border-color:transparent}
+html.layout-head[data-tema="deserto"] .tipo.plano{background:transparent;border-color:#b4566f}
+html.layout-head[data-tema="deserto"] .proj-tag{background:var(--preto);border-color:var(--preto)}
+html.layout-head[data-tema="deserto"] .vazio{background:rgba(255,255,255,.38);border-color:rgba(255,255,255,.85);border-radius:20px;color:var(--g1)}
+html.layout-head[data-tema="deserto"] .grupo-t::after{background:rgba(120,80,90,.22)}
+html.layout-head[data-tema="deserto"] .barra{background:rgba(255,255,255,.7)}
+html.layout-head[data-tema="deserto"] .barra i{background:var(--preto)}
+html.layout-head[data-tema="deserto"] .anel{background:conic-gradient(var(--preto) calc(var(--p)*1%),rgba(255,255,255,.75) 0)}
+html.layout-head[data-tema="deserto"] .anel::before{background:radial-gradient(circle at 35% 28%,#fff1f3,#f7b6c2)}
+html.layout-head[data-tema="deserto"] .anel small{color:#4a3d3f}
+
+/* campos */
+html.layout-head[data-tema="deserto"] input:not([type=checkbox]):not([type=radio]):not([type=color]),html.layout-head[data-tema="deserto"] select,html.layout-head[data-tema="deserto"] textarea{background-color:rgba(255,255,255,.66);border-color:rgba(255,255,255,.9);border-radius:18px}
+html.layout-head[data-tema="deserto"] .captura textarea{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.9);border-radius:22px}
+html.layout-head[data-tema="deserto"] .busca .cx input{background:transparent}
+html.layout-head[data-tema="deserto"] input:focus,html.layout-head[data-tema="deserto"] select:focus,html.layout-head[data-tema="deserto"] textarea:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(244,190,202,.75)}
+
+/* calendário em blocos */
+html.layout-head[data-tema="deserto"] .cal{gap:8px}
+html.layout-head[data-tema="deserto"] .cal .dsem{color:var(--g1)}
+html.layout-head[data-tema="deserto"] .dia{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.5);border-radius:18px;padding:9px}
+html.layout-head[data-tema="deserto"] .dia:hover{background:rgba(255,255,255,.82);border-color:#fff}
+html.layout-head[data-tema="deserto"] .dia.fora{background:rgba(255,255,255,.2)}
+html.layout-head[data-tema="deserto"] .dia:not(.fora):has(.ev){background:rgba(250,211,219,.8)}
+html.layout-head[data-tema="deserto"] .dia.hoje-d{border:2px solid var(--preto)}
+html.layout-head[data-tema="deserto"] .dia.hoje-d .num b{background:var(--preto)}
+html.layout-head[data-tema="deserto"] .ev{border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.82);border-color:transparent}
+
+/* janelas */
+html.layout-head[data-tema="deserto"] dialog{background:rgba(255,248,248,.94);border-radius:30px;border:1px solid #fff}
+html.layout-head[data-tema="deserto"] dialog::backdrop{background:rgba(50,28,34,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.layout-head[data-tema="deserto"] dialog .btn.ghost,html.layout-head[data-tema="deserto"] dialog .btn.perigo{border-color:#e6d3d6;background:#fff}
+html.layout-head[data-tema="deserto"] dialog input:not([type=checkbox]):not([type=radio]):not([type=color]),html.layout-head[data-tema="deserto"] dialog select,html.layout-head[data-tema="deserto"] dialog textarea{background-color:#fff;border-color:#e6d3d6}
+html.layout-head[data-tema="deserto"] .toast{background:var(--preto);color:#fff;border-color:transparent}
+html.layout-head[data-tema="deserto"] .sec{background:rgba(255,248,248,.95);border-color:#fff}
+html.layout-head[data-tema="deserto"] .sec-msg.eu{background:var(--preto);border-color:var(--preto);color:#fff}
+
+/* aplicativo do celular */
+html.layout-head[data-tema="deserto"].modo-app nav.abas{background:var(--vidro);border-color:var(--fio);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.layout-head[data-tema="deserto"].modo-app nav.abas button[aria-selected="true"]{background:var(--preto)}
+@media (max-width:980px){ html.layout-head[data-tema="deserto"] .hd-side{margin:10px;border-radius:28px} }
+@media (prefers-reduced-transparency:reduce){ html.layout-head[data-tema="deserto"]{--vidro:#fdf4f4;--vidro2:#fff} }
+
+/* acertos finos */
+html.layout-head[data-tema="deserto"] .busca .cx input:not([type=checkbox]):not([type=radio]):not([type=color]){background:transparent;border-color:transparent;box-shadow:none}
+html.layout-head[data-tema="deserto"] .dt-hoje{background:var(--vidro);border-color:var(--fio);border-radius:28px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+html.layout-head[data-tema="deserto"] #ola .vers,html.layout-head[data-tema="deserto"] #ola .vers b{color:#2a1c20}
+html.layout-head[data-tema="deserto"] section>div:not(.card)>p.mut{color:#2a1c20;background:rgba(255,247,247,.5);border-radius:999px;padding:6px 14px}
+html.layout-head[data-tema="deserto"] .hd-perfil .c{letter-spacing:.12em;white-space:nowrap}
+html.layout-head[data-tema="deserto"] .st-hoje .tipo{background:rgba(255,255,255,.7)!important;color:#231c1d!important}
+html.layout-head[data-tema="deserto"] #aba-radar iframe{border-radius:28px}
+@media (min-width:981px){
+  html.layout-head[data-tema="deserto"]:not(.modo-app) .hd-side{bottom:52px}
+  html.layout-head[data-tema="deserto"]:not(.modo-app) .sync-selo{left:16px;bottom:16px;background:rgba(58,42,46,.7);color:#fff;border-radius:999px;padding:7px 14px}
+}

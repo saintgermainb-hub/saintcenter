@@ -6,6 +6,7 @@
 
   /* Cada paleta só troca os TONS. O layout (menu lateral, painel, cartões) fica sempre igual. */
   const PALETAS = [
+    { id:'deserto',    nome:'Deserto rosé · vidro', fundo:'#f0e4e4', card:'#fffafa', painel:'#2a2526', painel2:'#352e2f', rose:'#f4cdd6', rosa:'#b4566f', choc:'#231c1d', choc2:'#5f4d50', linha:'#ead6d8', rosebg:'#f9e6ea' },
     { id:'routinsie',  nome:'Rosinha Routinsie',  fundo:'#f9eef0', card:'#fffafb', painel:'#b97786', rose:'#f2d2d9', rosa:'#c47687', choc:'#6e3d49' },
     { id:'head',       nome:'Head · Rosa & Chocolate', fundo:'#f8f8f8', card:'#ffffff', painel:'#77503f', painel2:'#7d5543', rose:'#e0bcbc', rosa:'#b75675', choc:'#4b290d', choc2:'#6b4a33', linha:'#efe2e2', rosebg:'#f6ecec' },
     { id:'bebe',       nome:'Rosinha bebê',       fundo:'#fff5f9', card:'#ffffff', painel:'#c99aa6', rose:'#f6dbe3', rosa:'#d38aa0', choc:'#6b4450' },
@@ -13,7 +14,7 @@
     { id:'chocolate',  nome:'Chocolate leve',     fundo:'#f3ece7', card:'#fffaf7', painel:'#573529', rose:'#e4c6c6', rosa:'#a35a6e', choc:'#3e2518' },
     { id:'nude',       nome:'Rosé suave',         fundo:'#fcf8f6', card:'#ffffff', painel:'#9a7468', rose:'#efdcdc', rosa:'#b07a82', choc:'#5a3c33' }
   ];
-  const PADRAO = PALETAS[0];   // Rosinha Routinsie
+  const PADRAO = PALETAS[0];   // Deserto rosé (fundo e vidro em deserto.css)
 
   /* ---------- contas de cor ---------- */
   const hex = h => { h = String(h || '').replace('#', ''); if(h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -45,7 +46,7 @@
 
   function atual(){
     const t = (DB.ajustes && DB.ajustes.tema) || null;
-    if(!t) return PADRAO;
+    if(!t || !t.v) return PADRAO;                  // escolha feita antes do tema Deserto (sem v): entra o visual novo; o que está guardado não é alterado
     if(t.id === 'meu' && t.hoje) return deMinhas(t);
     return PALETAS.find(p => p.id === t.id) || PADRAO;
   }
@@ -82,7 +83,7 @@
     window.dispatchEvent(new Event('sg-tema'));
   }
 
-  function guardar(t){ DB.ajustes = Object.assign({}, DB.ajustes || {}, { tema:t }); salvar(); }
+  function guardar(t){ DB.ajustes = Object.assign({}, DB.ajustes || {}, { tema:Object.assign({ v:2 }, t) }); salvar(); }
 
   /* ---------- botão Cores ---------- */
   const cssP = document.createElement('style');
