@@ -42,11 +42,6 @@ textarea{resize:vertical;min-height:90px}
 .selo.ok::before{content:"●  ";color:#1aa34a}
 .selo.pend::before{content:"○  "}
 
-/* RA */
-.ra-sr{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border:1px solid var(--soft);background:var(--soft);padding:14px;margin-bottom:16px}
-.ra-sr .passo{max-width:200px}
-.total-ra{display:flex;align-items:baseline;gap:14px}
-.total-ra b{font-size:46px;font-weight:400;letter-spacing:.02em}
 .motivos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .mot{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--g3);background:var(--bg);color:var(--fg);padding:14px;text-transform:none;letter-spacing:.02em;font-size:14px;text-align:left}
 .mot:hover:not(:disabled){border-color:var(--fg)}
@@ -57,7 +52,6 @@ textarea{resize:vertical;min-height:90px}
 .motw{display:flex;min-width:0}.motw .mot{flex:1;min-width:0}
 .menos{width:46px;flex:none;border:1px solid var(--g3);border-left:0;background:var(--bg);color:var(--fg);font-size:22px;padding:0;letter-spacing:0}
 .menos:hover:not(:disabled){border-color:var(--fg)}
-.ra-extra{display:grid;grid-template-columns:120px 1fr;gap:10px;margin-bottom:14px}
 .lista .lin{display:grid;grid-template-columns:70px minmax(0,1.2fr) 50px minmax(0,1.4fr) minmax(0,1fr) 70px;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--soft);font-size:14px}
 .lista .lin.cabecalho{border-bottom:1px solid var(--g3)}
 .lista .lin button{padding:6px 8px;font-size:10px}
@@ -156,7 +150,6 @@ details summary{cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform
   .lista .lin{grid-template-columns:56px minmax(0,1fr) 40px 60px}
   .lista .lin .so-largo{display:none}
   .pes .lin{grid-template-columns:1fr 1fr}
-  .ra-extra{grid-template-columns:1fr}
 }
 
 /* ================= RELATÓRIO (imagem 1600px) ================= */
@@ -206,24 +199,9 @@ details summary{cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform
 .r-mo .n{font-family:"Oswald",sans-serif;font-weight:600;font-size:27px}
 .r-mo.x{grid-template-columns:1fr auto}
 .r-mo.x .l{font-size:16.5px;color:#a4a4aa}
-.r-ra-tit{display:flex;align-items:center;gap:12px;font-family:"Oswald",sans-serif;font-weight:600;font-size:34px}
-.r-ra-tit .ra{background:#22c55e;color:#0b2a14;border-radius:7px;width:54px;height:54px;display:grid;place-items:center;font-size:28px;font-weight:700}
 .r-box{border:1px solid #2a2a2e;border-radius:9px;padding:14px 14px;margin-top:14px;background:#0d0d0f}
 .r-box .e{font-family:"Oswald",sans-serif;font-size:21px;letter-spacing:.06em;font-weight:500}
 .r-box small{display:block;font-size:15px;color:#6c6c72;margin-top:4px;font-weight:500}
-.r-amar{display:flex;justify-content:space-between;align-items:center;border:1.5px solid #f2b43a;border-radius:9px;padding:18px 14px;margin-top:14px;background:#0f0d07}
-.r-amar span{font-size:16px;color:#cfcfd4;font-weight:500}
-.r-amar b{font-family:"Oswald",sans-serif;font-weight:600;font-size:46px;color:#f2b43a;line-height:1}
-.r-srra{display:flex;justify-content:space-between;align-items:center;border:1px solid #2a2a2e;border-radius:9px;padding:14px;margin-top:10px;background:#0d0d0f}
-.r-srra span{font-size:16px;color:#cfcfd4;font-weight:500}
-.r-srra small{display:block;font-size:13px;color:#6c6c72;margin-top:2px}
-.r-srra b{font-family:"Oswald",sans-serif;font-weight:600;font-size:38px;line-height:1}
-.r-pm{display:flex;align-items:center;gap:12px;font-family:"Oswald",sans-serif;font-size:19px;letter-spacing:.2em;color:#f2b43a;margin:20px 0 6px;white-space:nowrap}
-.r-pm::after{content:"";flex:1;height:1px;background:#333}
-.r-rm{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222225;padding:9px 0}
-.r-rm span{font-size:14px;font-weight:500}
-.r-rm b{font-family:"Oswald",sans-serif;font-weight:600;font-size:20px}
-.r-rm:last-child{border-bottom:0}
 .r-len .t{font-family:"Oswald",sans-serif;font-size:24px;letter-spacing:.14em;color:#2f7bf5;font-weight:500;display:flex;align-items:center;gap:10px;margin-top:22px}
 .r-len .t svg{width:28px;height:18px}
 .r-lk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}
@@ -251,34 +229,6 @@ details summary{cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform
     </div>
     <div class="abas" role="tablist" id="abas"></div>
     <div id="carregando" class="vazio" hidden>Carregando…</div>
-
-    <!-- RECLAME AQUI -->
-    <section id="pRA" hidden>
-      <div class="bloco">
-        <div class="topo">
-          <div><span class="k">Reclame Aqui</span><h2>Reclamações que entraram no dia</h2><div class="mut" id="raSub"></div></div>
-          <div class="total-ra"><b id="raTotal">0</b><span class="k">no dia</span></div>
-        </div>
-        <div class="ra-sr">
-          <label class="campo"><span>Ainda sem resposta no Reclame Aqui agora <span class="mut">(conta também as de dias anteriores)</span></span><div id="raSrBox"></div></label>
-          <span class="selo" id="raSrSelo"></span>
-        </div>
-        <div id="raEdita">
-          <div class="ra-extra">
-            <label class="campo"><span>Quantidade</span><div class="passo"><button type="button" data-p="-1" data-alvo="raQtd">−</button><input id="raQtd" type="number" min="1" value="1" inputmode="numeric"><button type="button" data-p="1" data-alvo="raQtd">+</button></div></label>
-            <label class="campo"><span>Observação (opcional: nº do protocolo, pedido…)</span><input id="raObs" maxlength="200" placeholder="Ex.: protocolo 123456 · pedido 98765"></label>
-          </div>
-          <p class="mut" style="margin:0 0 10px">Toque no motivo para lançar. Cada toque soma a quantidade acima.</p>
-        </div>
-        <div class="motivos" id="raMotivos"></div>
-        <div id="raNovo" hidden style="display:flex;gap:8px;margin-top:12px;max-width:520px"><input id="raNovoNome" maxlength="60" placeholder="Motivo que não está na lista"><button type="button" class="ghost" id="raNovoBtn" style="white-space:nowrap">Incluir motivo</button></div>
-        <div class="msg" id="mRA" style="margin-top:12px"></div>
-      </div>
-      <div class="bloco">
-        <div class="topo"><div><span class="k">Lançamentos do dia</span></div></div>
-        <div class="lista" id="raLista"></div>
-      </div>
-    </section>
 
     <!-- LENTES -->
     <section id="pLentes" hidden>
@@ -366,13 +316,7 @@ details summary{cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 4px"><span class="k">Pessoas com acesso</span><span class="mut" id="pesConta"></span></div>
         <div class="pes" id="pesLista"></div>
       </div>
-      <div class="bloco">
-        <div class="topo"><div><span class="k">Reclame Aqui</span><h2>Motivos</h2><div class="mut">Os botões que o time usa para lançar. A ordem aqui é a ordem dos botões. Com a lista fixa, o time só escolhe o motivo e informa a quantidade.</div></div></div>
-        <label style="display:flex;gap:10px;align-items:center;margin:0 0 14px;font-size:14px"><input type="checkbox" id="motLivre" style="width:auto"> Deixar o time do Reclame Aqui incluir motivo novo</label>
-        <div class="motlist" id="motLista"></div>
-        <div style="display:flex;gap:8px;margin-top:10px;max-width:520px"><input id="motNovo" placeholder="Novo motivo"><button type="button" class="ghost" id="motAdd">Incluir</button></div>
-      </div>
-      <div class="barra-salvar" id="barraSalvar"><button type="button" id="cfgSalvar">Salvar permissões e motivos</button><div class="msg" id="mCfg"></div></div>
+      <div class="barra-salvar" id="barraSalvar"><button type="button" id="cfgSalvar">Salvar permissões</button><div class="msg" id="mCfg"></div></div>
     </section>
   </div>
 </div>
@@ -399,7 +343,7 @@ const diaLocal = em => { const d = new Date(em); return isNaN(d) ? '' : `${d.get
 const quando = o => o && o._em ? `Salvo por ${String(o._por||'').split(' ')[0]} às ${hora(o._em)}${diaLocal(o._em) && diaLocal(o._em)!==S.data ? ' de '+br(diaLocal(o._em)) : ''}` : '';
 function msg(el, texto, tipo){ const m=$(el); m.textContent=texto||''; m.className='msg'+(texto&&tipo?' '+tipo:''); }
 
-const S = { token:'', eu:null, p:{}, admin:false, motivosRA:[], cfg:null, data:isoHoje(), dia:{}, aba:'', pessoas:null };
+const S = { token:'', eu:null, p:{}, admin:false, cfg:null, data:isoHoje(), dia:{}, aba:'', pessoas:null };
 
 async function call(fn, ...args){
   if(/COLE_AQUI/.test(API)) throw new Error('O servidor do Relatório Diário ainda não foi configurado (link do Apps Script).');
@@ -438,7 +382,7 @@ async function iniciar(){
   let guardado = null; try{ guardado = JSON.parse(localStorage.getItem(chaveIniRD()) || 'null'); }catch(_){}
   if(guardado && guardado.eu && guardado.p){
     abrirRD(guardado); carregarDia(); // abre na hora com o que já está guardado neste aparelho; o servidor confere em segundo plano
-    pIni.then(r => { const mudou = JSON.stringify(r.p) !== JSON.stringify(S.p) || r.admin !== S.admin; guardarIniRD(r); aplicarIniRD(r); if(mudou) montarAbas(); else if(S.dia) desenharRA(); })
+    pIni.then(r => { const mudou = JSON.stringify(r.p) !== JSON.stringify(S.p) || r.admin !== S.admin; guardarIniRD(r); aplicarIniRD(r); if(mudou) montarAbas(); })
         .catch(e => { if(e.servidor) bloquear(e); });
   } else {
     let r; try{ r = await pIni; }catch(e){ return bloquear(e); }
@@ -446,8 +390,8 @@ async function iniciar(){
   }
 }
 function chaveIniRD(){ let l = ''; try{ l = (JSON.parse(localStorage.getItem('sc-user') || '{}').login) || ''; }catch(_){} return 'rd-ini:' + l; }
-function guardarIniRD(r){ try{ localStorage.setItem(chaveIniRD(), JSON.stringify({ eu:r.eu, p:r.p, admin:r.admin, motivosRA:r.motivosRA, config:r.config })); }catch(_){} }
-function aplicarIniRD(r){ Object.assign(S, { eu:r.eu, p:r.p, admin:r.admin, motivosRA:r.motivosRA||[], cfg:r.config||null }); }
+function guardarIniRD(r){ try{ localStorage.setItem(chaveIniRD(), JSON.stringify({ eu:r.eu, p:r.p, admin:r.admin, config:r.config })); }catch(_){} }
+function aplicarIniRD(r){ Object.assign(S, { eu:r.eu, p:r.p, admin:r.admin, cfg:r.config||null }); }
 function abrirRD(r){
   aplicarIniRD(r);
   $('bloqueio').hidden = true; $('app').hidden = false;
@@ -458,7 +402,6 @@ function abrirRD(r){
 
 function montarAbas(){
   const abas = [];
-  if(S.p.ra) abas.push(['ra','Reclame Aqui']);
   if(S.p.lentes) abas.push(['lentes','Lentes']);
   if(S.p.relatorio) abas.push(['rel','Relatório do dia']);
   if(S.p.relatorio) abas.push(['evo','Evolução']);
@@ -472,7 +415,7 @@ $('abas').addEventListener('click', e => { const b = e.target.closest('[data-aba
 function irAba(k){
   S.aba = k; try{ localStorage.setItem('rd-aba', k); }catch(_){}
   document.querySelectorAll('#abas button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba===k)));
-  $('pRA').hidden = k!=='ra'; $('pLentes').hidden = k!=='lentes'; $('pRel').hidden = k!=='rel'; $('pCfg').hidden = k!=='cfg'; $('pEvo').hidden = k!=='evo';
+  $('pLentes').hidden = k!=='lentes'; $('pRel').hidden = k!=='rel'; $('pCfg').hidden = k!=='cfg'; $('pEvo').hidden = k!=='evo';
   document.querySelector('.datas').style.visibility = k==='cfg' ? 'hidden' : 'visible';
   if(k==='cfg') montarCfg();
   if(k==='rel') desenharRelatorio();
@@ -494,9 +437,9 @@ async function carregarDia(){
     const d = await (ad && ad.data === S.data ? ad.p : call('dia', S.data));
     if(meu !== pedido) return;
     S.dia = d;
-  }catch(e){ if(meu===pedido){ $('carregando').hidden = true; msg('mRA', e.message, 'erro'); msg('mLen', e.message, 'erro'); msg('mRel', e.message, 'erro'); } return; }
+  }catch(e){ if(meu===pedido){ $('carregando').hidden = true; msg('mLen', e.message, 'erro'); msg('mRel', e.message, 'erro'); } return; }
   $('carregando').hidden = true;
-  desenharRA(); desenharLentes(); desenharEquipes(); desenharSuporteRev(); desenharRelatorio();
+  desenharLentes(); desenharEquipes(); desenharSuporteRev(); desenharRelatorio();
   if(S.aba==='evo') carregarEvo();
 }
 
@@ -509,95 +452,6 @@ document.addEventListener('click', e => {
   inp.dispatchEvent(new Event('input', {bubbles:true}));
 });
 const passo = (id, val, dis) => `<div class="passo"><button type="button" data-p="-1" data-alvo="${id}" ${dis?'disabled':''} aria-label="Menos">−</button><input id="${id}" type="number" min="0" inputmode="numeric" value="${val==null?'':esc(val)}" ${dis?'disabled':''}><button type="button" data-p="1" data-alvo="${id}" ${dis?'disabled':''} aria-label="Mais">+</button></div>`;
-
-/* ===== Reclame Aqui ===== */
-function contagemRA(lanc){
-  const c = {}; (lanc||[]).forEach(l => c[l.motivo] = (c[l.motivo]||0) + (Number(l.qtd)||0)); return c;
-}
-function desenharRA(){
-  if(!S.p.ra) return;
-  const lanc = S.dia.ra || [], c = contagemRA(lanc), edita = S.p.ra === 'editar';
-  const total = lanc.reduce((a,l) => a + (Number(l.qtd)||0), 0);
-  $('raTotal').textContent = total;
-  $('raSub').textContent = br(S.data) + (edita ? '' : ' · você pode ver, sem editar');
-  const ri = S.dia.raInfo || {};
-  if(!document.activeElement || document.activeElement.id !== 'raSr') $('raSrBox').innerHTML = passo('raSr', ri.semResposta, !edita);
-  $('raSrSelo').className = 'selo ' + (ri._em ? 'ok' : 'pend'); $('raSrSelo').textContent = ri._em ? quando(ri) : 'Não informado hoje';
-  $('raEdita').hidden = !edita; $('raNovo').hidden = !(edita && S.p.incluirMotivo);
-  const motivos = S.motivosRA.slice(); Object.keys(c).forEach(m => { if(!motivos.includes(m)) motivos.push(m); });
-  $('raMotivos').innerHTML = motivos.map(m => `<div class="motw"><button type="button" class="mot${c[m]?' tem':''}" data-mot="${esc(m)}" ${edita?'':'disabled'}><span>${esc(m)}${edita?'<br><span class="mais">+ lançar</span>':''}</span><b>${c[m]||0}</b></button>${edita && c[m] ? `<button type="button" class="menos" data-menos="${esc(m)}" title="Tirar 1" aria-label="Tirar 1 de ${esc(m)}">−</button>` : ''}</div>`).join('');
-  $('raLista').innerHTML = !lanc.length ? `<div class="vazio">Nenhuma reclamação lançada em ${br(S.data)}.</div>` :
-    `<div class="lin cabecalho"><span class="k">Hora</span><span class="k">Motivo</span><span class="k">Qtd</span><span class="k so-largo">Observação</span><span class="k so-largo">Por</span><span></span></div>` +
-    lanc.slice().sort((a,b) => String(b.em).localeCompare(String(a.em))).map(l => `<div class="lin"><span>${hora(l.em)}</span><span>${esc(l.motivo)}</span><span>${l.qtd}</span><span class="mut so-largo">${esc(l.obs)}</span><span class="mut so-largo">${esc(l.por)}</span><span>${edita?`<button type="button" class="ghost" data-apaga="${esc(l.id)}">Apagar</button>`:''}</span></div>`).join('');
-}
-let tSr = null;
-$('raSrBox').addEventListener('input', () => {
-  if(S.p.ra !== 'editar') return;
-  const v = $('raSr').value, data = S.data;
-  S.dia.raInfo = Object.assign({}, S.dia.raInfo, { semResposta: v }); desenharRelatorio();
-  msg('mRA','Salvando…'); clearTimeout(tSr);
-  tSr = setTimeout(async () => {
-    try{ const r = await call('salvarRAInfo', data, { semResposta: v }); if(data===S.data){ Object.assign(S.dia.raInfo, r); $('raSrSelo').className='selo ok'; $('raSrSelo').textContent = quando(S.dia.raInfo); msg('mRA',''); desenharRelatorio(); } }
-    catch(er){ msg('mRA', er.message, 'erro'); }
-  }, 1000);
-});
-/* Fila do Reclame Aqui: um lançamento (+ ou −) vai ao servidor por vez, e a lista que o servidor devolve
-   só é aplicada quando a fila esvazia. Antes, cada resposta substituía a lista inteira e desfazia na tela
-   os cliques que ainda estavam a caminho — o número "voltava" ao tocar várias vezes seguidas no −. */
-let filaRA = Promise.resolve(), pendRA = 0;
-function naFilaRA(data, tarefa){
-  pendRA++;
-  const p = filaRA.then(tarefa).then(
-    r => { pendRA--; if(!pendRA && data === S.data && Array.isArray(r)){ S.dia.ra = r; desenharRA(); desenharRelatorio(); } return r; },
-    er => { pendRA--; if(!pendRA && data === S.data) carregarDia(); throw er; });
-  filaRA = p.catch(() => {});
-  return p;
-}
-$('raMotivos').addEventListener('click', async e => {
-  const b = e.target.closest('[data-mot]'); if(!b || b.disabled) return;
-  const qtd = Math.max(1, Number($('raQtd').value)||1), obs = $('raObs').value.trim(), motivo = b.dataset.mot;
-  const tmp = { id:'tmp'+Date.now(), motivo, qtd, obs, por:S.eu.nome, em:new Date().toISOString() };
-  S.dia.ra = (S.dia.ra||[]).concat(tmp); desenharRA(); desenharRelatorio();
-  $('raQtd').value = 1; $('raObs').value = '';
-  msg('mRA', `Lançando ${qtd} · ${motivo}…`);
-  try{ await naFilaRA(S.data, () => call('raAdicionar', S.data, motivo, qtd, obs)); msg('mRA', `${qtd} · ${motivo} lançado.`, 'ok'); }
-  catch(er){ msg('mRA', er.message, 'erro'); }
-});
-/* − no motivo: tira 1 do último lançamento desse motivo */
-$('raMotivos').addEventListener('click', async e => {
-  const b = e.target.closest('[data-menos]'); if(!b || S.p.ra !== 'editar') return;
-  const motivo = b.dataset.menos, data = S.data;
-  const l = (S.dia.ra||[]).filter(x => x.motivo === motivo && String(x.id).indexOf('tmp') !== 0).sort((a,z) => String(z.em).localeCompare(String(a.em)))[0];
-  if(!l) return msg('mRA', 'Espere o último lançamento terminar de salvar e tente de novo.', 'erro');
-  const antes = S.dia.ra;
-  S.dia.ra = l.qtd > 1 ? antes.map(x => x.id === l.id ? Object.assign({}, x, { qtd: x.qtd - 1, id: 'tmp' + x.id }) : x) : antes.filter(x => x.id !== l.id);
-  desenharRA(); desenharRelatorio(); msg('mRA', `Tirando 1 de ${motivo}…`);
-  try{
-    await naFilaRA(data, async () => {
-      let r = await call('raRemover', data, l.id);
-      if(l.qtd > 1) r = await call('raAdicionar', data, motivo, l.qtd - 1, l.obs);
-      return r;
-    });
-    msg('mRA', `${motivo}: tirei 1.`, 'ok');
-  }catch(er){ msg('mRA', er.message, 'erro'); }
-});
-$('raNovoBtn').onclick = async () => {
-  const v = $('raNovoNome').value.trim(); if(!v) return;
-  $('raNovoBtn').disabled = true;
-  try{ S.motivosRA = await call('raNovoMotivo', v); $('raNovoNome').value = ''; desenharRA(); msg('mRA', `Motivo "${v}" incluído. Agora é só tocar nele para lançar.`, 'ok'); }
-  catch(er){ msg('mRA', er.message, 'erro'); }
-  $('raNovoBtn').disabled = false;
-};
-$('raNovoNome').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); $('raNovoBtn').click(); } });
-$('raLista').addEventListener('click', async e => {
-  const b = e.target.closest('[data-apaga]'); if(!b) return;
-  const l = (S.dia.ra||[]).find(x => x.id === b.dataset.apaga);
-  if(!l || !confirm(`Apagar o lançamento "${l.qtd} · ${l.motivo}" das ${hora(l.em)}?`)) return;
-  b.disabled = true;
-  const data = S.data;
-  try{ await naFilaRA(data, () => call('raRemover', data, l.id)); msg('mRA','Lançamento apagado.','ok'); }
-  catch(er){ msg('mRA', er.message, 'erro'); b.disabled = false; }
-});
 
 /* ===== Lentes ===== */
 const LEN_CAMPOS = [
@@ -647,7 +501,7 @@ $('pLentes').addEventListener('input', () => {
 });
 
 /* ===== Equipes ===== */
-const EQUIPES = [['suporte','Suporte'],['ra','Reclame Aqui'],['lentes','Lentes · Personalizados']];
+const EQUIPES = [['suporte','Suporte'],['lentes','Lentes · Personalizados']];
 const EQ_CAMPOS = [['pessoas','Pessoas'],['free5','Free 5h'],['free10','Free 10h'],['atestado','Atestado'],['faltou','Faltou']];
 function desenharEquipes(){
   if(!S.p.relatorio) return;
@@ -658,7 +512,7 @@ function desenharEquipes(){
     `<p class="mut" style="margin:0">Free = quem veio do turno anterior para cobrir, em blocos de 5h ou 10h.</p>`;
   $('eqSelo').className = 'selo ' + (e._em ? 'ok' : 'pend'); $('eqSelo').textContent = e._em ? quando(e) : 'Não informada';
 }
-function lerEquipes(){ const o = {}; EQUIPES.forEach(([k]) => { o[k] = {}; EQ_CAMPOS.forEach(([c]) => o[k][c] = $(`eq_${k}_${c}`).value); }); return o; }
+function lerEquipes(){ const o = {}, ra = (S.dia.equipes||{}).ra; if(ra) o.ra = ra; /* dias antigos: mantém o que já estava gravado do Reclame Aqui */ EQUIPES.forEach(([k]) => { o[k] = {}; EQ_CAMPOS.forEach(([c]) => o[k][c] = $(`eq_${k}_${c}`).value); }); return o; }
 let tEq = null;
 $('eqs').addEventListener('input', () => {
   if(S.p.relatorio !== 'gerar') return;
@@ -825,7 +679,7 @@ const IC = {
   cor:`<svg viewBox="0 0 24 24" fill="#8b8b91"><path d="M12 21s-7.5-4.6-9.5-9.4C1 7.9 3.4 4.5 6.9 4.5c2 0 3.4 1.1 4.1 2.4.8-1.3 2.2-2.4 4.1-2.4 3.5 0 5.9 3.4 4.4 7.1C19.5 16.4 12 21 12 21z"/></svg>`
 };
 function montarRelatorio(){
-  const s = S.dia.suporte || {}, l = S.dia.lentes || null, ra = S.dia.ra || [];
+  const s = S.dia.suporte || {}, l = S.dia.lentes || null;
   const tot = num(s.semResolucao);
   const pct = v => (v == null || !tot) ? '' : `(${Math.round(v*100/tot)}%)`;
   const novo = num(s.novo), aberto = num(s.emAberto), pend = num(s.pendente), esp = num(s.espera);
@@ -845,10 +699,6 @@ function montarRelatorio(){
   // motivos
   const mot = (s.motivos||[]).filter(m => num(m.qtd) !== 0).slice(0,5); // motivo zerado não aparece
   const criados = num(s.criados);
-  // RA
-  const c = contagemRA(ra); const raTot = ra.reduce((a,x)=>a+(Number(x.qtd)||0),0);
-  const raLista = Object.entries(c).filter(([,v])=>v>0).sort((a,b) => b[1]-a[1] || S.motivosRA.indexOf(a[0]) - S.motivosRA.indexOf(b[0]));
-  const [ , mm, dd ] = S.data.split('-');
   // lentes
   const feitas = l ? lenFeitas(l) : null;
   const partes = [];
@@ -883,22 +733,14 @@ function montarRelatorio(){
         <div class="r-tot"><span>= TICKETS SEM RESOLUÇÃO</span><b>${fmt(tot)}</b></div>
         <div class="r-nota">${esc(nota)}</div>
       </div>
+    </div>
+    <div class="r-col">
       <div class="r-card">
         <div class="r-mt">${IC.estrela}<span>MOTIVOS DOS ATENDIMENTOS DO DIA</span></div>
         ${mot.length ? mot.map((m,i) => `<div class="r-mo"><span class="i">${i+1}</span><span class="l">${esc(m.nome)}</span><span class="n">${fmt(num(m.qtd))}</span></div>`).join('') : `<div class="r-mo x"><span class="l">Motivos ainda não lidos do PDF</span><span></span></div>`}
         ${num(s.demais) !== 0 ? `<div class="r-mo x"><span class="l">Demais motivos classificados · fora dos 5 principais</span><span class="n">${fmt(num(s.demais))}</span></div>` : ''}
         ${num(s.semMotivo) !== 0 ? `<div class="r-mo x"><span class="l">Sem motivo classificado${semMotivoSub}</span><span class="n">${fmt(num(s.semMotivo))}</span></div>` : ''}
         <div class="r-tot"><span>= TOTAL CRIADO NO DIA</span><b>${fmt(num(s.totalCriado) ?? criados)}</b></div>
-      </div>
-    </div>
-    <div class="r-col">
-      <div class="r-card">
-        <div class="r-ra-tit"><span class="ra">RA</span><span>RECLAME AQUI</span></div>
-        <div class="r-box"><div class="e">EQUIPE RECLAME AQUI</div><small>${esc(composicao('ra'))}</small></div>
-        <div class="r-amar"><span>Reclamações que entraram no dia</span><b>${raTot}</b></div>
-        <div class="r-srra"><span>Ainda sem resposta no RA<small>inclui dias anteriores</small></span><b>${fmt(num((S.dia.raInfo||{}).semResposta))}</b></div>
-        <div class="r-pm">POR MOTIVO · ${dd}/${mm}</div>
-        ${raLista.length ? raLista.map(([k,v]) => `<div class="r-rm"><span>${esc(k)}</span><b>${v}</b></div>`).join('') : `<div class="r-rm"><span>Nenhuma reclamação lançada</span><b>0</b></div>`}
       </div>
       <div class="r-card r-len">
         <div class="r-hd" style="align-items:center"><div class="t" style="margin:0">${IC.oculos}<span>LENTES</span></div>
@@ -922,11 +764,8 @@ function desenharRelatorio(){
   const html = montarRelatorio();
   $('escala').innerHTML = html;
   ajustarEscala();
-  const s = S.dia.suporte, l = S.dia.lentes, ra = S.dia.ra || [], e = S.dia.equipes;
-  const raTot = ra.reduce((a,x)=>a+(Number(x.qtd)||0),0);
+  const s = S.dia.suporte, l = S.dia.lentes, e = S.dia.equipes;
   $('checkTimes').innerHTML = [
-    ['Reclame Aqui', ra.length ? `${raTot} em ${ra.length} ${ra.length===1?'lançamento':'lançamentos'}` : 'Nada lançado', ra.length],
-    ['RA sem resposta', (S.dia.raInfo||{})._em ? `${S.dia.raInfo.semResposta}` : 'Não informado', (S.dia.raInfo||{})._em],
     ['Lentes', l && l._em ? quando(l) + (l.parouEm ? ` · parou em ${l.parouEm}` : '') : 'Ainda não preenchido', l && l._em],
     ['Suporte (PDF)', s ? 'Lido' : 'Falta o PDF', !!s],
     ['Equipes', e && e._em ? 'Informada' : 'Não informada', e && e._em]
@@ -954,7 +793,6 @@ function faltando(){
   const f = [];
   if(!S.dia.suporte) f.push('PDF do suporte');
   if(!S.dia.lentes || !S.dia.lentes._em) f.push('números de Lentes');
-  if(!(S.dia.ra||[]).length) f.push('lançamentos do Reclame Aqui');
   return f;
 }
 async function preparar(){
@@ -1007,10 +845,9 @@ async function carregarEvo(){
 }
 function diasEntre(de, ate){ const l = []; for(let d = de; d <= ate; d = somaDias(d,1)) l.push(d); return l; }
 function linhaDia(r, d){
-  const x = r.dias[d] || {}, s = x.suporte || {}, l = x.lentes || null, ra = r.ra[d] || null;
+  const x = r.dias[d] || {}, s = x.suporte || {}, l = x.lentes || null;
   return {
     d, fila: num(s.semResolucao), criados: num(s.criados), resolvidos: num(s.resolvidos), regua: num(s.regua),
-    ra: ra ? Object.values(ra).reduce((a,b)=>a+b,0) : null, raSr: x.rainfo ? num(x.rainfo.semResposta) : null,
     entraram: l ? num(l.entraram) : null, feitas: l ? lenFeitas(l) : null, falta: l ? lenFalta(l) : null
   };
 }
@@ -1030,44 +867,30 @@ function desenharEvo(){
   const dias = diasEntre(de, ate), ant = diasEntre(deAnt, somaDias(de,-1));
   const L = dias.map(d => linhaDia(r, d)), A = ant.map(d => linhaDia(r, d));
   const col = (X, k) => X.map(x => x[k]);
-  const temAlgo = L.some(x => x.fila != null || x.ra != null || x.feitas != null);
+  const temAlgo = L.some(x => x.fila != null || x.feitas != null);
   if(!temAlgo){ $('evoTiles').innerHTML = ''; $('evoGraf').innerHTML = `<div class="vazio">Ainda não há dias salvos neste período. A evolução aparece conforme os relatórios do dia forem sendo preenchidos.</div>`; $('evoTab').innerHTML=''; return; }
   // fila: compara último dia com o último do período anterior
   const tiles = [
     ['Fila sem resolução', n0(ultimo(col(L,'fila'))), 'no último dia', delta(ultimo(col(L,'fila')), ultimo(col(A,'fila')), true)],
     ['Tickets criados', n0(media(col(L,'criados'))), 'média por dia', delta(media(col(L,'criados')), media(col(A,'criados')), true)],
     ['Resolvidos pela equipe', n0(media(col(L,'resolvidos'))), 'média por dia', delta(media(col(L,'resolvidos')), media(col(A,'resolvidos')), false)],
-    ['Reclame Aqui', n0(soma(col(L,'ra'))), 'reclamações no período', delta(soma(col(L,'ra')), soma(col(A,'ra')), true)],
-    ['RA sem resposta', n0(ultimo(col(L,'raSr'))), 'no último dia', delta(ultimo(col(L,'raSr')), ultimo(col(A,'raSr')), true)],
     ['Lentes finalizadas', n0(soma(col(L,'feitas'))), 'no período', delta(soma(col(L,'feitas')), soma(col(A,'feitas')), false)],
     ['Lentes a fazer', n0(ultimo(col(L,'falta'))), 'tratativa + pendentes, último dia', delta(ultimo(col(L,'falta')), ultimo(col(A,'falta')), true)]
   ];
   $('evoTiles').innerHTML = tiles.map(([t,v,s,d]) => `<div class="tile"><span class="k">${t}</span><div class="v">${v}</div><div class="d">${s}<br>${d}</div></div>`).join('');
-  // motivos RA no período x anterior
-  const motP = {}, motA = {};
-  dias.forEach(d => Object.entries(r.ra[d]||{}).forEach(([m,q]) => motP[m] = (motP[m]||0)+q));
-  ant.forEach(d => Object.entries(r.ra[d]||{}).forEach(([m,q]) => motA[m] = (motA[m]||0)+q));
-  const motL = Object.entries(motP).sort((a,b) => b[1]-a[1]).slice(0,10), motMax = motL.length ? motL[0][1] : 1;
   const rot = d => d.slice(8,10)+'/'+d.slice(5,7);
   $('evoGraf').innerHTML = `
     <div class="gc"><h3>Fila sem resolução no fim do dia</h3><div class="mut">Quanto menor, melhor</div><div class="fig" id="gFila"></div></div>
     <div class="gc"><h3>Tickets criados × resolvidos pela equipe</h3><div class="leg"><span><i style="background:${COR.azul}"></i>Criados</span><span><i style="background:${COR.laranja}"></i>Resolvidos</span></div><div class="fig" id="gEntSai"></div></div>
-    <div class="gc"><h3>Reclame Aqui por dia</h3><div class="mut">Reclamações lançadas pelo time</div><div class="fig" id="gRA"></div></div>
-    <div class="gc"><h3>Reclame Aqui ainda sem resposta</h3><div class="mut">Informado pelo time a cada dia · quanto menor, melhor</div><div class="fig" id="gRASr"></div></div>
-    <div class="gc"><h3>Motivos do Reclame Aqui no período</h3><div class="mut">Variação contra os ${S.per} dias anteriores</div>
-      <div class="hb">${motL.length ? motL.map(([m,q]) => { const a = motA[m]||0, dl = a ? Math.round((q-a)/a*100) : null;
-        return `<div class="hl"><span>${esc(m)}</span><span class="t"><i style="width:${Math.max(2,q/motMax*100)}%"></i></span><span class="n">${q}</span><span class="dl">${dl==null?'novo':(dl>0?'▲ ':dl<0?'▼ ':'')+Math.abs(dl)+'%'}</span></div>`; }).join('') : '<div class="mut">Nenhuma reclamação no período.</div>'}</div></div>
     <div class="gc"><h3>Lentes: subiram × finalizadas</h3><div class="leg"><span><i style="background:${COR.azul}"></i>Subiram para o Bling</span><span><i style="background:${COR.verde}"></i>Finalizadas</span></div><div class="fig" id="gLen"></div></div>
     <div class="gc"><h3>Lentes a fazer</h3><div class="mut">Em tratativa + pendentes no Bling · quanto menor, melhor</div><div class="fig" id="gLenF"></div></div>`;
   const X = dias.map(rot);
   grafico('gFila', 'linha', X, [{ nome:'Sem resolução', cor:COR.azul, v:col(L,'fila') }]);
   grafico('gEntSai', 'linha', X, [{ nome:'Criados', cor:COR.azul, v:col(L,'criados') }, { nome:'Resolvidos', cor:COR.laranja, v:col(L,'resolvidos') }]);
-  grafico('gRA', 'barra', X, [{ nome:'Reclamações', cor:COR.azul, v:col(L,'ra') }]);
-  grafico('gRASr', 'linha', X, [{ nome:'Sem resposta', cor:COR.azul, v:col(L,'raSr') }]);
   grafico('gLen', 'linha', X, [{ nome:'Subiram', cor:COR.azul, v:col(L,'entraram') }, { nome:'Finalizadas', cor:COR.verde, v:col(L,'feitas') }]);
   grafico('gLenF', 'linha', X, [{ nome:'A fazer', cor:COR.azul, v:col(L,'falta') }]);
-  $('evoTab').innerHTML = `<table><thead><tr><th>Dia</th><th>Fila</th><th>Criados</th><th>Resolvidos</th><th>Régua</th><th>RA entraram</th><th>RA sem resposta</th><th>Lentes subiram</th><th>Finalizadas</th><th>A fazer</th></tr></thead><tbody>` +
-    L.slice().reverse().map(x => `<tr><td>${br(x.d)}</td>${['fila','criados','resolvidos','regua','ra','raSr','entraram','feitas','falta'].map(k => `<td>${x[k]==null?'—':x[k]}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+  $('evoTab').innerHTML = `<table><thead><tr><th>Dia</th><th>Fila</th><th>Criados</th><th>Resolvidos</th><th>Régua</th><th>Lentes subiram</th><th>Finalizadas</th><th>A fazer</th></tr></thead><tbody>` +
+    L.slice().reverse().map(x => `<tr><td>${br(x.d)}</td>${['fila','criados','resolvidos','regua','entraram','feitas','falta'].map(k => `<td>${x[k]==null?'—':x[k]}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
 }
 const GRAF = {};
 function grafico(id, tipo, X, series){
@@ -1121,19 +944,17 @@ const ultIdx = a => { for(let i=a.length-1;i>=0;i--) if(a[i] != null) return i; 
 function barraPath(x, y, w, h){ const r = Math.min(4, w/2, h); return `M${x} ${y+h}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h}Z`; }
 
 /* ===== Configurar ===== */
-const NIV = { ra:[['','Sem acesso'],['ver','Vê'],['editar','Lança']], lentes:[['','Sem acesso'],['ver','Vê'],['editar','Preenche']], relatorio:[['','Não vê'],['ver','Vê e baixa'],['gerar','Gera (supervisão)']] };
+const NIV = { lentes:[['','Sem acesso'],['ver','Vê'],['editar','Preenche']], relatorio:[['','Não vê'],['ver','Vê e baixa'],['gerar','Gera (supervisão)']] };
 const PERFIS = [
   ['nenhum','Sem acesso',{ra:'',lentes:'',relatorio:''},'Não vê nada do Relatório Diário.'],
-  ['ra','Time Reclame Aqui',{ra:'editar',lentes:'',relatorio:''},'Só lança e vê o Reclame Aqui. Não vê Lentes, Suporte nem o relatório.'],
-  ['lentes','Time Lentes',{ra:'',lentes:'editar',relatorio:''},'Só preenche e vê Lentes. Não vê Reclame Aqui, Suporte nem o relatório.'],
-  ['sup','Supervisão',{ra:'editar',lentes:'editar',relatorio:'gerar'},'Vê e edita tudo, sobe o PDF, gera o relatório e vê a evolução.']
+  ['lentes','Time Lentes',{ra:'',lentes:'editar',relatorio:''},'Só preenche e vê Lentes. Não vê Suporte nem o relatório.'],
+  ['sup','Supervisão',{ra:'',lentes:'editar',relatorio:'gerar'},'Vê e edita tudo, sobe o PDF, gera o relatório e vê a evolução.']
 ];
-const perfilDe = a => { a = Object.assign({ra:'',lentes:'',relatorio:''}, a||{}); const f = PERFIS.find(([,,v]) => v.ra===a.ra && v.lentes===a.lentes && v.relatorio===a.relatorio); return f ? f[0] : 'custom'; };
+const perfilDe = a => { a = Object.assign({ra:'',lentes:'',relatorio:''}, a||{}); const f = PERFIS.find(([,,v]) => v.lentes===a.lentes && v.relatorio===a.relatorio); return f ? f[0] : 'custom'; };
 const MOD_KEY = 'relatoriodiario';
 async function montarCfg(){
   if(!S.cfg) return;
   S.cfgEd = S.cfgEd || JSON.parse(JSON.stringify(S.cfg));
-  desenharMotivos();
   if(!S.pessoas || S.recarregar){
     S.recarregar = false;
     const antes = S.acessoEd || {};
@@ -1162,7 +983,7 @@ function perfilAtual(p){
 }
 function desenharPessoasCfg(){
   const ac = S.cfgEd.acessos, q = norm($('pesBusca').value).trim();
-  const rot = {ra:'Reclame Aqui',lentes:'Lentes',relatorio:'Relatório'};
+  const rot = {lentes:'Lentes',relatorio:'Relatório'};
   const sel = (login, k) => `<label class="k" style="display:grid;gap:4px">${rot[k]}<select data-login="${esc(login)}" data-k="${k}">${NIV[k].map(([v,t]) => `<option value="${v}" ${((ac[login]||{})[k]||'')===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
   // busca para incluir
   const fora = S.pessoas.filter(p => !p.adminMod && !S.acessoEd[p.login]);
@@ -1179,7 +1000,7 @@ function desenharPessoasCfg(){
       if(p.adminMod) return `<div class="lin">${cab}<div class="mut">Administração</div><div class="mut" style="grid-column:span 2">Vê e edita tudo (administra o Saint Center).</div><div></div></div>`;
       const pf = (S.cfgCustom||{})[p.login] ? 'custom' : perfilDe(ac[p.login]);
       const opc = PERFIS.filter(x => x[0]!=='nenhum').map(([k,t]) => `<option value="${k}" ${pf===k?'selected':''}>${t}</option>`).join('') + `<option value="custom" ${pf==='custom'||pf==='nenhum'?'selected':''}>Personalizado</option>`;
-      const desc = (pf==='custom'||pf==='nenhum') ? `<div class="pers">${sel(p.login,'ra')}${sel(p.login,'lentes')}${sel(p.login,'relatorio')}</div>` : `<div class="mut">${PERFIS.find(x=>x[0]===pf)[3]}</div>`;
+      const desc = (pf==='custom'||pf==='nenhum') ? `<div class="pers">${sel(p.login,'lentes')}${sel(p.login,'relatorio')}</div>` : `<div class="mut">${PERFIS.find(x=>x[0]===pf)[3]}</div>`;
       return `<div class="lin">${cab}<select data-perfil="${esc(p.login)}" aria-label="Perfil de ${esc(p.nome)}">${opc}</select><div style="grid-column:span 2">${desc}</div><div style="text-align:right"><button type="button" class="ghost rm" data-remover="${esc(p.login)}">Remover</button></div></div>`;
     }).join('');
 }
@@ -1206,21 +1027,6 @@ $('pesLista').addEventListener('click', e => {
   desenharPessoasCfg(); pendente();
 });
 function pendente(){ msg('mCfg','Alterações não salvas.'); $('barraSalvar').classList.add('pend'); }
-function desenharMotivos(){
-  const l = S.cfgEd.motivosRA; $('motLivre').checked = !!S.cfgEd.raPodeIncluir;
-  $('motLista').innerHTML = l.map((m,i) => `<div class="m"><input data-mi="${i}" value="${esc(m)}" aria-label="Motivo ${i+1}"><button type="button" data-ms="${i}" ${i===0?'disabled':''} aria-label="Subir">↑</button><button type="button" data-md="${i}" ${i===l.length-1?'disabled':''} aria-label="Descer">↓</button><button type="button" data-mx="${i}" aria-label="Tirar">×</button></div>`).join('');
-}
-$('motLista').addEventListener('input', e => { const i = e.target.dataset.mi; if(i != null){ S.cfgEd.motivosRA[+i] = e.target.value; msg('mCfg','Alterações não salvas.'); } });
-$('motLista').addEventListener('click', e => {
-  const b = e.target.closest('button'); if(!b) return; const l = S.cfgEd.motivosRA;
-  if(b.dataset.ms){ const i=+b.dataset.ms; [l[i-1],l[i]]=[l[i],l[i-1]]; }
-  else if(b.dataset.md){ const i=+b.dataset.md; [l[i+1],l[i]]=[l[i],l[i+1]]; }
-  else if(b.dataset.mx){ l.splice(+b.dataset.mx,1); }
-  desenharMotivos(); msg('mCfg','Alterações não salvas.');
-});
-$('motLivre').onchange = () => { S.cfgEd.raPodeIncluir = $('motLivre').checked; msg('mCfg','Alterações não salvas.'); };
-$('motAdd').onclick = () => { const v = $('motNovo').value.trim(); if(!v) return; S.cfgEd.motivosRA.push(v); $('motNovo').value=''; desenharMotivos(); msg('mCfg','Alterações não salvas.'); };
-$('motNovo').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); $('motAdd').click(); } });
 $('cfgSalvar').onclick = async () => {
   $('cfgSalvar').disabled = true;
   try{
@@ -1242,8 +1048,8 @@ $('cfgSalvar').onclick = async () => {
     Object.keys(S.acessoEd).forEach(l => { if(!S.acessoEd[l]) S.cfgEd.acessos[l] = {ra:'',lentes:'',relatorio:''}; });
     // quem aparece como Administração recebe acesso completo aqui dentro também (liberado = acessa)
     S.pessoas.filter(p => p.adminMod).forEach(p => { S.cfgEd.acessos[p.login] = {ra:'editar',lentes:'editar',relatorio:'gerar'}; });
-    const r = await call('salvarConfig', S.cfgEd); S.cfg = r; S.cfgEd = JSON.parse(JSON.stringify(r)); S.motivosRA = r.motivosRA;
-    desenharMotivos(); desenharRA(); desenharPessoasCfg(); $('barraSalvar').classList.remove('pend');
+    const r = await call('salvarConfig', S.cfgEd); S.cfg = r; S.cfgEd = JSON.parse(JSON.stringify(r));
+    desenharPessoasCfg(); $('barraSalvar').classList.remove('pend');
     msg('mCfg', mudar.length ? `Salvo. Quem ganhou acesso agora precisa sair e entrar de novo no Saint Center para ver o Relatório Diário no menu.` : 'Salvo.', 'ok');
   }catch(er){ msg('mCfg', er.message, 'erro'); }
   $('cfgSalvar').disabled = false;
