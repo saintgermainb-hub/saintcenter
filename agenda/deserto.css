@@ -1,15 +1,16 @@
 /* Agenda Coordenação · tema "Deserto rosé": vidro fosco, blocos arredondados e pílulas pretas.
    Só aparência. Vale quando a paleta escolhida em Cores é "Deserto rosé"; nenhum dado passa por aqui. */
-html.layout-head[data-tema="deserto"]{--vidro:#ffffff;--vidro2:#fdf9f9;--fio:#f0e6e6;--preto:#1f1d1e;
-  --fg:#231c1d;--g1:#4a3d3f;--g2:#665558;--g3:#a8979a;--sombra:0 10px 30px -22px rgba(60,25,35,.28)}
-html.layout-head[data-tema="deserto"] body{background:#faf6f5!important}
+html.layout-head[data-tema="deserto"]{--vidro:rgba(255,247,247,.62);--vidro2:rgba(255,255,255,.55);--fio:rgba(255,255,255,.65);--preto:#1f1d1e;
+  --fg:#231c1d;--g1:#4a3d3f;--g2:#665558;--g3:#a8979a;--sombra:0 24px 50px -30px rgba(60,25,35,.55)}
+html.layout-head[data-tema="deserto"] body{background:#d9b0b2!important}
+html.layout-head[data-tema="deserto"] body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 80% at 100% 0,rgba(244,214,216,.55),transparent 70%),linear-gradient(170deg,#ad838f 0%,#cda3aa 45%,#e6c8c8 100%);pointer-events:none}
 
 /* menu lateral */
 @media (min-width:981px){
   html.layout-head[data-tema="deserto"]:not(.modo-app) .hd-side{left:16px;top:16px;bottom:16px;width:240px;border-radius:32px}
   html.layout-head[data-tema="deserto"]:not(.modo-app) .wrap{padding-left:34px}
 }
-html.layout-head[data-tema="deserto"] .hd-side{background:#3a2f31;border:1px solid transparent;box-shadow:var(--sombra);color:#fff;scrollbar-width:none}
+html.layout-head[data-tema="deserto"] .hd-side{background:rgba(58,42,46,.62);-webkit-backdrop-filter:blur(26px) saturate(1.15);backdrop-filter:blur(26px) saturate(1.15);border:1px solid rgba(255,255,255,.22);box-shadow:var(--sombra);color:#fff;scrollbar-width:none}
 html.layout-head[data-tema="deserto"] .hd-side::-webkit-scrollbar{display:none}
 html.layout-head[data-tema="deserto"] .hd-side nav.abas button{color:#fff;border-radius:999px;letter-spacing:.14em}
 html.layout-head[data-tema="deserto"] .hd-side nav.abas button:hover{background:rgba(255,255,255,.14)}
@@ -22,7 +23,7 @@ html.layout-head[data-tema="deserto"]:not(.modo-app) .sync-selo{left:40px;bottom
 /* topo */
 html.layout-head[data-tema="deserto"] .marca,html.layout-head[data-tema="deserto"] #ola,html.layout-head[data-tema="deserto"] .sub{color:#3a2a2e}
 html.layout-head[data-tema="deserto"] h1.tit{color:var(--preto)}
-html.layout-head[data-tema="deserto"] h1.tit span{-webkit-text-fill-color:#b4566f;color:#b4566f}
+html.layout-head[data-tema="deserto"] h1.tit span{-webkit-text-fill-color:#fff;color:#fff}
 html.layout-head[data-tema="deserto"] .busca .cx{background:var(--vidro);border-color:var(--fio);border-radius:999px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 
 /* botões */
@@ -105,12 +106,3 @@ html.layout-head[data-tema="deserto"] #aba-radar iframe{border-radius:28px}
   html.layout-head[data-tema="deserto"]:not(.modo-app) .hd-side{bottom:52px}
   html.layout-head[data-tema="deserto"]:not(.modo-app) .sync-selo{left:16px;bottom:16px;background:rgba(58,42,46,.7);color:#fff;border-radius:999px;padding:7px 14px}
 }
-
-/* fundo limpo: sem foto; contornos leves no lugar do branco sobre branco */
-html.layout-head[data-tema="deserto"] .btn.ghost,html.layout-head[data-tema="deserto"] .btn.perigo,html.layout-head[data-tema="deserto"] .pill:not([aria-pressed="true"]),html.layout-head[data-tema="deserto"] .item,html.layout-head[data-tema="deserto"] .nota,html.layout-head[data-tema="deserto"] .pv,html.layout-head[data-tema="deserto"] .vazio,html.layout-head[data-tema="deserto"] .dia:not(.hoje-d),html.layout-head[data-tema="deserto"] .ev{border-color:#eadfe0}
-html.layout-head[data-tema="deserto"] input:not([type=checkbox]):not([type=radio]):not([type=color]),html.layout-head[data-tema="deserto"] select,html.layout-head[data-tema="deserto"] textarea,html.layout-head[data-tema="deserto"] .captura textarea{border-color:#eadfe0}
-html.layout-head[data-tema="deserto"] .barra,html.layout-head[data-tema="deserto"] .hd-mon .barra{background:#efe5e6}
-html.layout-head[data-tema="deserto"] .anel{background:conic-gradient(var(--preto) calc(var(--p)*1%),#f1e7e8 0)}
-html.layout-head[data-tema="deserto"] .kpi::after{opacity:.28}
-html.layout-head[data-tema="deserto"] .tipo:not(.reuniao):not(.plano){background:#f5eded}
-html.layout-head[data-tema="deserto"] .busca .cx input:not([type=checkbox]):not([type=radio]):not([type=color]){border-color:transparent}
