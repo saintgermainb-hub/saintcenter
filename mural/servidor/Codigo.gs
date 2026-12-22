@@ -12,7 +12,7 @@
    ("Saint Center · Mural de Avisos (dados)") na primeira vez que alguém usar.
    O login é o mesmo do Saint Center: este servidor confere a sessão lá.
    As fotos dos avisos ficam na pasta "Saint Center · Mural de Avisos (fotos)",
-   criada sozinha no seu Drive na primeira foto enviada.
+   criada sozinha no seu Drive na primeira foto enviada. Os PDFs vão para a mesma pasta.
 
    Ao atualizar este arquivo: cole tudo, salve e vá em Implantar > Gerenciar
    implantações > lápis > Versão: "Nova versão" > Implantar. Assim o link /exec
@@ -81,7 +81,7 @@ function exigirPublica(ctx) {
 
 /* ---------------- planilha ---------------- */
 const ABAS = {
-  avisos: ['id', 'titulo', 'texto', 'categoria', 'prioridade', 'fixado', 'link', 'autorLogin', 'autorNome', 'criadoEm', 'editadoEm', 'status', 'expiraEm', 'fotos'],
+  avisos: ['id', 'titulo', 'texto', 'categoria', 'prioridade', 'fixado', 'link', 'autorLogin', 'autorNome', 'criadoEm', 'editadoEm', 'status', 'expiraEm', 'fotos', 'pdfs'],
   leituras: ['chave', 'avisoId', 'login', 'nome', 'em'],
   pessoas: ['login', 'nome', 'cargo', 'ultimo'],
   config: ['chave', 'json'],
@@ -202,7 +202,8 @@ function todosAvisos() {
     prioridade: String(l[4] || 'normal'), fixado: String(l[5]) === 'sim', link: String(l[6] || ''),
     autorLogin: String(l[7] || ''), autorNome: String(l[8] || ''), criadoEm: txt(l[9]), editadoEm: txt(l[10]),
     status: String(l[11] || 'ativo'), expiraEm: dia(l[12]),
-    fotos: String(l[13] || '').split(',').map(x => x.trim()).filter(Boolean)
+    fotos: String(l[13] || '').split(',').map(x => x.trim()).filter(Boolean),
+    pdfs: lerPdfs(l[14])
   })));
 }
 /* leituras agrupadas: { avisoId: { login: em } } */
@@ -256,6 +257,12 @@ function resumo(ctx) {
   return { novos: novos.length, urgentes: novos.filter(a => a.prioridade === 'urgente').length };
 }
 
+/* PDFs do aviso: [{ id, nome }], guardados em JSON na coluna pdfs */
+function lerPdfs(v) { try { return limparPdfs(JSON.parse(v || '[]')); } catch (_) { return []; } }
+function limparPdfs(l) {
+  return (Array.isArray(l) ? l : []).filter(x => x && /^[\w-]{20,80}$/.test(String(x.id)))
+    .map(x => ({ id: String(x.id), nome: String(x.nome || 'Documento.pdf').slice(0, 120) })).slice(0, MAX_PDFS);
+}
 function limparAviso(d) {
   const titulo = String(d.titulo || '').trim().slice(0, 160);
   const texto = String(d.texto || '').trim().slice(0, 8000);
@@ -266,7 +273,8 @@ function limparAviso(d) {
   if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
   const expiraEm = /^\d{4}-\d{2}-\d{2}$/.test(String(d.expiraEm || '')) ? String(d.expiraEm) : '';
   const fotos = [...new Set((Array.isArray(d.fotos) ? d.fotos : []).map(String).filter(x => /^[\w-]{20,80}$/.test(x)))].slice(0, MAX_FOTOS);
-  return { titulo, texto, categoria: String(d.categoria || 'Geral').trim().slice(0, 40) || 'Geral', prioridade, fixado: !!d.fixado, link, expiraEm, fotos };
+  return { titulo, texto, categoria: String(d.categoria || 'Geral').trim().slice(0, 40) || 'Geral', prioridade, fixado: !!d.fixado, link, expiraEm, fotos,
+    pdfs: d.pdfs === undefined ? null : limparPdfs(d.pdfs) }; // null = página antiga, que não conhece PDF
 }
 
 function publicar(ctx, dados) {
@@ -275,7 +283,7 @@ function publicar(ctx, dados) {
   const id = 'A' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
   travar(() => {
     aba('avisos').appendRow([id, a.titulo, a.texto, a.categoria, a.prioridade, a.fixado ? 'sim' : 'nao', a.link,
-      ctx.u.login, ctx.u.nome || ctx.u.login, agora(), '', 'ativo', a.expiraEm ? "'" + a.expiraEm : '', a.fotos.join(',')]);
+      ctx.u.login, ctx.u.nome || ctx.u.login, agora(), '', 'ativo', a.expiraEm ? "'" + a.expiraEm : '', a.fotos.join(','), JSON.stringify(a.pdfs || [])]);
     // quem publica já fica como ciente
     aba('leituras').appendRow([id + '|' + ctx.u.login, id, ctx.u.login, ctx.u.nome || ctx.u.login, agora()]);
   });
@@ -294,6 +302,7 @@ function editar(ctx, id, dados) {
     sh.getRange(r, 2, 1, 6).setValues([[a.titulo, a.texto, a.categoria, a.prioridade, a.fixado ? 'sim' : 'nao', a.link]]);
     sh.getRange(r, 11).setValue(agora());
     sh.getRange(r, 13, 1, 2).setValues([[a.expiraEm ? "'" + a.expiraEm : '', a.fotos.join(',')]]);
+    if (a.pdfs) sh.getRange(r, 15).setValue(JSON.stringify(a.pdfs));
   });
   limparCache();
   log(ctx, 'editou', a.titulo);
@@ -388,6 +397,22 @@ function enviarFoto(ctx, dataUrl, nome) {
   log(ctx, 'enviou foto', f.getId());
   return { id: f.getId() };
 }
+/* PDF do aviso: vai para a mesma pasta, aberto para quem tem o link */
+const MAX_PDFS = 3;
+function enviarPdf(ctx, dataUrl, nome) {
+  exigirPublica(ctx);
+  const m = /^data:application\/pdf;base64,/.exec(String(dataUrl || '').slice(0, 40));
+  if (!m) throw new Error('Esse arquivo não é um PDF.');
+  const bytes = Utilities.base64Decode(String(dataUrl).slice(m[0].length));
+  if (bytes.length > 10 * 1024 * 1024) throw new Error('PDF grande demais (máx. 10 MB).');
+  if (bytes[0] !== 37 || bytes[1] !== 80 || bytes[2] !== 68 || bytes[3] !== 70) throw new Error('Esse arquivo não é um PDF válido.'); // %PDF
+  const base = String(nome || '').replace(/\.pdf$/i, '').replace(/[^\w\-. À-ú]/g, '').trim().slice(0, 100) || 'Documento';
+  const f = pastaFotos().createFile(Utilities.newBlob(bytes, 'application/pdf', base + '.pdf'));
+  try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+  catch (_) { f.setTrashed(true); throw new Error('O Google Drive não deixou compartilhar o PDF com o time.'); }
+  log(ctx, 'enviou pdf', f.getId());
+  return { id: f.getId(), nome: base + '.pdf' };
+}
 /* devolve a foto em texto, para quando o Drive não deixa abrir pelo link */
 function foto(ctx, id) {
   id = String(id || '');
@@ -397,7 +422,7 @@ function foto(ctx, id) {
   return 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes());
 }
 
-const API_FN = { iniciar, resumo, publicar, editar, fixar, arquivar, ciente, leitores, salvarCategorias, enviarFoto, foto };
+const API_FN = { iniciar, resumo, publicar, editar, fixar, arquivar, ciente, leitores, salvarCategorias, enviarFoto, foto, enviarPdf };
 
 /* Proteção: se a planilha registrada não abrir, tenta 3 vezes e PARA. Nunca cria outra vazia no lugar. */
 function abrirSegura_(id) {
