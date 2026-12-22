@@ -708,5 +708,6 @@ function naTela(){
 setInterval(() => { if(S.token && naTela() && Date.now() - S.carregadoEm >= 120000) carregar(false); }, 15000);
 document.addEventListener('visibilitychange', () => { if(naTela() && Date.now() - S.carregadoEm >= 30000) carregar(false); });
 </script>
+<script src="../corretor/corretor.js?v=1" defer></script>
 </body>
 </html>

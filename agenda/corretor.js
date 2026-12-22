@@ -89,6 +89,8 @@ LISTA.split('|').forEach(p => { const [a, b] = p.trim().split(' '); if(a && b &&
 function acentuar(w){
   const k = w.toLowerCase();
   let r = DIC.get(k);
+  // lista grande do Saint Center (balcao → balcão…); com inicial maiúscula pode ser nome próprio
+  if(!r && window.SG_PALAVRAS && (w === k || w === w.toUpperCase())) r = window.SG_PALAVRAS.get(k);
   if(!r && k.length >= 4 && k !== 'cacao'){
     if(/cao$/.test(k)) r = k.replace(/cao$/, 'ção');
     else if(/coes$/.test(k)) r = k.replace(/coes$/, 'ções');

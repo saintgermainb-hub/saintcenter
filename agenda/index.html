@@ -997,12 +997,13 @@ if(LIBERADO){
 <script src="sync.js?v=8"></script>
 <script src="concluir.js?v=1"></script>
 <script src="ajustes.js?v=7"></script>
-<script src="corretor.js?v=1"></script>
+<script src="../corretor/palavras.js?v=1"></script>
+<script src="corretor.js?v=2"></script>
 <link rel="stylesheet" href="deserto.css?v=5">
 <script>
 /* atualiza sozinha quando sai uma versão nova (aba ou aplicativo aberto há muito tempo) */
 (function(){
-  const VERSAO = '2026-12-22-3';
+  const VERSAO = '2026-12-22-4';
   async function checar(){
     try{
       const j = await fetch('../versao.json?x=' + Date.now(), { cache:'no-store' }).then(r => r.json());
