@@ -110,7 +110,7 @@ const ABAS = [['hoje','Hoje'],['semana','Rotina da semana'],['dias','Onde vou es
 const completar = o => { o = o && typeof o === 'object' ? o : {}; LISTAS.forEach(k => { if(!Array.isArray(o[k])) o[k] = []; }); o.v = 1; return o; };
 const clone = o => JSON.parse(JSON.stringify(o));
 
-let DB = null, base = null, baseEm = 0, aba = 'hoje', dia = hoje(), sem = segunda(hoje()), mes = hoje().slice(0, 7), pincel = '', pincelH = '', pessoa = '', copias = null;
+let previa = false, DB = null, base = null, baseEm = 0, aba = 'hoje', dia = hoje(), sem = segunda(hoje()), mes = hoje().slice(0, 7), pincel = '', pincelH = '', pessoa = '', copias = null;
 
 /* ===== servidor ===== */
 async function call(fn, ...a){
@@ -137,7 +137,7 @@ const KP = 'sg-ger-pendente';
 const pendente = () => { try{ if(S(DB) === S(base)) localStorage.removeItem(KP); else localStorage.setItem(KP, JSON.stringify({ u:EU.login, base, db:DB })); }catch(_){} };
 function selo(t, erro){ $('selo').textContent = t; $('selo').className = 'selo' + (erro ? ' erro' : ''); }
 let tS = 0, gravando = false;
-function salvar(){ pendente(); selo('Salvando…'); clearTimeout(tS); tS = setTimeout(gravar, 900); }
+function salvar(){ if(previa) return; pendente(); selo('Salvando…'); clearTimeout(tS); tS = setTimeout(gravar, 900); }
 async function gravar(){
   if(gravando) return;
   gravando = true;
@@ -157,13 +157,14 @@ async function receber(s){
   DB = DB ? juntar(base, DB, rem) : clone(rem); base = clone(rem); baseEm = s.em;
 }
 function falhou(e){
-  if(/sess[aã]o|entre nova|desativado|nova senha/i.test(e.message)){ selo('Entre de novo no Saint Center para salvar', true); try{ parent.postMessage({ saintCenter:'sessao-expirou' }, location.origin); }catch(_){} }
+  if(/nova senha/i.test(e.message)) selo('Crie uma nova senha em “Minha senha” para voltar a salvar', true);
+  else if(/sess[aã]o|entre nova|desativado|nova senha/i.test(e.message)){ selo('Entre de novo no Saint Center para salvar', true); try{ parent.postMessage({ saintCenter:'sessao-expirou' }, location.origin); }catch(_){} }
   else selo('Sem conexão. Tento de novo em instantes', true);
 }
 const editando = () => $('dlg').open || (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.value);
 let ultima = 0;
 async function puxar(){
-  if(!DB || gravando || editando() || document.visibilityState !== 'visible' || Date.now() - ultima < 40000) return;
+  if(!DB || previa || gravando || editando() || document.visibilityState !== 'visible' || Date.now() - ultima < 40000) return;
   ultima = Date.now();
   try{ const s = await call('gerLer'); if(gravando || editando()) return; if(s.em !== baseEm){ await receber(s); desenhar(); } if(S(DB) !== S(base)) gravar(); else selo('Tudo salvo'); }catch(e){ falhou(e); }
 }
@@ -174,20 +175,22 @@ async function abrir(){
     const s = await call('gerLer');
     let p = null; try{ p = JSON.parse(localStorage.getItem(KP) || 'null'); }catch(_){}
     if(p && p.u === EU.login && p.db){ DB = completar(p.db); base = completar(p.base); }
+    previa = !!s.previa;
     await receber(s); ultima = Date.now();
     pessoa = (DB.pessoas[0] || {}).id || '';
     $('porta').hidden = true; $('app').hidden = false; desenhar();
-    if(!s.dados || S(DB) !== S(base)){ if(!s.dados) base = null; salvar(); } else selo('Tudo salvo');
+    if(previa) selo('Prévia: nada do que você mexer fica salvo');
+    else if(!s.dados || S(DB) !== S(base)){ if(!s.dados) base = null; salvar(); } else selo('Tudo salvo');
     setInterval(puxar, 15000); document.addEventListener('visibilitychange', puxar); window.addEventListener('focus', puxar);
   }catch(e){
-    const pes = /pessoal/i.test(e.message);
-    $('pTit').textContent = pes ? 'Agenda pessoal' : 'Não consegui abrir agora';
-    $('pMsg').textContent = pes ? 'Esta agenda só abre com o login da gerência.' : (e.servidor ? e.message : 'Verifique a internet e tente de novo. Nada foi perdido.');
+    const pes = /pessoal/i.test(e.message), sen = /nova senha/i.test(e.message);
+    $('pTit').textContent = pes ? 'Agenda pessoal' : sen ? 'Crie uma nova senha' : 'Não consegui abrir agora';
+    $('pMsg').textContent = pes ? 'Esta agenda só abre com o login da gerência.' : (sen ? e.message + ' No menu do Saint Center, toque em “Minha senha”, troque e volte aqui.' : e.servidor ? e.message : 'Verifique a internet e tente de novo. Nada foi perdido.');
     $('pBt').hidden = pes;
   }
 }
 $('pBt').onclick = abrir;
-window.addEventListener('beforeunload', e => { if(DB && S(DB) !== S(base)){ e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if(DB && !previa && S(DB) !== S(base)){ e.preventDefault(); e.returnValue = ''; } });
 
 /* ===== ajuda ===== */
 let tT = 0; function toast(t){ $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tT); tT = setTimeout(() => $('toast').hidden = true, 3200); }
