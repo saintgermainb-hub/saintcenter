@@ -25,15 +25,24 @@ textarea{min-height:84px;resize:vertical}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--forte);flex:none;margin:1px 0 0;cursor:pointer}
 label.c{display:block;font-size:13px;color:var(--sub);margin-top:12px}label.c>*{margin-top:4px;color:var(--tinta);font-size:15px}
 h1,h2,h3{font-weight:400;margin:0;line-height:1.2}
-.topo{background:linear-gradient(180deg,var(--azul),var(--ceu));padding:28px 28px 0}
-.in{max-width:1120px;margin:0 auto}
-.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-.cab h1{font-size:34px}.cab p{margin:6px 0 0;color:#2f536e}
-.selo{font-size:13px;color:#2f536e}.selo.erro{color:var(--alerta)}
-nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto;scrollbar-width:none}
-nav button{border:0;background:none;border-radius:12px 12px 0 0;padding:11px 16px;white-space:nowrap;color:#2f536e;font-size:15px}
-nav button[aria-current]{background:var(--branco);color:var(--tinta)}
-main{padding:24px 28px 80px}
+#app{max-width:1400px;margin:0 auto;padding:16px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:26px;align-items:start}
+.lado{position:sticky;top:16px;max-height:calc(100vh - 70px);overflow-y:auto;scrollbar-width:thin;background:#fff;border:1px solid var(--azul);border-radius:26px;padding:24px 16px}
+.eu,.rel{text-align:center}.eu b{font-weight:400;font-size:19px;display:block}.lado small{color:var(--sub);font-size:13px;display:block}
+.rel{border-top:1px solid var(--ceu2);margin:16px 0 14px;padding-top:16px}.rel span{font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+nav button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;padding:10px 14px;text-align:left;font-size:15px}
+nav button:hover{background:var(--ceu)}nav button[aria-current]{background:var(--azul)}nav button.sub{padding-left:28px}nav i{font-style:normal;color:var(--sub);font-size:13px}nav [aria-current] i{color:var(--tinta)}
+.faixa{background:url(laco-azul.webp) right center/auto 100% no-repeat,linear-gradient(100deg,#e3f2fc,#7fbbe3);border:1px solid var(--azul);border-radius:26px;padding:34px 32px;min-height:232px;display:flex;flex-direction:column;justify-content:center}
+.faixa small{color:#2f536e}.faixa h1{font-size:38px;margin:2px 0 6px}.faixa p{margin:0}.acoes{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.busca{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--azul);border-radius:999px;padding:0 18px;margin:18px 0;color:var(--forte)}.busca:focus-within{outline:2px solid var(--forte)}
+.busca input[type]{border:0;background:none;padding:13px 0;outline:0;color:var(--tinta)}
+.selo{position:fixed;left:18px;bottom:14px;background:#fff;border:1px solid var(--linha);border-radius:999px;padding:4px 13px;font-size:13px;color:var(--sub);z-index:5}.selo:empty{display:none}.selo.erro{color:var(--alerta)}
+.pn.fita{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}.fita>div{padding:18px 20px;border-left:1px solid var(--ceu2);min-width:0}.fita>div:first-child{border:0}
+.fita small,.num small{display:block;color:var(--sub);font-size:13px}.fita b{font-weight:400;font-size:18px;display:block;overflow-wrap:anywhere;margin:2px 0}
+.barra{height:6px;border-radius:9px;background:var(--ceu2);margin:7px 0}.barra i{display:block;height:100%;border-radius:9px;background:var(--forte)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.num{border-radius:18px;text-align:left;padding:18px 20px;background:linear-gradient(135deg,#fff 55%,var(--ceu2))}.num b{font-weight:400;font-size:38px;line-height:1.15;display:block}.num.al{border-color:var(--alerta)}.num.al b{color:var(--alerta)}
+.dts{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:baseline}.dts h2{margin:0}
+.porta{max-width:440px;margin:18vh auto 0;text-align:center;padding:0 24px}.porta h1{font-size:28px;margin-bottom:10px}
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
 .pn{background:var(--branco);border-radius:18px;padding:20px 22px;margin-bottom:18px}
 .pn h2{font-size:20px;margin-bottom:12px}.tit{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.tit h2{margin:0}
@@ -60,7 +69,7 @@ main{padding:24px 28px 80px}
 .sd{background:#fff;border-radius:14px;padding:12px;min-height:240px;min-width:0}
 .sd.hoje{box-shadow:inset 0 0 0 2px var(--forte)}
 .sd h3{font-size:15px;margin-bottom:6px}.sd .li{padding:7px 0;font-size:14px;gap:7px}.sd .li input{width:17px;height:17px}.sd .txt{padding-left:0;font-size:13px}
-.sd .pt{margin:0 4px 4px 0}
+.sd .pt{display:block;border-radius:8px;margin:0 0 5px}
 .pes{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
 .pes .lst button{display:block;width:100%;text-align:left;border-radius:12px;margin-bottom:6px;padding:11px 14px}
 .pes .lst button[aria-current]{background:var(--ceu2);border-color:var(--azul)}.pes small{color:var(--sub);display:block}
@@ -70,20 +79,32 @@ dialog h2{font-size:22px}.rod{display:flex;justify-content:space-between;gap:8px
 .tur{border:1px solid var(--linha);border-radius:14px;padding:12px;margin-top:12px}.esc{display:flex;flex-wrap:wrap;gap:7px}
 .aviso{background:#fbeee6;color:#7c3320;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;border-radius:999px;padding:11px 20px;max-width:90vw;z-index:9}
-.porta{max-width:440px;margin:18vh auto 0;text-align:center;padding:0 24px}.porta h1{font-size:28px;margin-bottom:10px}
 .pq{display:none}
+@media(max-width:1180px) and (min-width:901px){.sem{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){.gd{display:none}.pq{display:inline}.d .pt{text-align:center;padding:2px 1px!important}.cols,.pes{grid-template-columns:minmax(0,1fr)}.sem{grid-template-columns:minmax(0,1fr)}.sd{min-height:0}
- .topo{padding:20px 16px 0}main{padding:16px 12px 70px}.cab h1{font-size:27px}.mes{gap:3px}.d{min-height:70px;padding:5px 4px;border-radius:9px}.d .pt{font-size:11px;padding:2px 4px}.d small{font-size:11px}.pn{padding:16px}}
+ #app{display:block;padding:10px 10px 60px}.lado{position:static;max-height:none;overflow:visible;padding:14px;border-radius:20px;margin-bottom:12px}
+ .eu{display:none}.rel{border:0;margin:0 0 8px;padding:0;display:flex;justify-content:space-between;align-items:baseline}.rel span{font-size:22px}
+ nav{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px}nav button,nav button.sub{width:auto;white-space:nowrap;padding:9px 14px}
+ .faixa{padding:22px 20px;min-height:190px;border-radius:20px;background-size:auto 150px,auto;background-position:right -70px top,0 0}.faixa h1{font-size:29px}
+ .fita,.nums{grid-template-columns:1fr 1fr}.fita>div:nth-child(3){border-left:0}.fita>div:nth-child(n+3){border-top:1px solid var(--ceu2)}.num{padding:14px 16px}.num b{font-size:30px}
+ .mes{gap:3px}.d{min-height:70px;padding:5px 4px;border-radius:9px}.d .pt{font-size:11px;padding:2px 4px}.d small{font-size:11px}.pn{padding:16px}}
 </style>
 </head>
 <body>
 <div id="porta" class="porta"><h1 id="pTit">Abrindo sua agenda</h1><p id="pMsg">Só um instante.</p><button id="pBt" class="pri" hidden>Tentar de novo</button></div>
 <div id="app" hidden>
-<header class="topo"><div class="in">
-  <div class="cab"><div><h1 id="oi"></h1><p id="hojeTxt"></p></div><span class="selo" id="selo" role="status"></span></div>
+<aside class="lado">
+  <div class="eu"><b id="nome"></b><small id="cargo"></small></div>
+  <div class="rel"><span id="rel"></span><small id="hojeTxt"></small></div>
   <nav id="nav" aria-label="Partes da agenda"></nav>
-</div></header>
-<main><div class="in" id="tela"></div></main>
+</aside>
+<div class="corpo">
+  <header class="faixa"><small>Saint Germain</small><h1>Agenda Gerência</h1><p id="oi"></p>
+    <div class="acoes"><button data-a="comp" data-t="Reunião">+ Reunião</button><button class="pri" data-a="novo">+ Novo</button></div></header>
+  <div class="busca"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><input id="busca" type="search" placeholder="Buscar um assunto, uma pessoa ou uma palavra" aria-label="Buscar na agenda" autocomplete="off"></div>
+  <main id="tela"></main>
+</div>
+<span class="selo" id="selo" role="status"></span>
 </div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
@@ -106,11 +127,11 @@ const segunda = s => mais(s, -((de(s).getDay() + 6) % 7));
 const curta = s => { const d = de(s); return `${SEM[d.getDay()].slice(0, 3).toLowerCase()}, ${d.getDate()} ${MES[d.getMonth()].slice(0, 3)}`; };
 const LISTAS = ['locais','dias','tarefas','comps','rotina','feitas','pessoas','pontos','planos','lixeira'];
 const TAGS = ['Assunto','Desenvolvimento','Processo','Resultado','Elogio','Combinado'];
-const ABAS = [['hoje','Hoje'],['semana','Rotina da semana'],['dias','Onde vou estar'],['comps','Compromissos'],['um','1:1'],['planos','Planos de ação'],['lixo','Lixeira e cópias']];
+const ABAS = [['hoje','Painel'],['dias','Onde vou estar'],['semana','Rotina da semana'],['tarefas','Tarefas'],['comps','Compromissos'],['um','Pauta 1:1'],['planos','Planos de ação'],['lixo','Lixeira e cópias']];
 const completar = o => { o = o && typeof o === 'object' ? o : {}; LISTAS.forEach(k => { if(!Array.isArray(o[k])) o[k] = []; }); o.v = 1; return o; };
 const clone = o => JSON.parse(JSON.stringify(o));
 
-let previa = false, DB = null, base = null, baseEm = 0, aba = 'hoje', dia = hoje(), sem = segunda(hoje()), mes = hoje().slice(0, 7), pincel = '', pincelH = '', pessoa = '', copias = null;
+let previa = false, DB = null, base = null, baseEm = 0, aba = 'hoje', busca = '', dia = hoje(), sem = segunda(hoje()), mes = hoje().slice(0, 7), pincel = '', pincelH = '', pessoa = '', copias = null;
 
 /* ===== servidor ===== */
 async function call(fn, ...a){
@@ -209,16 +230,43 @@ function foraDoLocal(c){ if(!c.local || !c.data) return false; const t = turnos(
 const NOMES = { tarefas:'Tarefa', comps:'Compromisso', rotina:'Rotina', pontos:'Ponto de 1:1', planos:'Plano de ação', pessoas:'Pessoa do 1:1' };
 function excluir(k, id){ const i = acha(k, id); if(!i) return; DB[k] = DB[k].filter(x => x.id !== id); DB.lixeira.unshift({ id:uid(), k, item:i, em:new Date().toISOString() }); salvar(); toast('Foi para a lixeira'); }
 const itComp = (c, comDia) => `<div class="li"><span class="hora">${esc(c.ini || 'livre')}</span><div class="m">${esc(c.titulo)}<small>${comDia ? curta(c.data) + ' · ' : ''}${esc(c.tipo || 'Compromisso')}${c.fim ? ' · até ' + esc(c.fim) : ''}${c.local ? ' · ' + esc(local(c.local).nome) : ''}</small>${c.obs ? `<small>${esc(c.obs)}</small>` : ''}${foraDoLocal(c) ? `<small class="atr">Você não está em ${esc(local(c.local).nome)} nesse horário</small>` : ''}</div><button class="txt" data-a="comp" data-id="${esc(c.id)}">Editar</button></div>`;
-const itTar = (t, atr) => `<div class="li ${t.feito ? 'ok' : ''}"><input type="checkbox" data-c="tar" data-id="${esc(t.id)}" ${t.feito ? 'checked' : ''} aria-label="Concluir ${esc(t.texto)}"><div class="m"><span class="t">${esc(t.texto)}</span>${atr ? `<small class="atr">de ${curta(t.data)}</small>` : ''}</div>${atr ? `<button class="txt" data-a="trazer" data-id="${esc(t.id)}">Passar para hoje</button>` : `<button class="txt" data-a="tar" data-id="${esc(t.id)}">Editar</button>`}</div>`;
+const itTar = (t, atr, dt) => `<div class="li ${t.feito ? 'ok' : ''}"><input type="checkbox" data-c="tar" data-id="${esc(t.id)}" ${t.feito ? 'checked' : ''} aria-label="Concluir ${esc(t.texto)}"><div class="m"><span class="t">${esc(t.texto)}</span>${atr ? `<small class="atr">de ${curta(t.data)}</small>` : dt ? `<small class="${!t.feito && t.data < hoje() ? 'atr' : ''}">${curta(t.data)}</small>` : ''}</div>${atr ? `<button class="txt" data-a="trazer" data-id="${esc(t.id)}">Passar para hoje</button>` : `<button class="txt" data-a="tar" data-id="${esc(t.id)}">Editar</button>`}</div>`;
 const itRot = (r, d, ed) => `<div class="li ${feita(r, d) ? 'ok' : ''}"><input type="checkbox" data-c="rot" data-id="${esc(r.id)}" data-d="${d}" ${feita(r, d) ? 'checked' : ''} aria-label="Concluir ${esc(r.texto)}"><div class="m"><span class="t">${esc(r.texto)}</span>${r.hora ? `<small>${esc(r.hora)}</small>` : ''}${ed ? `<button class="txt" data-a="rot" data-id="${esc(r.id)}">Editar</button>` : ''}</div></div>`;
+
+const FIXAS = { '01-01':'Confraternização Universal', '03-08':'Dia da Mulher', '03-15':'Dia do Consumidor', '04-21':'Tiradentes', '05-01':'Dia do Trabalho', '06-12':'Dia dos Namorados', '09-07':'Independência', '09-15':'Dia do Cliente', '10-12':'Nossa Senhora Aparecida', '11-02':'Finados', '11-15':'Proclamação da República', '11-20':'Consciência Negra', '12-24':'Véspera de Natal', '12-25':'Natal', '12-31':'Véspera de Ano Novo' };
+const proximas = n => { const o = []; for(let i = 0; i < 366 && o.length < n; i++){ const d = mais(hoje(), i), t = FIXAS[d.slice(5)]; if(t) o.push([d, t]); } return o; };
+const contas = () => { const h = hoje(), s7 = mais(h, 7), sg = segunda(h), ab = DB.tarefas.filter(t => !t.feito); return { atr:ab.filter(t => t.data < h).length, hj:ab.filter(t => t.data === h).length, sete:ab.filter(t => t.data > h && t.data <= s7).length, feitas:DB.tarefas.filter(t => t.feito && (t.feitoEm || t.data) >= sg).length, ab:ab.length, comps:DB.comps.filter(c => c.data >= h).length, um:DB.pontos.filter(p => !p.fechado).length, planos:DB.planos.filter(p => !p.passos.length || p.passos.some(x => !x.ok)).length }; };
+function painel(){
+  const h = hoje(), ag = new Date().toTimeString().slice(0, 5), k = contas(), cs = compsDe(h);
+  const ja = cs.find(c => c.ini && c.ini <= ag && (c.fim ? ag < c.fim : ag < p2(+c.ini.slice(0, 2) + 1) + c.ini.slice(2)));
+  const px = DB.comps.filter(c => c.data > h || (c.data === h && (c.ini || '') > ag)).sort((a, b) => (a.data + (a.ini || '')).localeCompare(b.data + (b.ini || '')))[0];
+  const lc = turnos(h).find(t => (!t.ini || ag >= t.ini) && (!t.fim || ag < t.fim));
+  const th = DB.tarefas.filter(t => t.data === h), rh = rotDe(h), tot = th.length + rh.length, ok = th.filter(t => t.feito).length + rh.filter(r => feita(r, h)).length, pc = tot ? Math.round(ok / tot * 100) : 0;
+  const num = (t, n, al) => `<button class="num ${al && n ? 'al' : ''}" data-a="ir" data-v="tarefas"><small>${t}</small><b>${n}</b></button>`;
+  return `<section class="pn dts"><h2>Próximas datas</h2>${proximas(4).map(([d, t]) => `<span>${esc(t)} <small style="color:var(--sub)">${curta(d)}</small></span>`).join('')}</section>
+  <section class="pn fita"><div><small>Agora</small><b>${ja ? esc(ja.titulo) : 'Livre neste momento'}</b><small>${lc ? esc(local(lc.local).nome) : 'Sem local neste horário'}</small></div><div><small>Próximo</small><b>${px ? esc(px.titulo) : 'Nada marcado'}</b><small>${px ? curta(px.data) + (px.ini ? ' · ' + esc(px.ini) : '') : ''}</small></div><div><small>Pauta 1:1</small><b>${k.um}</b><small>${k.um === 1 ? 'ponto' : 'pontos'} em aberto</small></div><div><small>Meu dia</small><b>${pc}%</b><div class="barra"><i style="width:${pc}%"></i></div><small>${ok} de ${tot} concluídos</small></div></section>
+  <div class="nums">${num('Atrasadas', k.atr, 1)}${num('Vencem hoje', k.hj)}${num('Próximos 7 dias', k.sete)}${num('Concluídas na semana', k.feitas)}</div>`;
+}
+const limpo = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function achados(){
+  const ps = limpo(busca).split(/\s+/).filter(Boolean), tem = (...x) => { const t = limpo(x.join(' ')); return ps.every(p => t.includes(p)); };
+  const nm = id => (acha('pessoas', id) || {}).nome || '';
+  const g = [
+    ['Tarefas', DB.tarefas.filter(t => tem(t.texto)).sort((a, b) => b.data.localeCompare(a.data)).map(t => itTar(t, false, true))],
+    ['Compromissos', DB.comps.filter(c => tem(c.titulo, c.obs, c.tipo, c.local && local(c.local).nome)).sort((a, b) => b.data.localeCompare(a.data)).map(c => itComp(c, true))],
+    ['Rotina', DB.rotina.filter(x => tem(x.texto)).map(x => `<div class="li"><div class="m">${esc(x.texto)}<small>${SEM[x.dia]}${x.hora ? ' · ' + esc(x.hora) : ''}</small></div><button class="txt" data-a="rot" data-id="${esc(x.id)}">Editar</button></div>`)],
+    ['Pauta 1:1', DB.pontos.filter(p => tem(p.texto, p.nota, p.tag, nm(p.pessoa))).map(p => `<div class="li"><div class="m">${esc(p.texto)}<small>${esc(nm(p.pessoa))} · ${esc(p.tag)} · ${p.fechado ? 'conversado em ' + curta(p.fechado) : 'em aberto'}</small></div><button class="txt" data-a="verPes" data-id="${esc(p.pessoa)}">Abrir</button></div>`)],
+    ['Planos de ação', DB.planos.filter(p => tem(p.titulo, p.obs, p.passos.map(x => x.t).join(' '))).map(p => `<div class="li"><div class="m">${esc(p.titulo)}</div><button class="txt" data-a="plano" data-id="${esc(p.id)}">Abrir</button></div>`)]
+  ].filter(x => x[1].length);
+  return g.map(([t, l]) => `<section class="pn"><h2>${t}</h2>${l.join('')}</section>`).join('') || `<section class="pn"><p class="vazio">Nada encontrado para “${esc(busca)}”.</p></section>`;
+}
 
 /* ===== telas ===== */
 const T = {
   hoje(){
     const h = hoje(), t = turnos(dia), tar = DB.tarefas.filter(x => x.data === dia).sort((a, b) => a.feito - b.feito), atr = dia === h ? DB.tarefas.filter(x => !x.feito && x.data < h) : [], cs = compsDe(dia), rs = rotDe(dia), d = de(dia);
     const prox = DB.comps.filter(c => c.data > dia).sort((a, b) => (a.data + (a.ini || '')).localeCompare(b.data + (b.ini || ''))).slice(0, 5);
-    const pend = DB.pontos.filter(p => !p.fechado).length;
-    return `<div class="pn onde"><div><strong>${dia === h ? 'Hoje' : SEM[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}</strong><div style="margin-top:8px">${t.length ? t.map(etq).join(' ') : '<span class="vazio">Local ainda não definido</span>'}</div></div>
+    return `${dia === h ? painel() : ''}<div class="pn onde"><div><strong>${dia === h ? 'Hoje' : SEM[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}</strong><div style="margin-top:8px">${t.length ? t.map(etq).join(' ') : '<span class="vazio">Local ainda não definido</span>'}</div></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button data-a="d-" aria-label="Dia anterior">←</button>${dia !== h ? '<button data-a="d0">Hoje</button>' : ''}<button data-a="d+" aria-label="Próximo dia">→</button><button data-a="dia" data-d="${dia}">Mudar local</button></div></div>
     <div class="cols"><div>
       <section class="pn"><h2>Lista do dia</h2>${atr.map(x => itTar(x, true)).join('')}${tar.map(x => itTar(x)).join('')}${!tar.length && !atr.length ? '<p class="vazio">Nada na lista. Escreva abaixo o que precisa sair hoje.</p>' : ''}
@@ -227,7 +275,6 @@ const T = {
     </div><div>
       <section class="pn"><div class="tit"><h2>Compromissos</h2><button data-a="comp" data-d="${dia}">Novo</button></div>${cs.map(c => itComp(c)).join('') || '<p class="vazio">Nenhum compromisso neste dia.</p>'}</section>
       ${prox.length ? `<section class="pn"><h2>Em seguida</h2>${prox.map(c => itComp(c, true)).join('')}</section>` : ''}
-      ${pend ? `<section class="pn"><h2>1:1</h2><p class="vazio">${pend} ${pend === 1 ? 'ponto' : 'pontos'} para conversar.</p><button data-a="ir" data-v="um">Abrir 1:1</button></section>` : ''}
     </div></div>`;
   },
   semana(){
@@ -246,6 +293,11 @@ const T = {
     <p class="vazio" style="margin-bottom:10px">Toque em um dia para mudar. Para marcar vários, escolha o local aqui e depois toque nos dias.</p>
     <div class="pinc">${DB.locais.map(l => `<button class="${cor(l.cor)}" data-a="pincel" data-v="${esc(l.id)}" aria-pressed="${pincel === l.id}">${esc(l.nome)}</button>`).join('')}${pincel ? `<button data-a="pincel" data-v="limpar" aria-pressed="${pincel === 'limpar'}">Limpar dia</button>${pincel !== 'limpar' && !local(pincel).folga ? `<span>a partir das</span><input type="time" id="pincelH" value="${pincelH}" aria-label="A partir das">` : ''}<button class="txt" data-a="pincel" data-v="">Parar de marcar</button>` : ''}<button class="txt" data-a="locais">Editar locais</button></div>
     <div class="mes">${['seg','ter','qua','qui','sex','sáb','dom'].map(x => `<span class="s">${x}</span>`).join('')}${c}</div></section>`;
+  },
+  tarefas(){
+    const h = hoje(), o = DB.tarefas.slice().sort((a, b) => a.data.localeCompare(b.data)), ab = o.filter(t => !t.feito), fe = o.filter(t => t.feito).reverse().slice(0, 40);
+    const g = (t, l, a) => l.length ? `<section class="pn"><h2>${t}</h2>${l.map(x => itTar(x, a, !a)).join('')}</section>` : '';
+    return `<div class="tit"><h2>Tarefas</h2><button class="pri" data-a="tar">Nova tarefa</button></div>${g('Atrasadas', ab.filter(t => t.data < h), true)}${g('Hoje', ab.filter(t => t.data === h))}${g('Próximas', ab.filter(t => t.data > h))}${g('Concluídas', fe)}${o.length ? '' : '<section class="pn"><p class="vazio">Nenhuma tarefa ainda.</p></section>'}`;
   },
   comps(){
     const h = hoje(), o = DB.comps.slice().sort((a, b) => (a.data + (a.ini || '')).localeCompare(b.data + (b.ini || ''))), f = o.filter(c => c.data >= h), p = o.filter(c => c.data < h).reverse();
@@ -270,12 +322,15 @@ const T = {
   }
 };
 function desenhar(){
-  const h = new Date().getHours(), n = String(EU.nome || '').split(/[\s|]+/)[0], d = de(hoje());
-  $('oi').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}${n ? ', ' + n : ''}`;
-  $('hojeTxt').textContent = `${SEM[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`;
-  $('nav').innerHTML = ABAS.map(([k, t]) => `<button data-a="ir" data-v="${k}" ${k === aba ? 'aria-current="page"' : ''}>${t}</button>`).join('');
-  $('tela').innerHTML = T[aba]();
+  const h = new Date().getHours(), n = String(EU.nome || '').split(/[\s|]+/)[0], k = contas(), q = { tarefas:k.ab, comps:k.comps, um:k.um, planos:k.planos };
+  $('nome').textContent = n; $('cargo').textContent = previa ? 'Prévia' : EU.cargo || '';
+  $('oi').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}${n ? ', ' + n : ''}.`;
+  $('nav').innerHTML = ABAS.map(([a, t]) => `<button data-a="ir" data-v="${a}" ${a === aba && !busca ? 'aria-current="page"' : ''}>${t}${q[a] ? `<i>${q[a]}</i>` : ''}</button>`).join('');
+  $('tela').innerHTML = busca ? achados() : T[aba]();
 }
+function relogio(){ const d = new Date(); $('rel').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()); $('hojeTxt').textContent = `${SEM[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`; }
+relogio(); setInterval(relogio, 5000);
+$('busca').oninput = e => { busca = e.target.value.trim(); if(DB) desenhar(); };
 
 /* ===== janelas ===== */
 function janela(html, ok){
@@ -287,13 +342,14 @@ const rod = (k, id) => `<div class="rod">${id ? `<button type="button" class="tx
 const optLoc = v => `<option value="">Sem local</option>` + DB.locais.filter(l => !l.folga).map(l => `<option value="${esc(l.id)}" ${l.id === v ? 'selected' : ''}>${esc(l.nome)}</option>`).join('');
 const por = (k, o, f) => { if(o) Object.assign(o, f); else DB[k].push(Object.assign({ id:uid() }, f)); };
 const J = {
-  comp(id, d){ const c = acha('comps', id), v = c || { data:d || hoje() };
+  comp(id, d, tp){ const c = acha('comps', id), v = c || { data:d || hoje(), tipo:tp };
     janela(`<h2>${c ? 'Editar' : 'Novo'} compromisso</h2><label class="c">O que é<input name="titulo" value="${esc(v.titulo)}" required autocomplete="off"></label><div class="duas"><label class="c">Data<input type="date" name="data" value="${esc(v.data)}" required></label><label class="c">Tipo<select name="tipo">${['Reunião','1:1','Compromisso','Pessoal'].map(t => `<option ${t === v.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="c">Começa<input type="time" name="ini" value="${esc(v.ini)}"></label><label class="c">Termina<input type="time" name="fim" value="${esc(v.fim)}"></label></div><label class="c">Local<select name="local">${optLoc(v.local)}</select></label><div id="avLoc" class="aviso" hidden></div><label class="c">Observação<textarea name="obs">${esc(v.obs)}</textarea></label>${rod('comps', c && c.id)}`, f => { if(f.fim && f.ini && f.fim <= f.ini){ toast('O fim precisa ser depois do início'); return false; } por('comps', c, f); });
     const fm = $('dlg').querySelector('form'), ver = () => { const f = Object.fromEntries(new FormData(fm)), x = foraDoLocal(f); $('avLoc').hidden = !x; if(x) $('avLoc').textContent = `Nesse horário você não está em ${local(f.local).nome}. Sua escala do dia: ${turnos(f.data).map(t => local(t.local).nome + (local(t.local).folga ? '' : ' ' + horas(t))).join(', ')}.`; };
     fm.oninput = ver; ver(); },
   rot(id, dd){ const r = acha('rotina', id), v = r || { dia:dd ?? 1 };
     janela(`<h2>${r ? 'Editar' : 'Nova'} rotina</h2><label class="c">O que você faz<input name="texto" value="${esc(v.texto)}" required autocomplete="off"></label><div class="duas"><label class="c">Dia da semana<select name="dia">${[1,2,3,4,5,6,0].map(n => `<option value="${n}" ${n === +v.dia ? 'selected' : ''}>${SEM[n]}</option>`).join('')}</select></label><label class="c">Horário<input type="time" name="hora" value="${esc(v.hora)}"></label></div>${rod('rotina', r && r.id)}`, f => { f.dia = +f.dia; por('rotina', r, f); }); },
-  tar(id){ const t = acha('tarefas', id); if(!t) return; janela(`<h2>Editar tarefa</h2><label class="c">Tarefa<input name="texto" value="${esc(t.texto)}" required></label><label class="c">Dia<input type="date" name="data" value="${esc(t.data)}" required></label>${rod('tarefas', id)}`, f => { Object.assign(t, f); }); },
+  tar(id){ const t = acha('tarefas', id); janela(`<h2>${t ? 'Editar' : 'Nova'} tarefa</h2><label class="c">Tarefa<input name="texto" value="${esc(t && t.texto)}" required autocomplete="off"></label><label class="c">Dia<input type="date" name="data" value="${esc(t ? t.data : hoje())}" required></label>${rod('tarefas', t && t.id)}`, f => { por('tarefas', t, t ? f : Object.assign(f, { feito:false })); }); },
+  novo(){ const g = $('dlg'); g.innerHTML = `<h2>O que você quer criar?</h2><div class="esc" style="margin-top:16px">${[['tar','Tarefa'],['comp','Compromisso'],['rot','Rotina da semana'],['plano','Plano de ação'],['pesEd','Pessoa do 1:1']].map(([a, t]) => `<button data-a="${a}">${t}</button>`).join('')}</div><div class="rod"><div><button data-a="fecharD">Cancelar</button></div></div>`; g.showModal(); },
   pesEd(id){ const p = acha('pessoas', id); janela(`<h2>${p ? 'Editar' : 'Nova'} pessoa</h2><label class="c">Nome<input name="nome" value="${esc(p && p.nome)}" required></label><label class="c">Cargo ou setor<input name="cargo" value="${esc(p && p.cargo)}"></label>${rod('pessoas', p && p.id)}`, f => { por('pessoas', p, f); if(!p) pessoa = DB.pessoas[DB.pessoas.length - 1].id; }); },
   fechar(id){ const p = acha('pontos', id); if(!p) return; janela(`<h2>Ponto conversado</h2><p>${esc(p.texto)}</p><label class="c">Quando<input type="date" name="fechado" value="${hoje()}" required></label><label class="c">O que ficou combinado<textarea name="nota"></textarea></label>${rod()}`, f => { Object.assign(p, f); }); },
   plano(id){ const p = acha('planos', id); janela(`<h2>${p ? 'Editar' : 'Novo'} plano</h2><label class="c">Título<input name="titulo" value="${esc(p && p.titulo)}" required></label><label class="c">Prazo<input type="date" name="prazo" value="${esc(p && p.prazo)}"></label><label class="c">Objetivo<textarea name="obs">${esc(p && p.obs)}</textarea></label><label class="c">Passos, um por linha<textarea name="ps" style="min-height:120px">${esc(p ? p.passos.map(x => x.t).join('\n') : '')}</textarea></label>${rod('planos', p && p.id)}`, f => { const v = p ? p.passos : []; f.passos = f.ps.split('\n').map(x => x.trim()).filter(Boolean).map(t => ({ t, ok:!!(v.find(x => x.t === t) || {}).ok })); delete f.ps; por('planos', p, f); }); },
@@ -320,11 +376,11 @@ const mudaMes = n => { const [a, m] = mes.split('-').map(Number), d = new Date(a
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if(!b || !DB) return; const s = b.dataset;
   const A = {
-    ir(){ aba = s.v; if(aba === 'hoje') dia = hoje(); desenhar(); window.scrollTo(0, 0); },
+    ir(){ aba = s.v; busca = $('busca').value = ''; if(aba === 'hoje') dia = hoje(); desenhar(); window.scrollTo(0, 0); },
     'd-'(){ dia = mais(dia, -1); desenhar(); }, 'd+'(){ dia = mais(dia, 1); desenhar(); }, d0(){ dia = hoje(); desenhar(); },
     's-'(){ sem = mais(sem, -7); desenhar(); }, 's+'(){ sem = mais(sem, 7); desenhar(); }, s0(){ sem = segunda(hoje()); desenhar(); },
     'm-'(){ mudaMes(-1); desenhar(); }, 'm+'(){ mudaMes(1); desenhar(); },
-    comp(){ J.comp(s.id, s.d); }, rot(){ J.rot(s.id, s.dia); }, tar(){ J.tar(s.id); }, pesEd(){ J.pesEd(s.id); }, fechar(){ J.fechar(s.id); }, plano(){ J.plano(s.id); }, locais(){ J.locais(); },
+    comp(){ J.comp(s.id, s.d, s.t); }, novo(){ J.novo(); }, verPes(){ pessoa = s.id; aba = 'um'; busca = $('busca').value = ''; desenhar(); }, rot(){ J.rot(s.id, s.dia); }, tar(){ J.tar(s.id); }, pesEd(){ J.pesEd(s.id); }, fechar(){ J.fechar(s.id); }, plano(){ J.plano(s.id); }, locais(){ J.locais(); },
     pes(){ pessoa = s.id; desenhar(); },
     dia(){ if(aba === 'dias' && pincel){ porDia(s.d, pincel === 'limpar' ? [] : [{ local:pincel, ini:local(pincel).folga ? '' : pincelH, fim:'' }]); salvar(); desenhar(); } else J.dia(s.d); },
     pincel(){ pincel = pincel === s.v ? '' : s.v; desenhar(); },
@@ -342,7 +398,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   const t = e.target, s = t.dataset; if(!DB) return;
   if(t.id === 'pincelH'){ pincelH = t.value; return; }
-  if(s.c === 'tar') acha('tarefas', s.id).feito = t.checked;
+  if(s.c === 'tar') Object.assign(acha('tarefas', s.id), { feito:t.checked, feitoEm:t.checked ? hoje() : '' });
   else if(s.c === 'rot'){ const k = s.id + '@' + s.d; DB.feitas = DB.feitas.filter(x => x.id !== k); if(t.checked) DB.feitas.push({ id:k }); }
   else if(s.c === 'passo') acha('planos', s.id).passos[+s.i].ok = t.checked;
   else return;
