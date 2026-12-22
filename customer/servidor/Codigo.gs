@@ -84,7 +84,7 @@ function planilha() {
   const props = PropertiesService.getScriptProperties();
   let id = props.getProperty('PLANILHA');
   let ss = null;
-  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (_) { ss = null; } }
+  if (id) { ss = abrirSegura_(id); if (!ss) throw new Error('Os dados deste sistema estão indisponíveis agora. Nada foi apagado: tente de novo em alguns minutos ou avise a coordenação.'); }
   if (!ss) {
     ss = SpreadsheetApp.create('Saint Center · Customer SG (dados)');
     props.setProperty('PLANILHA', ss.getId());
@@ -456,3 +456,11 @@ const API_FN = {
     return API_FN.configLer(ctx);
   }
 };
+
+/* Proteção: se a planilha registrada não abrir, tenta 3 vezes e PARA. Nunca cria outra vazia no lugar. */
+function abrirSegura_(id) {
+  for (var t = 0; t < 3; t++) {
+    try { return SpreadsheetApp.openById(id); } catch (_) { if (t < 2) Utilities.sleep(800 * (t + 1)); }
+  }
+  return null;
+}
