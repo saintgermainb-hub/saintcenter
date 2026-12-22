@@ -106,3 +106,45 @@ html.layout-head[data-tema="deserto"] #aba-radar iframe{border-radius:28px}
   html.layout-head[data-tema="deserto"]:not(.modo-app) .hd-side{bottom:52px}
   html.layout-head[data-tema="deserto"]:not(.modo-app) .sync-selo{left:16px;bottom:16px;background:rgba(58,42,46,.7);color:#fff;border-radius:999px;padding:7px 14px}
 }
+
+/* ===== LUZ ROSÉ: fundo preto com fitas de luz e laço luminoso no topo ===== */
+html.layout-head[data-tema="deserto"]{--vidro:#e9dcdb;--vidro2:rgba(255,255,255,.5);--fio:rgba(255,255,255,.55);--preto:#151112;--luz:#ffb3c1;--sombra:0 0 0 1px rgba(255,179,193,.16),0 18px 40px -26px rgba(255,140,165,.55)}
+html.layout-head[data-tema="deserto"] body{background:#0b0809!important}
+html.layout-head[data-tema="deserto"] body::before{background:#0b0809 url(luz-fundo.webp) center/cover no-repeat}
+@media (max-width:700px){ html.layout-head[data-tema="deserto"] body::before{background-image:url(luz-fundo-cel.webp)} }
+html.layout-head[data-tema="deserto"] .card{background:linear-gradient(165deg,#f1e6e5,#dfd0cf)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:22px}
+html.layout-head[data-tema="deserto"] .card .card{background:var(--vidro2)!important}
+html.layout-head[data-tema="deserto"] .dt-hoje{background:linear-gradient(165deg,#f1e6e5,#dfd0cf);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:22px}
+/* topo com o laço */
+html.layout-head[data-tema="deserto"] header.topo{position:relative;background:#0d0a0b url(luz-laco.webp) right center/auto 100% no-repeat;border:1.5px solid #ffc2cd;border-radius:26px;box-shadow:0 0 10px rgba(255,150,172,.75),0 0 34px rgba(255,130,158,.38),inset 0 0 18px rgba(255,150,172,.16);padding:30px 34px;min-height:264px;box-sizing:border-box;flex-direction:column;align-items:flex-start!important;justify-content:center;gap:22px}
+html.layout-head[data-tema="deserto"] header.topo>div{max-width:min(58%,620px)}
+html.layout-head[data-tema="deserto"] header.topo .laco{display:none}
+html.layout-head[data-tema="deserto"] header.topo .marca{color:var(--luz)}
+html.layout-head[data-tema="deserto"] h1.tit{color:#fbeeee;font-size:38px}
+html.layout-head[data-tema="deserto"] h1.tit span{-webkit-text-fill-color:var(--luz);color:var(--luz)}
+html.layout-head[data-tema="deserto"] #ola,html.layout-head[data-tema="deserto"] .sub,html.layout-head[data-tema="deserto"] #ola .vers,html.layout-head[data-tema="deserto"] #ola .saud{color:#eadcdd!important}
+html.layout-head[data-tema="deserto"] .cores-bt i{box-shadow:0 0 0 1px rgba(255,194,205,.6)}
+html.layout-head[data-tema="deserto"] #ola .vers b{color:var(--luz)}
+html.layout-head[data-tema="deserto"] header.topo .btn,html.layout-head[data-tema="deserto"] header.topo .sino{background:rgba(255,255,255,.08);color:#fbeeee;border:1px solid rgba(255,194,205,.45);box-shadow:none}
+html.layout-head[data-tema="deserto"] header.topo .btn:hover,html.layout-head[data-tema="deserto"] header.topo .sino:hover{background:rgba(255,179,193,.2);color:#fff}
+html.layout-head[data-tema="deserto"] header.topo #btnNovo{background:linear-gradient(180deg,#ffc3ce,#ffa9b9);color:#2a1519;border-color:transparent;box-shadow:0 0 18px rgba(255,150,172,.5)}
+/* menu lateral, busca e faixa preta */
+html.layout-head[data-tema="deserto"] .hd-side{background:rgba(16,12,13,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,194,205,.55);box-shadow:0 0 14px rgba(255,140,165,.35)}
+html.layout-head[data-tema="deserto"] .hd-side nav.abas button[aria-selected="true"]{background:linear-gradient(180deg,#ffc3ce,#ffa9b9);color:#2a1519}
+html.layout-head[data-tema="deserto"] .hd-side nav.abas button:hover:not([aria-selected="true"]){background:rgba(255,179,193,.14)}
+html.layout-head[data-tema="deserto"] .hd-side .hd-sec button.sec-bt{border:1px solid rgba(255,194,205,.4)}
+html.layout-head[data-tema="deserto"] .busca .cx{background:rgba(20,15,16,.86);border-color:rgba(255,194,205,.5);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html.layout-head[data-tema="deserto"] .busca .cx input:not([type=checkbox]):not([type=radio]):not([type=color]){color:#fbeeee}
+html.layout-head[data-tema="deserto"] .busca .cx input::placeholder{color:#c9b3b6}
+html.layout-head[data-tema="deserto"] .busca .cx svg{color:var(--luz)}
+html.layout-head[data-tema="deserto"] .hd-mon{background:rgba(16,12,13,.9);border:1px solid rgba(255,194,205,.4);border-radius:22px}
+html.layout-head[data-tema="deserto"] .kpi::after{background:radial-gradient(circle at 35% 30%,#ffd9df,#ffabba);opacity:.6}
+html.layout-head[data-tema="deserto"] section>div:not(.card)>.btn:not(.ghost),html.layout-head[data-tema="deserto"] section>.btn:not(.ghost){background:linear-gradient(180deg,#ffc3ce,#ffa9b9);color:#2a1519}
+/* texto solto sobre o fundo preto */
+html.layout-head[data-tema="deserto"] section>div:not(.card)>p.mut{color:#eadcdd;background:rgba(20,15,16,.7)}
+@media (max-width:980px){
+  html.layout-head[data-tema="deserto"] header.topo{background-position:right -46px top;background-size:auto 150px;min-height:0;padding:24px 20px;border-radius:24px}
+  html.layout-head[data-tema="deserto"] header.topo>div{max-width:100%}
+  html.layout-head[data-tema="deserto"] header.topo>div:first-child{max-width:62%}
+  html.layout-head[data-tema="deserto"] h1.tit{font-size:28px}
+}

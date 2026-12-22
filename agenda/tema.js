@@ -6,7 +6,7 @@
 
   /* Cada paleta só troca os TONS. O layout (menu lateral, painel, cartões) fica sempre igual. */
   const PALETAS = [
-    { id:'deserto',    nome:'Deserto rosé · vidro', fundo:'#f0e4e4', card:'#fffafa', painel:'#2a2526', painel2:'#352e2f', rose:'#f4cdd6', rosa:'#b4566f', choc:'#231c1d', choc2:'#5f4d50', linha:'#ead6d8', rosebg:'#f9e6ea' },
+    { id:'deserto',    nome:'Luz rosé · laços', fundo:'#f0e4e4', card:'#fffafa', painel:'#2a2526', painel2:'#352e2f', rose:'#f4cdd6', rosa:'#9c3f59', choc:'#231c1d', choc2:'#5f4d50', linha:'#ead6d8', rosebg:'#f9e6ea' },
     { id:'routinsie',  nome:'Rosinha Routinsie',  fundo:'#f9eef0', card:'#fffafb', painel:'#b97786', rose:'#f2d2d9', rosa:'#c47687', choc:'#6e3d49' },
     { id:'head',       nome:'Head · Rosa & Chocolate', fundo:'#f8f8f8', card:'#ffffff', painel:'#77503f', painel2:'#7d5543', rose:'#e0bcbc', rosa:'#b75675', choc:'#4b290d', choc2:'#6b4a33', linha:'#efe2e2', rosebg:'#f6ecec' },
     { id:'bebe',       nome:'Rosinha bebê',       fundo:'#fff5f9', card:'#ffffff', painel:'#c99aa6', rose:'#f6dbe3', rosa:'#d38aa0', choc:'#6b4450' },
