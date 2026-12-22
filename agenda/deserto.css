@@ -143,7 +143,7 @@ html.layout-head[data-tema="deserto"] section>div:not(.card)>.btn:not(.ghost),ht
 /* texto solto sobre o fundo preto */
 html.layout-head[data-tema="deserto"] section>div:not(.card)>p.mut{color:#eadcdd;background:rgba(20,15,16,.7)}
 @media (max-width:980px){
-  html.layout-head[data-tema="deserto"] header.topo{background-position:right -46px top;background-size:auto 150px;min-height:0;padding:24px 20px;border-radius:24px}
+  html.layout-head[data-tema="deserto"] header.topo{background:linear-gradient(180deg,rgba(13,10,11,0) 105px,#0d0a0b 150px),#0d0a0b url(luz-laco.webp) right -46px top/auto 150px no-repeat;min-height:0;padding:24px 20px;border-radius:24px}
   html.layout-head[data-tema="deserto"] header.topo>div{max-width:100%}
   html.layout-head[data-tema="deserto"] header.topo>div:first-child{max-width:62%}
   html.layout-head[data-tema="deserto"] h1.tit{font-size:28px}
