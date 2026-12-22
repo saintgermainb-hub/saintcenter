@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <title>Agenda Gerência · Saint Center</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../favicon.png">
@@ -31,17 +31,10 @@ h1,h2,h3{font-weight:400;margin:0;line-height:1.2}
 .rel{border-top:1px solid var(--ceu2);margin:16px 0 14px;padding-top:16px}.rel span{font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
 nav button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;padding:10px 14px;text-align:left;font-size:15px}
 nav button:hover{background:var(--ceu)}nav button[aria-current]{background:var(--azul)}nav button.sub{padding-left:28px}nav i{font-style:normal;color:var(--sub);font-size:13px}nav [aria-current] i{color:var(--tinta)}
-.faixa{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 232' preserveAspectRatio='none'%3E%3Cpath d='M0 232C380 215 640 150 900 40V232Z' fill='%23fff' fill-opacity='.28'/%3E%3Cpath d='M260 232C520 222 720 185 900 120V232Z' fill='%23fff' fill-opacity='.32'/%3E%3C/svg%3E") right bottom/70% 100% no-repeat,linear-gradient(100deg,#e3f2fc,#7fbbe3);border:1px solid var(--azul);border-radius:26px;padding:34px 32px;min-height:232px;display:flex;flex-direction:column;justify-content:center}
-.faixa small{color:#2f536e}.faixa h1{font-size:38px;margin:2px 0 6px}.faixa p{margin:0}.acoes{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.faixa{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#eaf5fd}.faixa h1{font-size:28px}
 .busca{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--azul);border-radius:999px;padding:0 18px;margin:18px 0;color:var(--forte)}.busca:focus-within{outline:2px solid var(--forte)}
 .busca input[type]{border:0;background:none;padding:13px 0;outline:0;color:var(--tinta)}
 .selo{position:fixed;left:18px;bottom:14px;background:#fff;border:1px solid var(--linha);border-radius:999px;padding:4px 13px;font-size:13px;color:var(--sub);z-index:5}.selo:empty{display:none}.selo.erro{color:var(--alerta)}
-.pn.fita{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}.fita>div{padding:18px 20px;border-left:1px solid var(--ceu2);min-width:0}.fita>div:first-child{border:0}
-.fita small,.num small{display:block;color:var(--sub);font-size:13px}.fita b{font-weight:400;font-size:18px;display:block;overflow-wrap:anywhere;margin:2px 0}
-.barra{height:6px;border-radius:9px;background:var(--ceu2);margin:7px 0}.barra i{display:block;height:100%;border-radius:9px;background:var(--forte)}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
-.num{border-radius:18px;text-align:left;padding:18px 20px;background:linear-gradient(135deg,#fff 55%,var(--ceu2))}.num b{font-weight:400;font-size:38px;line-height:1.15;display:block}.num.al{border-color:var(--alerta)}.num.al b{color:var(--alerta)}
-.dts{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:baseline}.dts h2{margin:0}
 .porta{max-width:440px;margin:18vh auto 0;text-align:center;padding:0 24px}.porta h1{font-size:28px;margin-bottom:10px}
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
 .pn{background:var(--branco);border-radius:18px;padding:20px 22px;margin-bottom:18px}
@@ -82,29 +75,37 @@ dialog h2{font-size:22px}.rod{display:flex;justify-content:space-between;gap:8px
 .pq{display:none}
 @media(max-width:1180px) and (min-width:901px){.sem{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){.gd{display:none}.pq{display:inline}.d .pt{text-align:center;padding:2px 1px!important}.cols,.pes{grid-template-columns:minmax(0,1fr)}.sem{grid-template-columns:minmax(0,1fr)}.sd{min-height:0}
- #app{display:block;padding:10px 10px 60px}.lado{position:static;max-height:none;overflow:visible;padding:14px;border-radius:20px;margin-bottom:12px}
- .eu{display:none}.rel{border:0;margin:0 0 8px;padding:0;display:flex;justify-content:space-between;align-items:baseline}.rel span{font-size:22px}
- nav{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px}nav button,nav button.sub{width:auto;white-space:nowrap;padding:9px 14px}
- .faixa{padding:22px 20px;min-height:190px;border-radius:20px;background-size:100% 100%,auto}.faixa h1{font-size:29px}
- .pn.fita,.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.fita>div:nth-child(3){border-left:0}.fita>div:nth-child(n+3){border-top:1px solid var(--ceu2)}.num{padding:14px 16px}.num b{font-size:30px}
+ #app{display:block;padding:10px 10px calc(84px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ .lado,.faixa .acoes{display:none}.faixa h1{font-size:22px;padding:4px 6px 0}.busca{margin:12px 0;padding:0 14px}
+ .baixo{display:grid}.selo{left:auto;right:10px;bottom:auto;top:10px}.selo.ok{display:none}
  .mes{gap:3px}.d{min-height:70px;padding:5px 4px;border-radius:9px}.d .pt{font-size:11px;padding:2px 4px}.d small{font-size:11px}.pn{padding:16px}}
 
 /* azul e preto */
 :root{--preto:#0a0d10;--tinta:#10171d;--sub:#4a6173;--forte:#1f6595}
 body{background:var(--preto)}.porta{color:#e6f3fc}.porta button{color:#10171d;background:var(--azul);border-color:var(--azul)}
-.lado,.faixa,.busca,.pn.fita,.selo{background-color:#0f1419;color:#eaf5fd;border:1px solid var(--azul)}
-.lado,.faixa{box-shadow:0 0 22px rgba(165,208,238,.2)}
-.lado small,.faixa small,.fita small,nav i{color:#a9c6da}.rel,.fita>div,.fita>div:nth-child(n+3){border-color:#2a3a47!important}
+.lado,.busca,.selo,.baixo{background-color:#0f1419;color:#eaf5fd;border:1px solid var(--azul)}
+.lado small,nav i{color:#a9c6da}.rel{border-color:#2a3a47!important}
 nav button{color:#eaf5fd}nav button:hover{background:#1b2630}nav button[aria-current]{background:var(--azul);color:#10171d}nav [aria-current] i{color:#10171d}
-.faixa{background-image:linear-gradient(100deg,rgba(15,20,25,.0) 40%,rgba(165,208,238,.22)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 232' preserveAspectRatio='none'%3E%3Cpath d='M0 232C380 215 640 150 900 40V232Z' fill='%23a5d0ee' fill-opacity='.22'/%3E%3Cpath d='M260 232C520 222 720 185 900 120V232Z' fill='%23a5d0ee' fill-opacity='.3'/%3E%3C/svg%3E");background-position:0 0,right bottom;background-size:auto,70% 100%;background-repeat:no-repeat}
-.faixa h1{color:var(--azul)}.faixa button{background:#1b2630;color:#eaf5fd;border-color:var(--azul)}.faixa button.pri{background:var(--azul);color:#10171d}.faixa button.pri:hover{background:#c5e2f6}
+.faixa button.pri{background:var(--azul);border-color:var(--azul);color:#10171d}
 .busca{color:var(--azul)}.busca input[type]{color:#eaf5fd}.busca input::placeholder{color:#a9c6da}.busca input{color-scheme:dark}
-.barra{background:#2a3a47}.barra i{background:var(--azul)}
-.pn,.sd{background:#f1f8fd}.num{background:linear-gradient(135deg,#f1f8fd 50%,#b9dcf3);border-color:var(--azul)}
+.pn,.sd{background:#f1f8fd}
 #tela>.tit,#tela>.vazio{color:#eaf5fd}#tela>.tit button:not(.pri){color:#10171d}#tela>.tit .pri{background:var(--azul);border-color:var(--azul);color:#10171d}
 .selo{color:#a9c6da}.selo.erro{color:#ffb4a2;border-color:#ffb4a2}#toast{background:var(--azul);color:#10171d}
 :focus-visible{outline-color:#5aa9dc}dialog::backdrop{background:rgba(0,0,0,.65)}
-@media(max-width:900px){.faixa{background-size:auto,100% 100%;background-position:0 0,0 0}}
+.baixo{display:none;position:fixed;left:0;right:0;bottom:0;z-index:6;grid-template-columns:repeat(5,1fr);border-width:1px 0 0!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.baixo button{justify-content:center;align-items:center;padding:0;height:50px;font-size:14px;border-radius:14px}.baixo button.mm{background:var(--azul);color:#10171d;font-size:28px;line-height:1}
+.dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.dois .pn{margin:0}.dois+.dois{margin-top:18px}
+.bl h2{font-size:24px}.bl h2 small{font-size:15px;color:var(--sub)}
+.lugares{display:grid;gap:6px;width:100%;border:0;background:none;padding:0;margin-bottom:8px;border-radius:14px;text-align:left}
+.lg{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;border-radius:14px;padding:14px 16px}.lg b{font-weight:400;font-size:22px;line-height:1.2}.lg em{font-style:normal;font-size:16px}
+.lg.nada{background:#fff;border:1px dashed #8fb3cc;color:var(--sub)}.lg.nada b{font-size:18px}
+.bl .linha .pri{width:48px;padding:0;font-size:22px}
+.dl{display:flex;gap:12px;width:100%;border:0;border-top:1px solid var(--ceu2);border-radius:0;background:none;text-align:left;padding:10px 0;min-height:46px;align-items:center}.dl:hover{background:var(--ceu)}
+.dl .q{width:62px;flex:none;color:var(--sub)}.dl .q b{font-weight:400;font-size:18px;color:var(--tinta)}.dl .o{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.dl small{font-size:14px;overflow-wrap:anywhere}.dl .sl{color:var(--sub);font-size:14px}
+.menu{display:grid;gap:8px}.menu button{padding:14px;font-size:16px}
+@media(max-width:900px){.baixo{display:grid}.dois{grid-template-columns:minmax(0,1fr);gap:12px}.dois+.dois{margin-top:12px}.pn{border-radius:16px;margin-bottom:12px}
+ input:not([type=checkbox]),select,textarea{font-size:16px!important}input[type=checkbox]{width:24px;height:24px}.li{padding:12px 0}.li .txt,button.x{min-height:40px}button:not(.x):not(.txt):not(.d):not(.dl):not(.lugares){min-height:44px}
+ dialog{width:100vw;max-width:none;margin:auto 0 0;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -116,12 +117,12 @@ nav button{color:#eaf5fd}nav button:hover{background:#1b2630}nav button[aria-cur
   <nav id="nav" aria-label="Partes da agenda"></nav>
 </aside>
 <div class="corpo">
-  <header class="faixa"><small>Saint Germain</small><h1>Agenda Gerência</h1><p id="oi"></p>
-    <div class="acoes"><button data-a="comp" data-t="Reunião">+ Reunião</button><button class="pri" data-a="novo">+ Novo</button></div></header>
-  <div class="busca"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><input id="busca" type="search" placeholder="Buscar um assunto, uma pessoa ou uma palavra" aria-label="Buscar na agenda" autocomplete="off"></div>
+  <header class="faixa"><h1 id="oi"></h1><div class="acoes"><button class="pri" data-a="novo">+ Novo</button></div></header>
+  <div class="busca"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar na agenda" autocomplete="off"></div>
   <main id="tela"></main>
 </div>
 <span class="selo" id="selo" role="status"></span>
+<nav class="baixo" id="baixo" aria-label="Atalhos"></nav>
 </div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
@@ -144,7 +145,7 @@ const segunda = s => mais(s, -((de(s).getDay() + 6) % 7));
 const curta = s => { const d = de(s); return `${SEM[d.getDay()].slice(0, 3).toLowerCase()}, ${d.getDate()} ${MES[d.getMonth()].slice(0, 3)}`; };
 const LISTAS = ['locais','dias','tarefas','comps','rotina','feitas','pessoas','pontos','planos','lixeira'];
 const TAGS = ['Assunto','Desenvolvimento','Processo','Resultado','Elogio','Combinado'];
-const ABAS = [['hoje','Painel'],['dias','Onde vou estar'],['semana','Rotina da semana'],['tarefas','Tarefas'],['comps','Compromissos'],['um','Pauta 1:1'],['planos','Planos de ação'],['lixo','Lixeira e cópias']];
+const ABAS = [['hoje','Início'],['dias','Onde vou estar'],['semana','Rotina da semana'],['tarefas','Tarefas'],['comps','Compromissos'],['um','Pauta 1:1'],['planos','Planos de ação'],['lixo','Lixeira e cópias']];
 const completar = o => { o = o && typeof o === 'object' ? o : {}; LISTAS.forEach(k => { if(!Array.isArray(o[k])) o[k] = []; }); o.v = 1; return o; };
 const clone = o => JSON.parse(JSON.stringify(o));
 
@@ -173,7 +174,7 @@ function juntar(b, l, r){
 /* no aparelho só fica o que ainda não foi gravado; depois de salvo, some */
 const KP = 'sg-ger-pendente';
 const pendente = () => { try{ if(S(DB) === S(base)) localStorage.removeItem(KP); else localStorage.setItem(KP, JSON.stringify({ u:EU.login, base, db:DB })); }catch(_){} };
-function selo(t, erro){ $('selo').textContent = t; $('selo').className = 'selo' + (erro ? ' erro' : ''); }
+function selo(t, erro){ $('selo').textContent = t; $('selo').className = 'selo' + (erro ? ' erro' : t === 'Tudo salvo' ? ' ok' : ''); }
 let tS = 0, gravando = false;
 function salvar(){ if(previa) return; pendente(); selo('Salvando…'); clearTimeout(tS); tS = setTimeout(gravar, 900); }
 async function gravar(){
@@ -250,19 +251,25 @@ const itComp = (c, comDia) => `<div class="li"><span class="hora">${esc(c.ini ||
 const itTar = (t, atr, dt) => `<div class="li ${t.feito ? 'ok' : ''}"><input type="checkbox" data-c="tar" data-id="${esc(t.id)}" ${t.feito ? 'checked' : ''} aria-label="Concluir ${esc(t.texto)}"><div class="m"><span class="t">${esc(t.texto)}</span>${atr ? `<small class="atr">de ${curta(t.data)}</small>` : dt ? `<small class="${!t.feito && t.data < hoje() ? 'atr' : ''}">${curta(t.data)}</small>` : ''}</div>${atr ? `<button class="txt" data-a="trazer" data-id="${esc(t.id)}">Passar para hoje</button>` : `<button class="txt" data-a="tar" data-id="${esc(t.id)}">Editar</button>`}</div>`;
 const itRot = (r, d, ed) => `<div class="li ${feita(r, d) ? 'ok' : ''}"><input type="checkbox" data-c="rot" data-id="${esc(r.id)}" data-d="${d}" ${feita(r, d) ? 'checked' : ''} aria-label="Concluir ${esc(r.texto)}"><div class="m"><span class="t">${esc(r.texto)}</span>${r.hora ? `<small>${esc(r.hora)}</small>` : ''}${ed ? `<button class="txt" data-a="rot" data-id="${esc(r.id)}">Editar</button>` : ''}</div></div>`;
 
-const FIXAS = { '01-01':'Confraternização Universal', '03-08':'Dia da Mulher', '03-15':'Dia do Consumidor', '04-21':'Tiradentes', '05-01':'Dia do Trabalho', '06-12':'Dia dos Namorados', '09-07':'Independência', '09-15':'Dia do Cliente', '10-12':'Nossa Senhora Aparecida', '11-02':'Finados', '11-15':'Proclamação da República', '11-20':'Consciência Negra', '12-24':'Véspera de Natal', '12-25':'Natal', '12-31':'Véspera de Ano Novo' };
-const proximas = n => { const o = []; for(let i = 0; i < 366 && o.length < n; i++){ const d = mais(hoje(), i), t = FIXAS[d.slice(5)]; if(t) o.push([d, t]); } return o; };
 const contas = () => { const h = hoje(), s7 = mais(h, 7), sg = segunda(h), ab = DB.tarefas.filter(t => !t.feito); return { atr:ab.filter(t => t.data < h).length, hj:ab.filter(t => t.data === h).length, sete:ab.filter(t => t.data > h && t.data <= s7).length, feitas:DB.tarefas.filter(t => t.feito && (t.feitoEm || t.data) >= sg).length, ab:ab.length, comps:DB.comps.filter(c => c.data >= h).length, um:DB.pontos.filter(p => !p.fechado).length, planos:DB.planos.filter(p => !p.passos.length || p.passos.some(x => !x.ok)).length }; };
-function painel(){
-  const h = hoje(), ag = new Date().toTimeString().slice(0, 5), k = contas(), cs = compsDe(h);
-  const ja = cs.find(c => c.ini && c.ini <= ag && (c.fim ? ag < c.fim : ag < p2(+c.ini.slice(0, 2) + 1) + c.ini.slice(2)));
-  const px = DB.comps.filter(c => c.data > h || (c.data === h && (c.ini || '') > ag)).sort((a, b) => (a.data + (a.ini || '')).localeCompare(b.data + (b.ini || '')))[0];
-  const lc = turnos(h).find(t => (!t.ini || ag >= t.ini) && (!t.fim || ag < t.fim));
-  const th = DB.tarefas.filter(t => t.data === h), rh = rotDe(h), tot = th.length + rh.length, ok = th.filter(t => t.feito).length + rh.filter(r => feita(r, h)).length, pc = tot ? Math.round(ok / tot * 100) : 0;
-  const num = (t, n, al) => `<button class="num ${al && n ? 'al' : ''}" data-a="ir" data-v="tarefas"><small>${t}</small><b>${n}</b></button>`;
-  return `<section class="pn dts"><h2>Próximas datas</h2>${proximas(4).map(([d, t]) => `<span>${esc(t)} <small style="color:var(--sub)">${curta(d)}</small></span>`).join('')}</section>
-  <section class="pn fita"><div><small>Agora</small><b>${ja ? esc(ja.titulo) : 'Livre neste momento'}</b><small>${lc ? esc(local(lc.local).nome) : 'Sem local neste horário'}</small></div><div><small>Próximo</small><b>${px ? esc(px.titulo) : 'Nada marcado'}</b><small>${px ? curta(px.data) + (px.ini ? ' · ' + esc(px.ini) : '') : ''}</small></div><div><small>Pauta 1:1</small><b>${k.um}</b><small>${k.um === 1 ? 'ponto' : 'pontos'} em aberto</small></div><div><small>Meu dia</small><b>${pc}%</b><div class="barra"><i style="width:${pc}%"></i></div><small>${ok} de ${tot} concluídos</small></div></section>
-  <div class="nums">${num('Atrasadas', k.atr, 1)}${num('Vencem hoje', k.hj)}${num('Próximos 7 dias', k.sete)}${num('Concluídas na semana', k.feitas)}</div>`;
+/* um dia: onde ela está + o que tem para fazer, em ordem de horário */
+const lugar = d => { const t = turnos(d); return `<button class="lugares" data-a="dia" data-d="${d}" aria-label="Mudar local de ${curta(d)}">${t.length ? t.map(x => `<span class="lg ${cor(local(x.local).cor)}"><b>${esc(local(x.local).nome)}</b>${local(x.local).folga ? '' : `<em>${horas(x)}</em>`}</span>`).join('') : '<span class="lg nada"><b>Local não definido</b><em>toque para marcar</em></span>'}</button>`; };
+function bloco(d, titulo){
+  const h = hoje(), atr = d === h ? DB.tarefas.filter(x => !x.feito && x.data < h) : [], ts = DB.tarefas.filter(x => x.data === d).sort((a, b) => a.feito - b.feito);
+  const hr = compsDe(d).map(c => [c.ini || '', itComp(c)]).concat(rotDe(d).map(x => [x.hora || '', itRot(x, d)])).sort((a, b) => (a[0] || '99').localeCompare(b[0] || '99')).map(x => x[1]);
+  const l = hr.concat(atr.map(x => itTar(x, true)), ts.map(x => itTar(x)));
+  return `<section class="pn bl"><h2>${titulo} <small>${curta(d)}</small></h2>${lugar(d)}${l.join('') || '<p class="vazio">Nada marcado.</p>'}<form class="linha" data-f="tar" data-d="${d}"><input name="t" placeholder="Adicionar tarefa" aria-label="Adicionar tarefa em ${curta(d)}" autocomplete="off" required><button class="pri" aria-label="Adicionar">+</button></form></section>`;
+}
+function semanas(){
+  const h = hoje(), ini = mais(h, 2), s0 = segunda(h), vz = []; let o = '';
+  for(let w = 0; w < 5; w++){
+    const a = mais(s0, w * 7), ds = [0,1,2,3,4,5,6].map(n => mais(a, n)).filter(d => d >= ini); if(!ds.length) continue;
+    const f = mais(a, 6);
+    if(w > 1 && !ds.some(d => turnos(d).length || compsDe(d).length || DB.tarefas.some(x => x.data === d && !x.feito))){ vz.push(a); continue; }
+    o += `<section class="pn sems"><h2>${w === 0 ? 'Esta semana' : w === 1 ? 'Semana que vem' : `${de(a).getDate()} ${MES[de(a).getMonth()].slice(0, 3)} a ${de(f).getDate()} ${MES[de(f).getMonth()].slice(0, 3)}`}</h2>${ds.map(d => { const t = turnos(d), c = compsDe(d), n = DB.tarefas.filter(x => x.data === d && !x.feito).length;
+      return `<button class="dl" data-a="verDia" data-d="${d}"><span class="q">${SEM[de(d).getDay()].slice(0, 3)} <b>${de(d).getDate()}</b></span><span class="o">${t.length ? t.map(x => `<span class="pt ${cor(local(x.local).cor)}">${esc(local(x.local).nome)}${local(x.local).folga || (!x.ini && !x.fim) ? '' : ' · ' + horas(x)}</span>`).join('') : '<span class="sl">sem local</span>'}${c.map(x => `<small>${esc(x.ini ? x.ini + ' ' : '')}${esc(x.titulo)}</small>`).join('')}${n ? `<small>${n} ${n === 1 ? 'tarefa' : 'tarefas'}</small>` : ''}</span></button>`; }).join('')}</section>`;
+  }
+  return o + (vz.length ? `<section class="pn"><h2>Depois disso</h2><p class="vazio" style="margin-bottom:12px">Nada marcado ${vz.length > 1 ? 'nas semanas de ' : 'na semana de '}${vz.map(a => `${de(a).getDate()} ${MES[de(a).getMonth()].slice(0, 3)}`).join(', ')}.</p><button data-a="verMes" data-d="${vz[0]}">Montar escala</button></section>` : '');
 }
 const limpo = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function achados(){
@@ -283,7 +290,8 @@ const T = {
   hoje(){
     const h = hoje(), t = turnos(dia), tar = DB.tarefas.filter(x => x.data === dia).sort((a, b) => a.feito - b.feito), atr = dia === h ? DB.tarefas.filter(x => !x.feito && x.data < h) : [], cs = compsDe(dia), rs = rotDe(dia), d = de(dia);
     const prox = DB.comps.filter(c => c.data > dia).sort((a, b) => (a.data + (a.ini || '')).localeCompare(b.data + (b.ini || ''))).slice(0, 5);
-    return `${dia === h ? painel() : ''}<div class="pn onde"><div><strong>${dia === h ? 'Hoje' : SEM[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}</strong><div style="margin-top:8px">${t.length ? t.map(etq).join(' ') : '<span class="vazio">Local ainda não definido</span>'}</div></div>
+    if(dia === h) return `<div class="dois">${bloco(h, 'Hoje')}${bloco(mais(h, 1), 'Amanhã')}</div><div class="dois">${semanas()}</div>`;
+    return `<div class="pn onde"><div><strong>${dia === h ? 'Hoje' : SEM[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}</strong><div style="margin-top:8px">${t.length ? t.map(etq).join(' ') : '<span class="vazio">Local ainda não definido</span>'}</div></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button data-a="d-" aria-label="Dia anterior">←</button>${dia !== h ? '<button data-a="d0">Hoje</button>' : ''}<button data-a="d+" aria-label="Próximo dia">→</button><button data-a="dia" data-d="${dia}">Mudar local</button></div></div>
     <div class="cols"><div>
       <section class="pn"><h2>Lista do dia</h2>${atr.map(x => itTar(x, true)).join('')}${tar.map(x => itTar(x)).join('')}${!tar.length && !atr.length ? '<p class="vazio">Nada na lista. Escreva abaixo o que precisa sair hoje.</p>' : ''}
@@ -341,7 +349,9 @@ const T = {
 function desenhar(){
   const h = new Date().getHours(), n = String(EU.nome || '').split(/[\s|]+/)[0], k = contas(), q = { tarefas:k.ab, comps:k.comps, um:k.um, planos:k.planos };
   $('nome').textContent = n; $('cargo').textContent = previa ? 'Prévia' : EU.cargo || '';
-  $('oi').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}${n ? ', ' + n : ''}.`;
+  const bx = [['hoje','Início'],['dias','Escala'],['novo','+'],['tarefas','Tarefas'],['maisAbas','Mais']];
+  $('baixo').innerHTML = bx.map(([a, t]) => `<button ${a === 'novo' ? 'data-a="novo" class="mm" aria-label="Novo"' : a === 'maisAbas' ? 'data-a="maisAbas"' : `data-a="ir" data-v="${a}"`} ${!busca && (a === aba || (a === 'maisAbas' && !['hoje','dias','tarefas'].includes(aba))) ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  $('oi').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}${n ? ', ' + n : ''}`;
   $('nav').innerHTML = ABAS.map(([a, t]) => `<button data-a="ir" data-v="${a}" ${a === aba && !busca ? 'aria-current="page"' : ''}>${t}${q[a] ? `<i>${q[a]}</i>` : ''}</button>`).join('');
   $('tela').innerHTML = busca ? achados() : T[aba]();
 }
@@ -366,6 +376,7 @@ const J = {
   rot(id, dd){ const r = acha('rotina', id), v = r || { dia:dd ?? 1 };
     janela(`<h2>${r ? 'Editar' : 'Nova'} rotina</h2><label class="c">O que você faz<input name="texto" value="${esc(v.texto)}" required autocomplete="off"></label><div class="duas"><label class="c">Dia da semana<select name="dia">${[1,2,3,4,5,6,0].map(n => `<option value="${n}" ${n === +v.dia ? 'selected' : ''}>${SEM[n]}</option>`).join('')}</select></label><label class="c">Horário<input type="time" name="hora" value="${esc(v.hora)}"></label></div>${rod('rotina', r && r.id)}`, f => { f.dia = +f.dia; por('rotina', r, f); }); },
   tar(id){ const t = acha('tarefas', id); janela(`<h2>${t ? 'Editar' : 'Nova'} tarefa</h2><label class="c">Tarefa<input name="texto" value="${esc(t && t.texto)}" required autocomplete="off"></label><label class="c">Dia<input type="date" name="data" value="${esc(t ? t.data : hoje())}" required></label>${rod('tarefas', t && t.id)}`, f => { por('tarefas', t, t ? f : Object.assign(f, { feito:false })); }); },
+  maisAbas(){ const g = $('dlg'); g.innerHTML = `<div class="menu">${ABAS.filter(x => !['hoje','dias','tarefas'].includes(x[0])).map(([a, t]) => `<button data-a="ir" data-v="${a}">${t}</button>`).join('')}<button data-a="fecharD" class="txt">Fechar</button></div>`; g.showModal(); },
   novo(){ const g = $('dlg'); g.innerHTML = `<h2>O que você quer criar?</h2><div class="esc" style="margin-top:16px">${[['tar','Tarefa'],['comp','Compromisso'],['rot','Rotina da semana'],['plano','Plano de ação'],['pesEd','Pessoa do 1:1']].map(([a, t]) => `<button data-a="${a}">${t}</button>`).join('')}</div><div class="rod"><div><button data-a="fecharD">Cancelar</button></div></div>`; g.showModal(); },
   pesEd(id){ const p = acha('pessoas', id); janela(`<h2>${p ? 'Editar' : 'Nova'} pessoa</h2><label class="c">Nome<input name="nome" value="${esc(p && p.nome)}" required></label><label class="c">Cargo ou setor<input name="cargo" value="${esc(p && p.cargo)}"></label>${rod('pessoas', p && p.id)}`, f => { por('pessoas', p, f); if(!p) pessoa = DB.pessoas[DB.pessoas.length - 1].id; }); },
   fechar(id){ const p = acha('pontos', id); if(!p) return; janela(`<h2>Ponto conversado</h2><p>${esc(p.texto)}</p><label class="c">Quando<input type="date" name="fechado" value="${hoje()}" required></label><label class="c">O que ficou combinado<textarea name="nota"></textarea></label>${rod()}`, f => { Object.assign(p, f); }); },
@@ -393,11 +404,11 @@ const mudaMes = n => { const [a, m] = mes.split('-').map(Number), d = new Date(a
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if(!b || !DB) return; const s = b.dataset;
   const A = {
-    ir(){ aba = s.v; busca = $('busca').value = ''; if(aba === 'hoje') dia = hoje(); desenhar(); window.scrollTo(0, 0); },
+    ir(){ if($('dlg').open) $('dlg').close(); aba = s.v; busca = $('busca').value = ''; if(aba === 'hoje') dia = hoje(); desenhar(); window.scrollTo(0, 0); },
     'd-'(){ dia = mais(dia, -1); desenhar(); }, 'd+'(){ dia = mais(dia, 1); desenhar(); }, d0(){ dia = hoje(); desenhar(); },
     's-'(){ sem = mais(sem, -7); desenhar(); }, 's+'(){ sem = mais(sem, 7); desenhar(); }, s0(){ sem = segunda(hoje()); desenhar(); },
     'm-'(){ mudaMes(-1); desenhar(); }, 'm+'(){ mudaMes(1); desenhar(); },
-    comp(){ J.comp(s.id, s.d, s.t); }, novo(){ J.novo(); }, verPes(){ pessoa = s.id; aba = 'um'; busca = $('busca').value = ''; desenhar(); }, rot(){ J.rot(s.id, s.dia); }, tar(){ J.tar(s.id); }, pesEd(){ J.pesEd(s.id); }, fechar(){ J.fechar(s.id); }, plano(){ J.plano(s.id); }, locais(){ J.locais(); },
+    comp(){ J.comp(s.id, s.d, s.t); }, novo(){ J.novo(); }, maisAbas(){ J.maisAbas(); }, verMes(){ mes = s.d.slice(0, 7); aba = 'dias'; desenhar(); window.scrollTo(0, 0); }, verDia(){ dia = s.d; aba = 'hoje'; desenhar(); window.scrollTo(0, 0); }, verPes(){ pessoa = s.id; aba = 'um'; busca = $('busca').value = ''; desenhar(); }, rot(){ J.rot(s.id, s.dia); }, tar(){ J.tar(s.id); }, pesEd(){ J.pesEd(s.id); }, fechar(){ J.fechar(s.id); }, plano(){ J.plano(s.id); }, locais(){ J.locais(); },
     pes(){ pessoa = s.id; desenhar(); },
     dia(){ if(aba === 'dias' && pincel){ porDia(s.d, pincel === 'limpar' ? [] : [{ local:pincel, ini:local(pincel).folga ? '' : pincelH, fim:'' }]); salvar(); desenhar(); } else J.dia(s.d); },
     pincel(){ pincel = pincel === s.v ? '' : s.v; desenhar(); },
@@ -424,9 +435,9 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   const f = e.target.dataset.f; if(!f) return; e.preventDefault();
   const v = Object.fromEntries(new FormData(e.target)), t = v.t.trim(); if(!t) return;
-  if(f === 'tar') DB.tarefas.push({ id:uid(), data:dia, texto:t, feito:false });
+  if(f === 'tar') DB.tarefas.push({ id:uid(), data:e.target.dataset.d || dia, texto:t, feito:false });
   else DB.pontos.push({ id:uid(), pessoa, tag:v.g, texto:t, data:hoje() });
-  salvar(); desenhar(); const c = document.querySelector(`[data-f=${f}] [name=t]`); if(c) c.focus();
+  salvar(); desenhar(); const c = document.querySelector(`[data-f=${f}]${e.target.dataset.d ? `[data-d="${e.target.dataset.d}"]` : ''} [name=t]`); if(c) c.focus();
 });
 abrir();
 })();
