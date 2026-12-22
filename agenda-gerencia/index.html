@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda Gerência · Saint Center</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Questrial&display=swap">
+<style>
+:root{--ceu:#e9f4fc;--ceu2:#d3e8f7;--azul:#a5d0ee;--forte:#2b6f9f;--tinta:#16324a;--sub:#527089;--linha:#cfe1ee;--branco:#fff;--alerta:#a4432f;
+ --font:"Questrial","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--ceu);color:var(--tinta);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--linha);background:var(--branco);border-radius:999px;padding:9px 17px;font-size:14px}
+button:hover{border-color:var(--forte)}
+button.pri{background:var(--tinta);border-color:var(--tinta);color:#fff}button.pri:hover{background:var(--forte)}
+button.txt{border:0;background:none;padding:6px 8px;color:var(--forte);text-decoration:underline;text-underline-offset:3px}
+button.x{border:0;background:none;padding:4px 9px;color:var(--sub);font-size:18px;line-height:1}button.x:hover{color:var(--alerta)}
+:focus-visible{outline:2px solid var(--forte);outline-offset:2px}
+input:not([type=checkbox]),select,textarea{width:100%;border:1px solid var(--linha);background:#fff;border-radius:10px;padding:10px 12px;min-width:0}
+textarea{min-height:84px;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--forte);flex:none;margin:1px 0 0;cursor:pointer}
+label.c{display:block;font-size:13px;color:var(--sub);margin-top:12px}label.c>*{margin-top:4px;color:var(--tinta);font-size:15px}
+h1,h2,h3{font-weight:400;margin:0;line-height:1.2}
+.topo{background:linear-gradient(180deg,var(--azul),var(--ceu));padding:28px 28px 0}
+.in{max-width:1120px;margin:0 auto}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.cab h1{font-size:34px}.cab p{margin:6px 0 0;color:#2f536e}
+.selo{font-size:13px;color:#2f536e}.selo.erro{color:var(--alerta)}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto;scrollbar-width:none}
+nav button{border:0;background:none;border-radius:12px 12px 0 0;padding:11px 16px;white-space:nowrap;color:#2f536e;font-size:15px}
+nav button[aria-current]{background:var(--branco);color:var(--tinta)}
+main{padding:24px 28px 80px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.pn{background:var(--branco);border-radius:18px;padding:20px 22px;margin-bottom:18px}
+.pn h2{font-size:20px;margin-bottom:12px}.tit{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.tit h2{margin:0}
+.onde{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.onde strong{font-weight:400;font-size:26px;display:block}
+.li{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--ceu2)}.li:first-child{border-top:0}
+.li .m{flex:1;min-width:0;overflow-wrap:anywhere}.li .m small{display:block;color:var(--sub);font-size:13px}
+.li.ok .t{text-decoration:line-through;color:var(--sub)}
+.hora{min-width:50px;color:var(--forte);font-variant-numeric:tabular-nums}
+.vazio{color:var(--sub);margin:4px 0}
+.linha{display:flex;gap:8px;margin-top:12px}.linha input{flex:1}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.atr{color:var(--alerta)!important}
+.pt{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;line-height:1.35}
+.azul{background:#bfe0f6;color:#0f3f61}.verde{background:#c8e9dc;color:#154a38}.lilas{background:#dcd6f3;color:#3a2f6b}.areia{background:#f1e6cd;color:#5e4a1a}.cinza{background:#e1e7ec;color:#33444f}
+.mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mes .s{font-size:13px;color:var(--sub);text-align:center;padding:4px 0}
+.d{border-radius:12px;border:1px solid var(--linha);background:#fff;min-height:92px;padding:7px 8px;text-align:left;display:flex;flex-direction:column;gap:4px;align-items:stretch;font-size:13px}
+.d .n{font-size:15px}.d.hoje{border:2px solid var(--forte)}.d .pt{border-radius:7px;padding:3px 6px;overflow-wrap:anywhere}.d small{color:var(--sub)}
+.pinc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pinc button[aria-pressed=true],.esc button[aria-pressed=true]{box-shadow:0 0 0 2px var(--tinta)}
+.pinc input{width:120px}
+.sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.sd{background:#fff;border-radius:14px;padding:12px;min-height:240px;min-width:0}
+.sd.hoje{box-shadow:inset 0 0 0 2px var(--forte)}
+.sd h3{font-size:15px;margin-bottom:6px}.sd .li{padding:7px 0;font-size:14px;gap:7px}.sd .li input{width:17px;height:17px}.sd .txt{padding-left:0;font-size:13px}
+.sd .pt{margin:0 4px 4px 0}
+.pes{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+.pes .lst button{display:block;width:100%;text-align:left;border-radius:12px;margin-bottom:6px;padding:11px 14px}
+.pes .lst button[aria-current]{background:var(--ceu2);border-color:var(--azul)}.pes small{color:var(--sub);display:block}
+dialog{border:0;border-radius:20px;padding:24px;width:min(480px,calc(100vw - 24px));color:var(--tinta);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(22,50,74,.4)}
+dialog h2{font-size:22px}.rod{display:flex;justify-content:space-between;gap:8px;margin-top:20px;flex-wrap:wrap}.rod>div{display:flex;gap:8px;margin-left:auto}
+.tur{border:1px solid var(--linha);border-radius:14px;padding:12px;margin-top:12px}.esc{display:flex;flex-wrap:wrap;gap:7px}
+.aviso{background:#fbeee6;color:#7c3320;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;border-radius:999px;padding:11px 20px;max-width:90vw;z-index:9}
+.porta{max-width:440px;margin:18vh auto 0;text-align:center;padding:0 24px}.porta h1{font-size:28px;margin-bottom:10px}
+.pq{display:none}
+@media(max-width:900px){.gd{display:none}.pq{display:inline}.d .pt{text-align:center;padding:2px 1px!important}.cols,.pes{grid-template-columns:minmax(0,1fr)}.sem{grid-template-columns:minmax(0,1fr)}.sd{min-height:0}
+ .topo{padding:20px 16px 0}main{padding:16px 12px 70px}.cab h1{font-size:27px}.mes{gap:3px}.d{min-height:70px;padding:5px 4px;border-radius:9px}.d .pt{font-size:11px;padding:2px 4px}.d small{font-size:11px}.pn{padding:16px}}
+</style>
+</head>
+<body>
+<div id="porta" class="porta"><h1 id="pTit">Abrindo sua agenda</h1><p id="pMsg">Só um instante.</p><button id="pBt" class="pri" hidden>Tentar de novo</button></div>
+<div id="app" hidden>
+<header class="topo"><div class="in">
+  <div class="cab"><div><h1 id="oi"></h1><p id="hojeTxt"></p></div><span class="selo" id="selo" role="status"></span></div>
+  <nav id="nav" aria-label="Partes da agenda"></nav>
+</div></header>
+<main><div class="in" id="tela"></div></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+(() => {
+const API = 'https://script.google.com/macros/s/AKfycbyWR9ceeCuNbgk_yjyzn-8mCQwCgpSVpFrn3gvsS2HGniMxP14pNNmVIRXLGqP8_F3g/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const token = () => { try{ return localStorage.getItem('sc-token') || ''; }catch(_){ return ''; } };
+const EU = (() => { try{ return JSON.parse(localStorage.getItem('sc-user') || 'null') || {}; }catch(_){ return {}; } })();
+const p2 = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const de = s => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d); };
+const mais = (s, n) => { const d = de(s); d.setDate(d.getDate() + n); return iso(d); };
+const hoje = () => iso(new Date());
+const SEM = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const segunda = s => mais(s, -((de(s).getDay() + 6) % 7));
+const curta = s => { const d = de(s); return `${SEM[d.getDay()].slice(0, 3).toLowerCase()}, ${d.getDate()} ${MES[d.getMonth()].slice(0, 3)}`; };
+const LISTAS = ['locais','dias','tarefas','comps','rotina','feitas','pessoas','pontos','planos','lixeira'];
+const TAGS = ['Assunto','Desenvolvimento','Processo','Resultado','Elogio','Combinado'];
+const ABAS = [['hoje','Hoje'],['semana','Rotina da semana'],['dias','Onde vou estar'],['comps','Compromissos'],['um','1:1'],['planos','Planos de ação'],['lixo','Lixeira e cópias']];
+const completar = o => { o = o && typeof o === 'object' ? o : {}; LISTAS.forEach(k => { if(!Array.isArray(o[k])) o[k] = []; }); o.v = 1; return o; };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+let DB = null, base = null, baseEm = 0, aba = 'hoje', dia = hoje(), sem = segunda(hoje()), mes = hoje().slice(0, 7), pincel = '', pincelH = '', pessoa = '', copias = null;
+
+/* ===== servidor ===== */
+async function call(fn, ...a){
+  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ fn, args:[token()].concat(a) }) });
+  const j = await r.json(); if(!j.ok) throw Object.assign(new Error(j.erro || 'Erro'), { servidor:true }); return j.resultado;
+}
+/* junta item por item: o que mudou só de um lado vale; apagado aqui e alterado lá, fica o alterado */
+const S = v => v === undefined ? undefined : JSON.stringify(v);
+function juntar(b, l, r){
+  const o = completar({});
+  LISTAS.forEach(k => {
+    const m = x => new Map(((x && x[k]) || []).map(i => [i.id, i])), mb = m(b), ml = m(l), mr = m(r);
+    o[k] = [...new Set([...mr.keys(), ...ml.keys()])].map(id => {
+      const bi = S(mb.get(id)), li = S(ml.get(id)), ri = S(mr.get(id));
+      if(li === bi) return mr.get(id);
+      if(ri === bi) return ml.get(id);
+      return ml.get(id) || mr.get(id);
+    }).filter(Boolean);
+  });
+  return o;
+}
+/* no aparelho só fica o que ainda não foi gravado; depois de salvo, some */
+const KP = 'sg-ger-pendente';
+const pendente = () => { try{ if(S(DB) === S(base)) localStorage.removeItem(KP); else localStorage.setItem(KP, JSON.stringify({ u:EU.login, base, db:DB })); }catch(_){} };
+function selo(t, erro){ $('selo').textContent = t; $('selo').className = 'selo' + (erro ? ' erro' : ''); }
+let tS = 0, gravando = false;
+function salvar(){ pendente(); selo('Salvando…'); clearTimeout(tS); tS = setTimeout(gravar, 900); }
+async function gravar(){
+  if(gravando) return;
+  gravando = true;
+  try{
+    for(let i = 0; i < 6 && S(DB) !== S(base); i++){
+      const txt = JSON.stringify(DB), r = await call('gerSalvar', txt, baseEm);
+      if(!r.conflito){ base = JSON.parse(txt); baseEm = r.em; continue; }
+      await receber(await call('gerLer'));
+    }
+    pendente(); selo(S(DB) === S(base) ? 'Tudo salvo' : 'Salvando…');
+  }catch(e){ falhou(e); }
+  gravando = false;
+  if(S(DB) !== S(base)){ clearTimeout(tS); tS = setTimeout(gravar, 15000); }
+}
+async function receber(s){
+  const rem = completar(s.dados ? JSON.parse(s.dados) : clone(s.inicial || {}));
+  DB = DB ? juntar(base, DB, rem) : clone(rem); base = clone(rem); baseEm = s.em;
+}
+function falhou(e){
+  if(/sess[aã]o|entre nova|desativado|nova senha/i.test(e.message)){ selo('Entre de novo no Saint Center para salvar', true); try{ parent.postMessage({ saintCenter:'sessao-expirou' }, location.origin); }catch(_){} }
+  else selo('Sem conexão. Tento de novo em instantes', true);
+}
+const editando = () => $('dlg').open || (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.value);
+let ultima = 0;
+async function puxar(){
+  if(!DB || gravando || editando() || document.visibilityState !== 'visible' || Date.now() - ultima < 40000) return;
+  ultima = Date.now();
+  try{ const s = await call('gerLer'); if(gravando || editando()) return; if(s.em !== baseEm){ await receber(s); desenhar(); } if(S(DB) !== S(base)) gravar(); else selo('Tudo salvo'); }catch(e){ falhou(e); }
+}
+async function abrir(){
+  $('pBt').hidden = true; $('pTit').textContent = 'Abrindo sua agenda'; $('pMsg').textContent = 'Só um instante.';
+  if(!token()){ $('pTit').textContent = 'Entre pelo Saint Center'; $('pMsg').textContent = 'Esta agenda abre com o login do Saint Center.'; return; }
+  try{
+    const s = await call('gerLer');
+    let p = null; try{ p = JSON.parse(localStorage.getItem(KP) || 'null'); }catch(_){}
+    if(p && p.u === EU.login && p.db){ DB = completar(p.db); base = completar(p.base); }
+    await receber(s); ultima = Date.now();
+    pessoa = (DB.pessoas[0] || {}).id || '';
+    $('porta').hidden = true; $('app').hidden = false; desenhar();
+    if(!s.dados || S(DB) !== S(base)){ if(!s.dados) base = null; salvar(); } else selo('Tudo salvo');
+    setInterval(puxar, 15000); document.addEventListener('visibilitychange', puxar); window.addEventListener('focus', puxar);
+  }catch(e){
+    const pes = /pessoal/i.test(e.message);
+    $('pTit').textContent = pes ? 'Agenda pessoal' : 'Não consegui abrir agora';
+    $('pMsg').textContent = pes ? 'Esta agenda só abre com o login da gerência.' : (e.servidor ? e.message : 'Verifique a internet e tente de novo. Nada foi perdido.');
+    $('pBt').hidden = pes;
+  }
+}
+$('pBt').onclick = abrir;
+window.addEventListener('beforeunload', e => { if(DB && S(DB) !== S(base)){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ===== ajuda ===== */
+let tT = 0; function toast(t){ $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tT); tT = setTimeout(() => $('toast').hidden = true, 3200); }
+const acha = (k, id) => DB[k].find(x => x.id === id);
+const porHora = (a, b) => (a.ini || a.hora || '99').localeCompare(b.ini || b.hora || '99');
+const local = id => acha('locais', id) || { nome:'Outro', cor:'cinza' };
+const cor = c => ['azul','verde','lilas','areia'].includes(c) ? c : 'cinza';
+const horas = t => t.ini && t.fim ? `${t.ini} às ${t.fim}` : t.ini ? `após ${t.ini}` : t.fim ? `até ${t.fim}` : 'dia todo';
+const sigla = n => { const p = String(n).trim().split(/\s+/); return p.length < 2 ? n : p.map(x => x === x.toUpperCase() ? x : x[0].toUpperCase()).join(''); };
+const turnos = d => ((acha('dias', d) || {}).turnos || []).slice().sort((a, b) => (a.ini || '').localeCompare(b.ini || ''));
+const etq = t => `<span class="pt ${cor(local(t.local).cor)}">${esc(local(t.local).nome)}${local(t.local).folga ? '' : ' · ' + horas(t)}</span>`;
+const compsDe = d => DB.comps.filter(c => c.data === d).sort(porHora);
+const rotDe = d => DB.rotina.filter(r => +r.dia === de(d).getDay()).sort(porHora);
+const feita = (r, d) => !!acha('feitas', r.id + '@' + d);
+function foraDoLocal(c){ if(!c.local || !c.data) return false; const t = turnos(c.data); if(!t.length) return false; return !t.some(x => x.local === c.local && (!c.ini || ((!x.ini || c.ini >= x.ini) && (!x.fim || c.ini < x.fim)))); }
+const NOMES = { tarefas:'Tarefa', comps:'Compromisso', rotina:'Rotina', pontos:'Ponto de 1:1', planos:'Plano de ação', pessoas:'Pessoa do 1:1' };
+function excluir(k, id){ const i = acha(k, id); if(!i) return; DB[k] = DB[k].filter(x => x.id !== id); DB.lixeira.unshift({ id:uid(), k, item:i, em:new Date().toISOString() }); salvar(); toast('Foi para a lixeira'); }
+const itComp = (c, comDia) => `<div class="li"><span class="hora">${esc(c.ini || 'livre')}</span><div class="m">${esc(c.titulo)}<small>${comDia ? curta(c.data) + ' · ' : ''}${esc(c.tipo || 'Compromisso')}${c.fim ? ' · até ' + esc(c.fim) : ''}${c.local ? ' · ' + esc(local(c.local).nome) : ''}</small>${c.obs ? `<small>${esc(c.obs)}</small>` : ''}${foraDoLocal(c) ? `<small class="atr">Você não está em ${esc(local(c.local).nome)} nesse horário</small>` : ''}</div><button class="txt" data-a="comp" data-id="${esc(c.id)}">Editar</button></div>`;
+const itTar = (t, atr) => `<div class="li ${t.feito ? 'ok' : ''}"><input type="checkbox" data-c="tar" data-id="${esc(t.id)}" ${t.feito ? 'checked' : ''} aria-label="Concluir ${esc(t.texto)}"><div class="m"><span class="t">${esc(t.texto)}</span>${atr ? `<small class="atr">de ${curta(t.data)}</small>` : ''}</div>${atr ? `<button class="txt" data-a="trazer" data-id="${esc(t.id)}">Passar para hoje</button>` : `<button class="txt" data-a="tar" data-id="${esc(t.id)}">Editar</button>`}</div>`;
+const itRot = (r, d, ed) => `<div class="li ${feita(r, d) ? 'ok' : ''}"><input type="checkbox" data-c="rot" data-id="${esc(r.id)}" data-d="${d}" ${feita(r, d) ? 'checked' : ''} aria-label="Concluir ${esc(r.texto)}"><div class="m"><span class="t">${esc(r.texto)}</span>${r.hora ? `<small>${esc(r.hora)}</small>` : ''}${ed ? `<button class="txt" data-a="rot" data-id="${esc(r.id)}">Editar</button>` : ''}</div></div>`;
+
+/* ===== telas ===== */
+const T = {
+  hoje(){
+    const h = hoje(), t = turnos(dia), tar = DB.tarefas.filter(x => x.data === dia).sort((a, b) => a.feito - b.feito), atr = dia === h ? DB.tarefas.filter(x => !x.feito && x.data < h) : [], cs = compsDe(dia), rs = rotDe(dia), d = de(dia);
+    const prox = DB.comps.filter(c => c.data > dia).sort((a, b) => (a.data + (a.ini || '')).localeCompare(b.data + (b.ini || ''))).slice(0, 5);
+    const pend = DB.pontos.filter(p => !p.fechado).length;
+    return `<div class="pn onde"><div><strong>${dia === h ? 'Hoje' : SEM[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}</strong><div style="margin-top:8px">${t.length ? t.map(etq).join(' ') : '<span class="vazio">Local ainda não definido</span>'}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button data-a="d-" aria-label="Dia anterior">←</button>${dia !== h ? '<button data-a="d0">Hoje</button>' : ''}<button data-a="d+" aria-label="Próximo dia">→</button><button data-a="dia" data-d="${dia}">Mudar local</button></div></div>
+    <div class="cols"><div>
+      <section class="pn"><h2>Lista do dia</h2>${atr.map(x => itTar(x, true)).join('')}${tar.map(x => itTar(x)).join('')}${!tar.length && !atr.length ? '<p class="vazio">Nada na lista. Escreva abaixo o que precisa sair hoje.</p>' : ''}
+        <form class="linha" data-f="tar"><input name="t" placeholder="Nova tarefa" aria-label="Nova tarefa" autocomplete="off" required><button class="pri">Adicionar</button></form></section>
+      ${rs.length ? `<section class="pn"><h2>Rotina de ${SEM[d.getDay()].toLowerCase()}</h2>${rs.map(r => itRot(r, dia)).join('')}</section>` : ''}
+    </div><div>
+      <section class="pn"><div class="tit"><h2>Compromissos</h2><button data-a="comp" data-d="${dia}">Novo</button></div>${cs.map(c => itComp(c)).join('') || '<p class="vazio">Nenhum compromisso neste dia.</p>'}</section>
+      ${prox.length ? `<section class="pn"><h2>Em seguida</h2>${prox.map(c => itComp(c, true)).join('')}</section>` : ''}
+      ${pend ? `<section class="pn"><h2>1:1</h2><p class="vazio">${pend} ${pend === 1 ? 'ponto' : 'pontos'} para conversar.</p><button data-a="ir" data-v="um">Abrir 1:1</button></section>` : ''}
+    </div></div>`;
+  },
+  semana(){
+    const f = mais(sem, 6);
+    return `<div class="tit"><h2>${de(sem).getDate()} de ${MES[de(sem).getMonth()]} a ${de(f).getDate()} de ${MES[de(f).getMonth()]}</h2><div style="display:flex;gap:6px"><button data-a="s-" aria-label="Semana anterior">←</button><button data-a="s0">Esta semana</button><button data-a="s+" aria-label="Próxima semana">→</button><button class="pri" data-a="rot">Nova rotina</button></div></div>
+    <p class="vazio" style="margin-bottom:14px">A rotina se repete toda semana no dia escolhido. O que você marca como feito vale só para aquela data.</p>
+    <div class="sem">${[0,1,2,3,4,5,6].map(n => { const d = mais(sem, n), x = de(d); return `<section class="sd ${d === hoje() ? 'hoje' : ''}"><h3>${SEM[x.getDay()]}, ${x.getDate()}</h3>${turnos(d).map(etq).join('')}
+      ${rotDe(d).map(r => itRot(r, d, true)).join('')}${compsDe(d).map(c => `<div class="li"><div class="m"><small>${esc(c.ini || 'sem hora')}</small>${esc(c.titulo)}</div></div>`).join('')}
+      <button class="txt" data-a="rot" data-dia="${x.getDay()}">Adicionar rotina</button></section>`; }).join('')}</div>`;
+  },
+  dias(){
+    const [a, m] = mes.split('-').map(Number), pri = new Date(a, m - 1, 1), tot = new Date(a, m, 0).getDate(), vz = (pri.getDay() + 6) % 7;
+    let c = ''; for(let i = 0; i < vz; i++) c += '<span></span>';
+    for(let n = 1; n <= tot; n++){ const d = `${mes}-${p2(n)}`, q = compsDe(d).length; c += `<button class="d ${d === hoje() ? 'hoje' : ''}" data-a="dia" data-d="${d}"><span class="n">${n}</span>${turnos(d).map(t => `<span class="pt ${cor(local(t.local).cor)}"><span class="gd">${esc(local(t.local).nome)}${local(t.local).folga || (!t.ini && !t.fim) ? '' : `<br>${horas(t)}`}</span><span class="pq">${esc(sigla(local(t.local).nome))}${t.ini ? '<br>' + t.ini.replace(':00', 'h').replace(/^0/, '') : ''}</span></span>`).join('')}${q ? `<small>${q} comprom.</small>` : ''}</button>`; }
+    return `<section class="pn"><div class="tit"><h2>${MES[m - 1][0].toUpperCase() + MES[m - 1].slice(1)} de ${a}</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button data-a="m-" aria-label="Mês anterior">←</button><button data-a="m+" aria-label="Próximo mês">→</button><button data-a="copiar">Copiar escala do mês</button></div></div>
+    <p class="vazio" style="margin-bottom:10px">Toque em um dia para mudar. Para marcar vários, escolha o local aqui e depois toque nos dias.</p>
+    <div class="pinc">${DB.locais.map(l => `<button class="${cor(l.cor)}" data-a="pincel" data-v="${esc(l.id)}" aria-pressed="${pincel === l.id}">${esc(l.nome)}</button>`).join('')}${pincel ? `<button data-a="pincel" data-v="limpar" aria-pressed="${pincel === 'limpar'}">Limpar dia</button>${pincel !== 'limpar' && !local(pincel).folga ? `<span>a partir das</span><input type="time" id="pincelH" value="${pincelH}" aria-label="A partir das">` : ''}<button class="txt" data-a="pincel" data-v="">Parar de marcar</button>` : ''}<button class="txt" data-a="locais">Editar locais</button></div>
+    <div class="mes">${['seg','ter','qua','qui','sex','sáb','dom'].map(x => `<span class="s">${x}</span>`).join('')}${c}</div></section>`;
+  },
+  comps(){
+    const h = hoje(), o = DB.comps.slice().sort((a, b) => (a.data + (a.ini || '')).localeCompare(b.data + (b.ini || ''))), f = o.filter(c => c.data >= h), p = o.filter(c => c.data < h).reverse();
+    return `<section class="pn"><div class="tit"><h2>Próximos compromissos</h2><button class="pri" data-a="comp">Novo compromisso</button></div>${f.map(c => itComp(c, true)).join('') || '<p class="vazio">Nenhum compromisso marcado.</p>'}</section>${p.length ? `<section class="pn"><h2>Já passaram</h2>${p.slice(0, 40).map(c => itComp(c, true)).join('')}</section>` : ''}`;
+  },
+  um(){
+    const p = acha('pessoas', pessoa) || DB.pessoas[0]; if(p) pessoa = p.id;
+    const ps = p ? DB.pontos.filter(x => x.pessoa === p.id) : [], ab = ps.filter(x => !x.fechado), fe = ps.filter(x => x.fechado).sort((a, b) => b.fechado.localeCompare(a.fechado));
+    return `<div class="pes"><div class="pn lst">${DB.pessoas.map(x => { const n = DB.pontos.filter(y => y.pessoa === x.id && !y.fechado).length; return `<button data-a="pes" data-id="${esc(x.id)}" ${p && x.id === p.id ? 'aria-current="true"' : ''}>${esc(x.nome)}<small>${esc(x.cargo || '')}${n ? ` · ${n} em aberto` : ''}</small></button>`; }).join('')}<button class="txt" data-a="pesEd">Adicionar pessoa</button></div>
+    ${p ? `<div><section class="pn"><div class="tit"><h2>Para conversar com ${esc(p.nome)}</h2><button data-a="pesEd" data-id="${esc(p.id)}">Editar pessoa</button></div>
+      ${ab.map(x => `<div class="li"><div class="m"><small>${esc(x.tag)} · ${curta(x.data)}</small>${esc(x.texto)}</div><button data-a="fechar" data-id="${esc(x.id)}">Conversado</button><button class="x" data-a="del" data-k="pontos" data-id="${esc(x.id)}" aria-label="Excluir ponto">×</button></div>`).join('') || '<p class="vazio">Nenhum ponto em aberto.</p>'}
+      <form data-f="ponto"><label class="c">Novo ponto<textarea name="t" required placeholder="O que você quer levar para a conversa"></textarea></label><div class="linha"><select name="g" aria-label="Tipo">${TAGS.map(t => `<option>${t}</option>`).join('')}</select><button class="pri">Adicionar</button></div></form></section>
+      ${fe.length ? `<section class="pn"><h2>Histórico</h2>${fe.map(x => `<div class="li"><div class="m"><small>${esc(x.tag)} · conversado em ${curta(x.fechado)}</small>${esc(x.texto)}${x.nota ? `<small>Combinado: ${esc(x.nota)}</small>` : ''}</div></div>`).join('')}</section>` : ''}</div>` : '<div class="pn"><p class="vazio">Adicione a primeira pessoa para começar a pauta.</p></div>'}</div>`;
+  },
+  planos(){
+    const h = hoje();
+    return `<div class="tit"><h2>Planos de ação</h2><button class="pri" data-a="plano">Novo plano</button></div>${DB.planos.slice().sort((a, b) => (a.prazo || '9').localeCompare(b.prazo || '9')).map(p => { const n = p.passos.filter(x => x.ok).length, fim = p.passos.length && n === p.passos.length; return `<section class="pn"><div class="tit"><div><h2>${esc(p.titulo)}</h2><small class="${p.prazo && p.prazo < h && !fim ? 'atr' : ''}">${p.prazo ? 'Prazo: ' + curta(p.prazo) + ' · ' : ''}${n} de ${p.passos.length} passos</small></div><button data-a="plano" data-id="${esc(p.id)}">Editar</button></div>${p.obs ? `<p style="margin:0 0 8px">${esc(p.obs)}</p>` : ''}${p.passos.map((x, i) => `<div class="li ${x.ok ? 'ok' : ''}"><input type="checkbox" data-c="passo" data-id="${esc(p.id)}" data-i="${i}" ${x.ok ? 'checked' : ''} aria-label="Concluir ${esc(x.t)}"><div class="m"><span class="t">${esc(x.t)}</span></div></div>`).join('')}</section>`; }).join('') || '<section class="pn"><p class="vazio">Nenhum plano ainda. Crie um com título, prazo e os passos.</p></section>'}`;
+  },
+  lixo(){
+    return `<section class="pn"><h2>Lixeira</h2>${DB.lixeira.map(x => `<div class="li"><div class="m"><small>${NOMES[x.k] || ''} · excluído em ${curta(iso(new Date(x.em)))}</small>${esc(x.item.titulo || x.item.texto || x.item.nome)}</div><button data-a="volta" data-id="${esc(x.id)}">Recuperar</button></div>`).join('') || '<p class="vazio">Nada excluído.</p>'}</section>
+    <section class="pn"><div class="tit"><h2>Cópias de segurança</h2><button data-a="copias">Ver cópias</button></div><p class="vazio">A agenda guarda uma cópia automática por dia de uso e mantém as últimas 60. Recuperar traz de volta o que falta, sem apagar o que existe hoje.</p>${copias ? copias.map(c => `<div class="li"><div class="m">${curta(c.dia)}</div><button data-a="copia" data-em="${c.em}">Trazer o que falta</button></div>`).join('') || '<p class="vazio">Ainda não há cópias.</p>' : ''}</section>`;
+  }
+};
+function desenhar(){
+  const h = new Date().getHours(), n = String(EU.nome || '').split(/[\s|]+/)[0], d = de(hoje());
+  $('oi').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}${n ? ', ' + n : ''}`;
+  $('hojeTxt').textContent = `${SEM[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`;
+  $('nav').innerHTML = ABAS.map(([k, t]) => `<button data-a="ir" data-v="${k}" ${k === aba ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  $('tela').innerHTML = T[aba]();
+}
+
+/* ===== janelas ===== */
+function janela(html, ok){
+  const g = $('dlg'); g.innerHTML = `<form method="dialog">${html}</form>`;
+  g.querySelector('form').onsubmit = e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); if(ok(f, e.target) === false) return; g.close(); salvar(); desenhar(); };
+  if(!g.open) g.showModal();
+}
+const rod = (k, id) => `<div class="rod">${id ? `<button type="button" class="txt" data-a="delD" data-k="${k}" data-id="${esc(id)}">Excluir</button>` : ''}<div><button type="button" data-a="fecharD">Cancelar</button><button class="pri">Salvar</button></div></div>`;
+const optLoc = v => `<option value="">Sem local</option>` + DB.locais.filter(l => !l.folga).map(l => `<option value="${esc(l.id)}" ${l.id === v ? 'selected' : ''}>${esc(l.nome)}</option>`).join('');
+const por = (k, o, f) => { if(o) Object.assign(o, f); else DB[k].push(Object.assign({ id:uid() }, f)); };
+const J = {
+  comp(id, d){ const c = acha('comps', id), v = c || { data:d || hoje() };
+    janela(`<h2>${c ? 'Editar' : 'Novo'} compromisso</h2><label class="c">O que é<input name="titulo" value="${esc(v.titulo)}" required autocomplete="off"></label><div class="duas"><label class="c">Data<input type="date" name="data" value="${esc(v.data)}" required></label><label class="c">Tipo<select name="tipo">${['Reunião','1:1','Compromisso','Pessoal'].map(t => `<option ${t === v.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="c">Começa<input type="time" name="ini" value="${esc(v.ini)}"></label><label class="c">Termina<input type="time" name="fim" value="${esc(v.fim)}"></label></div><label class="c">Local<select name="local">${optLoc(v.local)}</select></label><div id="avLoc" class="aviso" hidden></div><label class="c">Observação<textarea name="obs">${esc(v.obs)}</textarea></label>${rod('comps', c && c.id)}`, f => { if(f.fim && f.ini && f.fim <= f.ini){ toast('O fim precisa ser depois do início'); return false; } por('comps', c, f); });
+    const fm = $('dlg').querySelector('form'), ver = () => { const f = Object.fromEntries(new FormData(fm)), x = foraDoLocal(f); $('avLoc').hidden = !x; if(x) $('avLoc').textContent = `Nesse horário você não está em ${local(f.local).nome}. Sua escala do dia: ${turnos(f.data).map(t => local(t.local).nome + (local(t.local).folga ? '' : ' ' + horas(t))).join(', ')}.`; };
+    fm.oninput = ver; ver(); },
+  rot(id, dd){ const r = acha('rotina', id), v = r || { dia:dd ?? 1 };
+    janela(`<h2>${r ? 'Editar' : 'Nova'} rotina</h2><label class="c">O que você faz<input name="texto" value="${esc(v.texto)}" required autocomplete="off"></label><div class="duas"><label class="c">Dia da semana<select name="dia">${[1,2,3,4,5,6,0].map(n => `<option value="${n}" ${n === +v.dia ? 'selected' : ''}>${SEM[n]}</option>`).join('')}</select></label><label class="c">Horário<input type="time" name="hora" value="${esc(v.hora)}"></label></div>${rod('rotina', r && r.id)}`, f => { f.dia = +f.dia; por('rotina', r, f); }); },
+  tar(id){ const t = acha('tarefas', id); if(!t) return; janela(`<h2>Editar tarefa</h2><label class="c">Tarefa<input name="texto" value="${esc(t.texto)}" required></label><label class="c">Dia<input type="date" name="data" value="${esc(t.data)}" required></label>${rod('tarefas', id)}`, f => { Object.assign(t, f); }); },
+  pesEd(id){ const p = acha('pessoas', id); janela(`<h2>${p ? 'Editar' : 'Nova'} pessoa</h2><label class="c">Nome<input name="nome" value="${esc(p && p.nome)}" required></label><label class="c">Cargo ou setor<input name="cargo" value="${esc(p && p.cargo)}"></label>${rod('pessoas', p && p.id)}`, f => { por('pessoas', p, f); if(!p) pessoa = DB.pessoas[DB.pessoas.length - 1].id; }); },
+  fechar(id){ const p = acha('pontos', id); if(!p) return; janela(`<h2>Ponto conversado</h2><p>${esc(p.texto)}</p><label class="c">Quando<input type="date" name="fechado" value="${hoje()}" required></label><label class="c">O que ficou combinado<textarea name="nota"></textarea></label>${rod()}`, f => { Object.assign(p, f); }); },
+  plano(id){ const p = acha('planos', id); janela(`<h2>${p ? 'Editar' : 'Novo'} plano</h2><label class="c">Título<input name="titulo" value="${esc(p && p.titulo)}" required></label><label class="c">Prazo<input type="date" name="prazo" value="${esc(p && p.prazo)}"></label><label class="c">Objetivo<textarea name="obs">${esc(p && p.obs)}</textarea></label><label class="c">Passos, um por linha<textarea name="ps" style="min-height:120px">${esc(p ? p.passos.map(x => x.t).join('\n') : '')}</textarea></label>${rod('planos', p && p.id)}`, f => { const v = p ? p.passos : []; f.passos = f.ps.split('\n').map(x => x.trim()).filter(Boolean).map(t => ({ t, ok:!!(v.find(x => x.t === t) || {}).ok })); delete f.ps; por('planos', p, f); }); },
+  locais(){ janela(`<h2>Locais</h2><p class="vazio">Mude o nome ou acrescente um local novo.</p>${DB.locais.map(l => `<label class="c">${l.folga ? 'Dia sem trabalho' : 'Local'}<input name="${esc(l.id)}" value="${esc(l.nome)}" required></label>`).join('')}<label class="c">Novo local<input name="_novo" placeholder="Nome do local"></label>${rod()}`, f => { DB.locais.forEach(l => { l.nome = f[l.id].trim() || l.nome; }); if(f._novo.trim()) DB.locais.push({ id:uid(), nome:f._novo.trim(), cor:'cinza' }); }); },
+  dia(d){
+    let ts = clone(turnos(d)); if(!ts.length) ts = [{ local:'', ini:'', fim:'' }];
+    const x = de(d), ler = () => $('dlg').querySelectorAll('.tur').forEach((e, i) => { const a = e.querySelector('[name=ini]'), b = e.querySelector('[name=fim]'); if(a) ts[i].ini = a.value; if(b) ts[i].fim = b.value; });
+    const pinta = () => {
+      janela(`<h2>${SEM[x.getDay()]}, ${x.getDate()} de ${MES[x.getMonth()]}</h2>${ts.map((t, i) => `<div class="tur"><div class="esc">${DB.locais.map(l => `<button type="button" class="${cor(l.cor)}" data-tl="${i}" data-v="${esc(l.id)}" aria-pressed="${t.local === l.id}">${esc(l.nome)}</button>`).join('')}</div>${t.local && !local(t.local).folga ? `<div class="duas"><label class="c">A partir das<input type="time" name="ini" value="${esc(t.ini)}"></label><label class="c">Até<input type="time" name="fim" value="${esc(t.fim)}"></label></div>` : ''}${ts.length > 1 ? `<button type="button" class="txt" data-tx="${i}">Tirar este local</button>` : ''}</div>`).join('')}<p class="vazio">Horários em branco valem como dia todo.</p>${ts.some(t => t.local && !local(t.local).folga) ? '<button type="button" class="txt" data-tm>Adicionar outro local no mesmo dia</button>' : ''}
+      <div class="rod"><button type="button" class="txt" data-tz>Limpar dia</button><div><button type="button" data-a="fecharD">Cancelar</button><button class="pri">Salvar</button></div></div>`, () => { ler(); if(ts.some(t => t.ini && t.fim && t.fim <= t.ini)){ toast('O fim precisa ser depois do início'); return false; } porDia(d, ts); });
+      $('dlg').onclick = e => { const b = e.target.closest('button'); if(!b) return; const s = b.dataset;
+        if(s.tl !== undefined){ ler(); const l = local(s.v); if(l.folga) ts = [{ local:s.v, ini:'', fim:'' }]; else ts[+s.tl].local = s.v; pinta(); }
+        else if(s.tx !== undefined){ ler(); ts.splice(+s.tx, 1); pinta(); }
+        else if(s.tm !== undefined){ ler(); ts.push({ local:'', ini:'', fim:'' }); pinta(); }
+        else if(s.tz !== undefined){ porDia(d, []); $('dlg').close(); salvar(); desenhar(); } };
+    };
+    pinta();
+  }
+};
+$('dlg').addEventListener('close', () => { $('dlg').onclick = null; });
+function porDia(d, ts){ ts = ts.filter(t => t.local); DB.dias = DB.dias.filter(x => x.id !== d); if(ts.length) DB.dias.push({ id:d, turnos:ts }); }
+const mudaMes = n => { const [a, m] = mes.split('-').map(Number), d = new Date(a, m - 1 + n, 1); mes = iso(d).slice(0, 7); };
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if(!b || !DB) return; const s = b.dataset;
+  const A = {
+    ir(){ aba = s.v; if(aba === 'hoje') dia = hoje(); desenhar(); window.scrollTo(0, 0); },
+    'd-'(){ dia = mais(dia, -1); desenhar(); }, 'd+'(){ dia = mais(dia, 1); desenhar(); }, d0(){ dia = hoje(); desenhar(); },
+    's-'(){ sem = mais(sem, -7); desenhar(); }, 's+'(){ sem = mais(sem, 7); desenhar(); }, s0(){ sem = segunda(hoje()); desenhar(); },
+    'm-'(){ mudaMes(-1); desenhar(); }, 'm+'(){ mudaMes(1); desenhar(); },
+    comp(){ J.comp(s.id, s.d); }, rot(){ J.rot(s.id, s.dia); }, tar(){ J.tar(s.id); }, pesEd(){ J.pesEd(s.id); }, fechar(){ J.fechar(s.id); }, plano(){ J.plano(s.id); }, locais(){ J.locais(); },
+    pes(){ pessoa = s.id; desenhar(); },
+    dia(){ if(aba === 'dias' && pincel){ porDia(s.d, pincel === 'limpar' ? [] : [{ local:pincel, ini:local(pincel).folga ? '' : pincelH, fim:'' }]); salvar(); desenhar(); } else J.dia(s.d); },
+    pincel(){ pincel = pincel === s.v ? '' : s.v; desenhar(); },
+    trazer(){ acha('tarefas', s.id).data = hoje(); salvar(); desenhar(); },
+    del(){ excluir(s.k, s.id); desenhar(); },
+    delD(){ $('dlg').close(); excluir(s.k, s.id); desenhar(); },
+    fecharD(){ $('dlg').close(); },
+    volta(){ const x = acha('lixeira', s.id); if(!x) return; if(!acha(x.k, x.item.id)) DB[x.k].push(x.item); DB.lixeira = DB.lixeira.filter(y => y.id !== x.id); salvar(); desenhar(); toast('Recuperado'); },
+    async copiar(){ const [a, m] = mes.split('-').map(Number), l = DB.dias.filter(x => x.id.startsWith(mes)).sort((x, y) => x.id.localeCompare(y.id)).map(x => `Dia ${+x.id.slice(8)}: ${turnos(x.id).map(t => local(t.local).nome + (local(t.local).folga || (!t.ini && !t.fim) ? '' : ' ' + horas(t))).join(' e ')}`); try{ await navigator.clipboard.writeText(`Escala de ${MES[m - 1]} de ${a}\n${l.join('\n')}`); toast('Escala copiada'); }catch(_){ toast('O navegador não deixou copiar'); } },
+    async copias(){ b.disabled = true; try{ copias = await call('gerCopias'); desenhar(); }catch(er){ b.disabled = false; toast('Não consegui buscar as cópias agora'); } },
+    async copia(){ b.disabled = true; try{ const c = completar(JSON.parse((await call('gerCopiaLer', +s.em)).dados)); let n = 0; const lx = new Set(DB.lixeira.map(x => x.item.id)); LISTAS.filter(k => k !== 'lixeira').forEach(k => c[k].forEach(i => { if(!acha(k, i.id) && !lx.has(i.id)){ DB[k].push(i); n++; } })); if(n) salvar(); desenhar(); toast(n ? `${n} ${n === 1 ? 'item recuperado' : 'itens recuperados'}` : 'Não falta nada em relação a essa cópia'); }catch(er){ b.disabled = false; toast('Não consegui ler essa cópia'); } }
+  };
+  if(A[s.a]) A[s.a]();
+});
+document.addEventListener('change', e => {
+  const t = e.target, s = t.dataset; if(!DB) return;
+  if(t.id === 'pincelH'){ pincelH = t.value; return; }
+  if(s.c === 'tar') acha('tarefas', s.id).feito = t.checked;
+  else if(s.c === 'rot'){ const k = s.id + '@' + s.d; DB.feitas = DB.feitas.filter(x => x.id !== k); if(t.checked) DB.feitas.push({ id:k }); }
+  else if(s.c === 'passo') acha('planos', s.id).passos[+s.i].ok = t.checked;
+  else return;
+  salvar(); desenhar();
+});
+document.addEventListener('submit', e => {
+  const f = e.target.dataset.f; if(!f) return; e.preventDefault();
+  const v = Object.fromEntries(new FormData(e.target)), t = v.t.trim(); if(!t) return;
+  if(f === 'tar') DB.tarefas.push({ id:uid(), data:dia, texto:t, feito:false });
+  else DB.pontos.push({ id:uid(), pessoa, tag:v.g, texto:t, data:hoje() });
+  salvar(); desenhar(); const c = document.querySelector(`[data-f=${f}] [name=t]`); if(c) c.focus();
+});
+abrir();
+})();
+</script>
+</body>
+</html>
