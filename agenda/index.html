@@ -987,7 +987,7 @@ if(LIBERADO){
 <script src="tema.js?v=8"></script>
 <script src="projetos.js?v=1"></script>
 <script src="visual.js?v=6"></script>
-<script src="datas.js?v=5"></script>
+<script src="datas.js?v=6"></script>
 <script src="pauta11.js?v=2"></script>
 <script src="cofre.js?v=3"></script>
 <script src="radar.js?v=2"></script>
@@ -1003,7 +1003,7 @@ if(LIBERADO){
 <script>
 /* atualiza sozinha quando sai uma versão nova (aba ou aplicativo aberto há muito tempo) */
 (function(){
-  const VERSAO = '2026-12-22-4';
+  const VERSAO = '2026-12-26-1';
   async function checar(){
     try{
       const j = await fetch('../versao.json?x=' + Date.now(), { cache:'no-store' }).then(r => r.json());
