@@ -355,7 +355,7 @@ function ordenarMenu(bTar, box){
   const nav = bTar.parentElement; if(!nav) return;
   const ob = nav.querySelector('[data-aba="objetivos"]');
   if(ob){ const t = [...ob.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if(t && t.textContent.trim() !== 'Objetivos') t.textContent = 'Objetivos'; }
-  const ordem = ['painel', 'calendario', 'lista', 'objetivos', 'projetos'];
+  const ordem = ['painel', 'obrigacoes', 'calendario', 'lista', 'objetivos', 'projetos'];
   const lista = ordem.map(a => nav.querySelector(`:scope > [data-aba="${a}"]`)).filter(Boolean);
   const resto = [...nav.children].filter(el => !lista.includes(el) && el !== box);
   let atual = [...nav.children].filter(el => el !== box);

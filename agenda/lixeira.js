@@ -18,6 +18,7 @@ const COLS = {
   datas:Object.assign(arr('datas'), { nome:'Data' }), time:Object.assign(arr('time'), { nome:'Colaborador' }),
   pontos:Object.assign(sub('pauta11', 'pontos'), { nome:'Pauta 1:1' }), colabs:Object.assign(sub('pauta11', 'colabs'), { nome:'Pasta 1:1' }),
   incidentes:Object.assign(sub('incidentes', 'lista'), { nome:'Incidente' }),
+  obrigacoes:Object.assign(arr('obrigacoes'), { nome:'Obrigação do dia' }), conferencias:Object.assign(arr('conferencias'), { nome:'Conferência' }), fechamentos:Object.assign(arr('fechamentos'), { nome:'Dia finalizado' }),
   cofre:Object.assign(arr('cofre'), { nome:'Cofre' }), cofre11:Object.assign(arr('cofre11'), { nome:'Meu 1:1' }),
   empresas:Object.assign(obj('radar', 'empresas'), { nome:'Radar · empresa' }), snapshots:Object.assign(obj('radar', 'snapshots'), { nome:'Radar · notas' }), jornada:Object.assign(obj('radar', 'jornada'), { nome:'Radar · jornada' })
 };
