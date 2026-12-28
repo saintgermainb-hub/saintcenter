@@ -1,8 +1,8 @@
 /* Agenda Coordenação · Obrigações do dia
 A mesma lista volta todos os dias. Em cada obrigação: "Fluindo OK", "Identificado problema" (comentário + time responsável notificado) ou "Pausado".
-"Pausado" continua valendo nos dias seguintes até ela marcar outra situação (o.pausas = [{de, ate}]).
-"Identificado problema" também continua nos dias seguintes, com o que já foi escrito, até "Resolvido" (o.problemas = [{id, ini, de, res}]:
-ini = dia em que entrou aqui, de = dia em que foi identificado, res = dia em que foi resolvido). No dia seguinte ao resolvido volta ao normal.
+"Identificado problema" e "Pausado" continuam nos dias seguintes, com o que já foi escrito, até "Resolvido"
+(o.problemas = [{id, tipo:'erro'|'pausado', ini, de, res}]:
+ini = dia em que entrou aqui, de = dia em que foi identificado ou pausado, res = dia em que foi resolvido). No dia seguinte ao resolvido volta ao normal.
 No fim, o dia é finalizado como "conferido" (tudo respondido) ou "sem conferência" (fica registrado o que faltou).
 DB.obrigacoes = a lista fixa · DB.conferencias = uma linha por obrigação e por dia · DB.fechamentos = uma linha por dia finalizado.
 São listas com id, então sincronizam item a item. Precisa ser carregado antes de lixeira.js e sync.js. */
@@ -17,13 +17,12 @@ const hora = s => s ? new Date(s).toLocaleString('pt-BR', { day:'2-digit', month
 
 const conf = (dia, ob) => confs().find(c => c.id === dia + '-' + ob);
 const fech = dia => { const f = fechs().find(x => x.id === dia); return f && f.tipo ? f : null; };
-const pausada = (o, dia) => !!o && (o.pausas || []).some(p => p.de <= dia && (!p.ate || dia <= p.ate));
 const problema = (dia, ob) => { const o = obrs().find(x => x.id === ob); return o ? (o.problemas || []).find(p => p.ini <= dia && (!p.res || dia <= p.res)) : null; };
 const sit = (dia, ob) => {
   const c = conf(dia, ob), p = problema(dia, ob);
   if(c && c.r && fech(dia)) return c.r;   // dia finalizado não muda mais
-  if(p) return p.res === dia ? 'resolvido' : 'erro';
-  return c && c.r ? c.r : pausada(obrs().find(o => o.id === ob), dia) ? 'pausado' : '';
+  if(p) return p.res === dia ? 'resolvido' : p.tipo || 'erro';
+  return c && c.r || '';
 };
 /* registro que vale no dia: o do próprio dia ou, com problema aberto, o último que ela atualizou */
 function vale(dia, ob){
@@ -32,6 +31,7 @@ function vale(dia, ob){
   return confs().filter(x => x.ob === ob && x.dia >= p.ini && x.dia < dia).sort((a, b) => b.dia.localeCompare(a.dia))[0] || {};
 }
 const identif = (dia, ob) => { const p = problema(dia, ob), c = conf(dia, ob); return (p && p.de) || (c && c.de) || dia; };
+const tipoDe = (dia, ob) => { const p = problema(dia, ob), c = conf(dia, ob); return p ? p.tipo || 'erro' : (c && (c.tipo || (c.r === 'pausado' && 'pausado'))) || 'erro'; };
 const temDepois = (dia, ob) => confs().some(c => c.ob === ob && c.dia > dia && c.r);
 const dma = s => s.split('-').reverse().join('/');
 const ROTULO = { ok:'Fluindo OK', erro:'Identificado problema', pausado:'Pausado', resolvido:'Resolvido' };
@@ -47,6 +47,7 @@ function resumo(dia){
   const l = doDia(dia), r = { total:l.length, ok:0, erro:0, resolvido:0, pausado:0, falta:[], pend:[] };
   l.forEach(o => { const c = vale(dia, o.id), st = sit(dia, o.id);
     if(!st) r.falta.push(o.nome); else r[st]++;
+    if(st === 'pausado' && !(c.comentario || '').trim() && !(c.anexos || []).length) r.pend.push(o.nome + ' (por que foi pausado)');
     if(st === 'erro'){ const f = []; if(!(c.comentario || '').trim() && !(c.anexos || []).length) f.push('comentário'); if(!c.notificadoEm) f.push('marcar o time como notificado'); if(f.length) r.pend.push(o.nome + ' (' + f.join(' e ') + ')'); } });
   return r;
 }
@@ -60,19 +61,15 @@ function gravar(dia, ob, muda){ const c = garantir(dia, ob); Object.assign(c, mu
 function marcar(dia, ob, r){
   const o = obrs().find(x => x.id === ob), st = sit(dia, ob), novo = st === r ? '' : r, p = problema(dia, ob);
   if(r === 'resolvido'){
-    if(st === 'erro'){ if(p) p.res = dia; gravar(dia, ob, { r:'resolvido' }); toast(p ? 'Problema resolvido. Amanhã volta ao normal.' : 'Problema resolvido.'); }
-    else if(st === 'resolvido'){ if(temDepois(dia, ob)){ toast('Os dias seguintes já foram conferidos.'); return; } if(p) p.res = ''; gravar(dia, ob, { r:'erro' }); }
+    if(st === 'erro' || st === 'pausado'){ const tipo = tipoDe(dia, ob); if(p) p.res = dia; gravar(dia, ob, { r:'resolvido', tipo }); toast(p ? 'Resolvido. No próximo dia volta ao normal.' : 'Resolvido.'); }
+    else if(st === 'resolvido'){ if(temDepois(dia, ob)){ toast('Os dias seguintes já foram conferidos.'); return; } const tipo = tipoDe(dia, ob); if(p) p.res = ''; gravar(dia, ob, { r:tipo }); }
     return;
   }
   if(p && (p.ini < dia || p.res)) return;   // problema que veio de outro dia só sai em "Resolvido"
   if(p) o.problemas = o.problemas.filter(x => x !== p);
-  else if(novo === 'erro' && o && !temDepois(dia, ob)) (o.problemas = o.problemas || []).push({ id:uid(), ini:dia, de:dia, res:'' });
-  if(o && dia === hoje()){   // a pausa só começa ou termina pelo dia de hoje; os dias passados não mudam
-    const p = o.pausas = o.pausas || [], ab = p.find(x => !x.ate);
-    if(novo === 'pausado'){ if(!ab) p.push({ de:dia }); }
-    else if(ab){ if(ab.de >= dia) p.splice(p.indexOf(ab), 1); else ab.ate = iso(somaDias(deIso(dia), -1)); }
-  }
-  const muda = { r:novo }; if(novo === 'erro' && o){ muda.de = dia; const c = conf(dia, ob); if(!c || !c.time) muda.time = o.time || ''; }
+  if((novo === 'erro' || novo === 'pausado') && o && !temDepois(dia, ob)) (o.problemas = o.problemas || []).push({ id:uid(), tipo:novo, ini:dia, de:dia, res:'' });
+  const muda = { r:novo }; if(novo === 'erro' || novo === 'pausado'){ muda.de = dia; muda.tipo = novo; }
+  if(novo === 'erro' && o){ const c = conf(dia, ob); if(!c || !c.time) muda.time = o.time || ''; }
   gravar(dia, ob, muda);
 }
 
@@ -145,14 +142,14 @@ function painel(){
 }
 
 function linha(o, trava){
-  const c = vale(DIA, o.id), r = sit(DIA, o.id), pb = r === 'erro' || r === 'resolvido', p = problema(DIA, o.id), veio = !!p && p.ini < DIA, de = identif(DIA, o.id), nd = Math.round((deIso(DIA) - deIso(de)) / 864e5), id = esc(o.id), d = trava ? 'disabled' : '', ro = trava ? 'readonly' : '', url = linkOk(o.link);
+  const c = vale(DIA, o.id), r = sit(DIA, o.id), pb = !!r && r !== 'ok', tp = tipoDe(DIA, o.id), pz = tp === 'pausado', p = problema(DIA, o.id), veio = !!p && p.ini < DIA, de = identif(DIA, o.id), nd = Math.round((deIso(DIA) - deIso(de)) / 864e5), id = esc(o.id), d = trava ? 'disabled' : '', ro = trava ? 'readonly' : '', url = linkOk(o.link);
   const anx = (c.anexos || []).map((a, i) => `<span class="f"><button type="button" data-ob-arq="${esc(a.id)}">${esc(a.nome || 'arquivo')}</button>${trava ? '' : `<button type="button" data-ob-rm="${i}" data-ob="${id}" aria-label="Remover ${esc(a.nome || 'arquivo')}">×</button>`}</span>`).join('');
   const bt = k => `<button type="button" class="ob-r ${k}" data-ob-r="${k}" data-ob="${id}" aria-pressed="${r === k}" ${d}>${ROTULO[k]}</button>`;
   return `<div class="ob-it ${r}" data-ob-it="${id}"><div class="ob-l"><div class="ob-t"><h4>${esc(o.nome)}</h4>${o.detalhe ? `<p>${esc(o.detalhe)}</p>` : ''}
 ${o.fora ? '' : url ? `<div class="ob-link"><a class="btn ghost min" href="${esc(url)}" target="_blank" rel="noopener">Abrir ↗</a></div>` : `<div class="ob-link"><input type="url" data-ob-link="${id}" aria-label="Link de ${esc(o.nome)}" placeholder="Cole o link do site ou da tarefa"><button type="button" class="btn ghost min" data-ob-salvalink="${id}">Salvar link</button></div>`}</div>
-<div class="ob-b">${pb && (veio || r === 'resolvido') ? (r === 'erro' ? bt('erro') : '') : bt('ok') + bt('erro') + bt('pausado')}${pb ? bt('resolvido') : ''}</div></div>
-${trava && !c.comentario && !anx && !pb ? '' : `<div class="ob-ex">${pb ? `<div class="ob-id"><label>Problema identificado em <input type="date" data-ob-de="${id}" value="${de}" max="${DIA}" ${d}></label>${nd > 0 ? `<span>há ${nd} ${nd > 1 ? 'dias' : 'dia'}</span>` : ''}${r === 'resolvido' ? `<span>· resolvido em ${dma(DIA)}</span>` : ''}</div>` : ''}<label class="c"><span class="k">${pb ? 'O que aconteceu' : 'Comentário'}</span><textarea rows="${pb ? 3 : 1}" data-ob-ex="${id}" ${ro} placeholder="${pb ? 'Ex.: disparos atrasados desde tal dia, quais clientes, quantos…' : 'Se quiser, coloque mais detalhe'}">${esc(c.comentario || '')}</textarea></label>
-${pb ? `<div class="ob-not"><input data-ob-time="${id}" ${ro} aria-label="Time responsável" placeholder="Time responsável" value="${esc(c.time || '')}"><button type="button" class="ob-r ok" data-ob-not="${id}" aria-pressed="${!!c.notificadoEm}" ${d}>${c.notificadoEm ? 'Time notificado · ' + esc(hora(c.notificadoEm)) : 'Marcar time notificado'}</button><button type="button" class="btn ghost min" data-ob-aviso="${id}">Copiar aviso</button></div>` : ''}
+<div class="ob-b">${pb && (veio || r === 'resolvido') ? (r === 'resolvido' ? '' : bt(r)) : bt('ok') + bt('erro') + bt('pausado')}${pb ? bt('resolvido') : ''}</div></div>
+${trava && !c.comentario && !anx && !pb ? '' : `<div class="ob-ex">${pb ? `<div class="ob-id"><label>${pz ? 'Pausado em' : 'Problema identificado em'} <input type="date" data-ob-de="${id}" value="${de}" max="${DIA}" ${d}></label>${nd > 0 ? `<span>há ${nd} ${nd > 1 ? 'dias' : 'dia'}</span>` : ''}${r === 'resolvido' ? `<span>· resolvido em ${dma(DIA)}</span>` : ''}</div>` : ''}<label class="c"><span class="k">${pb ? (pz ? 'Por que foi pausado' : 'O que aconteceu') : 'Comentário'}</span><textarea rows="${pb ? 3 : 1}" data-ob-ex="${id}" ${ro} placeholder="${pb ? (pz ? 'Motivo da pausa, quem pediu, o que falta para voltar…' : 'Ex.: disparos atrasados desde tal dia, quais clientes, quantos…') : 'Se quiser, coloque mais detalhe'}">${esc(c.comentario || '')}</textarea></label>
+${pb && !pz ? `<div class="ob-not"><input data-ob-time="${id}" ${ro} aria-label="Time responsável" placeholder="Time responsável" value="${esc(c.time || '')}"><button type="button" class="ob-r ok" data-ob-not="${id}" aria-pressed="${!!c.notificadoEm}" ${d}>${c.notificadoEm ? 'Time notificado · ' + esc(hora(c.notificadoEm)) : 'Marcar time notificado'}</button><button type="button" class="btn ghost min" data-ob-aviso="${id}">Copiar aviso</button></div>` : ''}
 ${pb || anx ? `<div class="ob-anx">${anx}${trava ? '' : `<label class="btn ghost min" style="cursor:pointer">Anexar print<input type="file" multiple hidden data-ob-file="${id}"></label><span class="mut" style="font-size:11px">${ENV ? 'Anexando…' : 'ou cole com Ctrl+V no comentário'}</span>`}</div>` : ''}</div>`}</div>`;
 }
 function linhas(l, trava){
@@ -194,7 +191,7 @@ const tudo = () => { painel(); desenhar(); };
 
 /* ---------- ações ---------- */
 function finalizar(tipo){
-  doDia(DIA).forEach(o => { const st = sit(DIA, o.id); if(st){ const c = garantir(DIA, o.id); c.r = st; if(st === 'erro' || st === 'resolvido') c.de = identif(DIA, o.id); } });
+  doDia(DIA).forEach(o => { const st = sit(DIA, o.id); if(st){ const c = garantir(DIA, o.id); c.r = st; if(st !== 'ok'){ c.de = identif(DIA, o.id); c.tipo = tipoDe(DIA, o.id); } } });
   const f = { id:DIA, tipo, em:new Date().toISOString(), obs:doDia(DIA).map(o => o.id) }, at = fechs().find(x => x.id === DIA);
   if(at) Object.assign(at, f); else fechs().push(f);
   CONFIRMA = ''; salvar(); render(); toast(tipo === 'conferido' ? 'Dia finalizado e conferido.' : 'Dia finalizado sem conferência.');
@@ -202,7 +199,7 @@ function finalizar(tipo){
 sec.addEventListener('click', async e => {
   const b = e.target.closest('button'); if(!b) return; const d = b.dataset, a = d.obA;
   if(a !== 'sem') CONFIRMA = '';
-  if(d.obR){ marcar(DIA, d.ob, d.obR); tudo(); if(sit(DIA, d.ob) === 'erro'){ const t = sec.querySelector(`[data-ob-ex="${d.ob}"]`); if(t) t.focus(); } return; }
+  if(d.obR){ marcar(DIA, d.ob, d.obR); tudo(); if(['erro', 'pausado'].includes(sit(DIA, d.ob))){ const t = sec.querySelector(`[data-ob-ex="${d.ob}"]`); if(t) t.focus(); } return; }
   if(d.obSalvalink){ salvarLink(d.obSalvalink); return; }
   if(d.obNot){ const c = vale(DIA, d.obNot); gravar(DIA, d.obNot, { notificadoEm:c.notificadoEm ? '' : new Date().toISOString() }); tudo(); return; }
   if(d.obAviso){
