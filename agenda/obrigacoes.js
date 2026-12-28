@@ -134,7 +134,7 @@ irAba = function(a){ irAbaAnt(a); sec.hidden = a !== 'obrigacoes'; };
 bAba.onclick = () => { DIA = hoje(); irAba('obrigacoes'); };
 pn.onclick = e => { if(e.target.closest('button')) bAba.onclick(); };
 
-let DIA = hoje(), HOJE = DIA, EDITAR = false, CONFIRMA = '', ENV = 0;
+let DIA = hoje(), HOJE = DIA, EDITAR = false, CONFIRMA = '', ENV = 0, NOVA = null;   // NOVA = rascunho da nova tarefa, guardado para não se perder quando a tela redesenha
 
 const extra = r => (r.erro ? ' · ' + r.erro + ' com problema' : '') + (r.resolvido ? ' · ' + r.resolvido + (r.resolvido > 1 ? ' resolvidos' : ' resolvido') : '') + (r.pausado ? ' · ' + r.pausado + (r.pausado > 1 ? ' pausados' : ' pausado') : '');
 function painel(){
@@ -165,6 +165,21 @@ function edicao(){
   return `<div style="margin-bottom:18px">${obrs().map(o => `<div class="ob-ed"><div class="g">${c(o, 'nome', 'Obrigação', '')}${c(o, 'grupo', 'Sistema', 'Ex.: Martz')}${c(o, 'detalhe', 'Quais são esses disparos ou tarefas', 'Explique o que precisa ser olhado', 'tudo')}${c(o, 'link', 'Link', 'https://')}${c(o, 'time', 'Time responsável', 'Quem avisar quando der problema')}</div><div class="ob-b"><button class="btn ghost min" data-ob-sobe="${esc(o.id)}">Subir</button><button class="btn perigo min" data-ob-tira="${esc(o.id)}">Tirar da lista</button></div></div>`).join('')}
 <div class="ob-novo"><textarea id="obNovo" rows="4" aria-label="Novas obrigações" placeholder="Uma obrigação por linha. Pode colar a lista inteira."></textarea><input id="obGrupo" style="width:auto" aria-label="Sistema" placeholder="Sistema (ex.: Martz)"><button class="btn" data-ob-a="add">Adicionar</button></div></div>`;
 }
+function novaTarefa(){
+  const c = (k, t, ph, cls) => `<label class="c ${cls || ''}"><span class="k">${t}</span>${k === 'detalhe' ? `<textarea rows="2" data-ob-nova="${k}" placeholder="${ph}">${esc(NOVA[k] || '')}</textarea>` : `<input data-ob-nova="${k}" placeholder="${ph}" value="${esc(NOVA[k] || '')}">`}</label>`;
+  return `<div class="ob-ed" id="obNovaT"><div class="g">${c('nome', 'Nova tarefa', 'O que você precisa conferir todo dia', 'tudo')}${c('grupo', 'Sistema (opcional)', 'Ex.: Nuvem, Martz')}${c('time', 'Time responsável (opcional)', 'Quem avisar quando der problema')}${c('link', 'Link (opcional)', 'https://', 'tudo')}${c('detalhe', 'Detalhe (opcional)', 'Explique o que precisa ser olhado', 'tudo')}</div><div class="ob-b"><button type="button" class="btn" data-ob-a="salvanova">Adicionar tarefa</button><button type="button" class="btn ghost" data-ob-a="cancelanova">Cancelar</button></div></div>`;
+}
+function adicionarNova(){
+  const v = k => String(NOVA && NOVA[k] || '').trim(), nome = v('nome');
+  const foco = k => { const i = sec.querySelector(`[data-ob-nova="${k}"]`); if(i) i.focus(); };
+  if(!nome){ toast('Escreva o nome da tarefa.'); foco('nome'); return; }
+  if(obrs().some(o => norm(o.nome) === norm(nome))){ toast('Essa tarefa já está na lista.'); foco('nome'); return; }
+  const link = linkOk(v('link')); if(v('link') && !link){ toast('Esse link não é válido.'); foco('link'); return; }
+  const o = { id:uid(), nome, grupo:v('grupo'), desde:hoje() }; if(link) o.link = link; ['detalhe', 'time'].forEach(k => { if(v(k)) o[k] = v(k); });
+  obrs().push(o); NOVA = null; DIA = hoje(); salvar(); tudo();
+  toast(fech(DIA) ? 'Tarefa adicionada. O dia de hoje já foi finalizado, então ela começa amanhã.' : 'Tarefa adicionada. Ela aparece todos os dias.');
+  const it = sec.querySelector(`[data-ob-it="${o.id}"]`); if(it) it.scrollIntoView({ block:'center' });
+}
 function fim(l, f, r){
   if(!l.length) return '';
   if(f) return `<div class="ob-fim ${f.tipo}"><p>${f.tipo === 'conferido' ? 'Finalizado e conferido' : 'Finalizado sem conferência'} em ${esc(hora(f.em))}.${r.falta.length ? '<br>Ficou sem conferir: ' + esc(r.falta.join(', ')) + '.' : ''}${extra(r) ? '<br>' + esc(extra(r).slice(3)) + '.' : ''}</p><button class="btn ghost min" data-ob-a="reabrir">Reabrir o dia</button></div>`;
@@ -186,8 +201,8 @@ function historico(){
 function desenhar(){
   const l = doDia(DIA), f = fech(DIA), r = resumo(DIA), edita = EDITAR || !obrs().length;
   sec.innerHTML = `<div class="card"><div class="ob-cab"><div><span class="k">${DIA === hoje() ? 'Hoje' : 'Outro dia'}</span><h2>Obrigações do dia</h2><div class="mut" style="font-size:13px">${esc(dataLonga(DIA))}</div></div>
-<div class="ob-dia"><button class="btn ghost min" data-ob-a="ant" aria-label="Dia anterior">‹</button><input type="date" id="obDia" aria-label="Dia" value="${DIA}" max="${hoje()}"><button class="btn ghost min" data-ob-a="prox" aria-label="Próximo dia" ${DIA >= hoje() ? 'disabled' : ''}>›</button>${DIA !== hoje() ? '<button class="btn ghost min" data-ob-a="hoje">Hoje</button>' : ''}${obrs().length ? `<button class="btn ghost min" data-ob-a="editar">${edita ? 'Fechar edição' : 'Editar lista'}</button>` : ''}</div></div>
-${edita ? edicao() : ''}
+<div class="ob-dia"><button class="btn ghost min" data-ob-a="ant" aria-label="Dia anterior">‹</button><input type="date" id="obDia" aria-label="Dia" value="${DIA}" max="${hoje()}"><button class="btn ghost min" data-ob-a="prox" aria-label="Próximo dia" ${DIA >= hoje() ? 'disabled' : ''}>›</button>${DIA !== hoje() ? '<button class="btn ghost min" data-ob-a="hoje">Hoje</button>' : ''}<button class="btn min" data-ob-a="nova" aria-expanded="${!!NOVA}">+ Nova tarefa</button>${obrs().length ? `<button class="btn ghost min" data-ob-a="editar">${edita ? 'Fechar edição' : 'Editar lista'}</button>` : ''}</div></div>
+${NOVA ? novaTarefa() : ''}${edita ? edicao() : ''}
 ${linhas(l, !!f) || (obrs().length ? '<div class="vazio">Nenhuma obrigação nesse dia.</div>' : '<div class="vazio">A lista que você cadastrar aqui aparece todos os dias para conferir.</div>')}
 ${fim(l, f, r)}${historico()}</div>`;
 }
@@ -219,6 +234,9 @@ sec.addEventListener('click', async e => {
   if(a === 'ant' || a === 'prox'){ DIA = iso(somaDias(deIso(DIA), a === 'ant' ? -1 : 1)); desenhar(); }
   if(a === 'hoje'){ DIA = hoje(); desenhar(); }
   if(a === 'editar'){ EDITAR = !EDITAR; desenhar(); }
+  if(a === 'nova'){ NOVA = NOVA || {}; desenhar(); sec.querySelector('[data-ob-nova="nome"]').focus(); }
+  if(a === 'cancelanova'){ NOVA = null; desenhar(); }
+  if(a === 'salvanova') adicionarNova();
   if(a === 'add'){
     const n = $('obNovo').value.split('\n').map(s => s.replace(/^\s*(?:[-•*–]|\d+[.)])\s*/, '').trim()).filter(Boolean);
     if(!n.length){ toast('Escreva uma obrigação por linha.'); return; }
@@ -233,9 +251,10 @@ function salvarLink(id){
   const i = sec.querySelector(`[data-ob-link="${id}"]`), o = obrs().find(x => x.id === id), v = linkOk(i && i.value);
   if(!o || !v){ toast('Cole um link válido.'); return; } o.link = v; salvar(); tudo(); toast('Link salvo.');
 }
-sec.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.dataset.obLink){ e.preventDefault(); salvarLink(e.target.dataset.obLink); } });
+sec.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.dataset.obNova){ e.preventDefault(); adicionarNova(); return; } if(e.key === 'Enter' && e.target.dataset.obLink){ e.preventDefault(); salvarLink(e.target.dataset.obLink); } });
 let tEx = null;
 sec.addEventListener('input', e => {
+  if(NOVA && e.target.dataset.obNova){ NOVA[e.target.dataset.obNova] = e.target.value; return; }
   const d = e.target.dataset, ob = d.obEx || d.obTime; if(!ob || e.target.readOnly) return;
   const dia = DIA, muda = { [d.obEx ? 'comentario' : 'time']:e.target.value };
   Object.assign(garantir(dia, ob), muda);
