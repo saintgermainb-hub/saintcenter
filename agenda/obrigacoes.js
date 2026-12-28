@@ -17,7 +17,10 @@ const hora = s => s ? new Date(s).toLocaleString('pt-BR', { day:'2-digit', month
 
 const conf = (dia, ob) => confs().find(c => c.id === dia + '-' + ob);
 const fech = dia => { const f = fechs().find(x => x.id === dia); return f && f.tipo ? f : null; };
-const problema = (dia, ob) => { const o = obrs().find(x => x.id === ob); return o ? (o.problemas || []).find(p => p.ini <= dia && (!p.res || dia <= p.res)) : null; };
+/* pausa marcada na versão anterior (o.pausas) vale como pausa aberta; só é regravada no formato novo quando ela mexe na obrigação */
+const probs = o => { const l = o.problemas || [], a = (o.pausas || []).find(p => !p.ate); return a && !l.some(p => !p.res) ? l.concat({ id:'pz' + o.id, tipo:'pausado', ini:a.de, de:a.de, res:'' }) : l; };
+const fixar = ob => { const o = obrs().find(x => x.id === ob); if(o && o.pausas){ o.problemas = probs(o); delete o.pausas; } };
+const problema = (dia, ob) => { const o = obrs().find(x => x.id === ob); return o ? probs(o).find(p => p.ini <= dia && (!p.res || dia <= p.res)) : null; };
 const sit = (dia, ob) => {
   const c = conf(dia, ob), p = problema(dia, ob);
   if(c && c.r && fech(dia)) return c.r;   // dia finalizado não muda mais
@@ -59,6 +62,7 @@ function garantir(dia, ob){
 }
 function gravar(dia, ob, muda){ const c = garantir(dia, ob); Object.assign(c, muda, { em:new Date().toISOString() }); salvar(); return c; }
 function marcar(dia, ob, r){
+  fixar(ob);
   const o = obrs().find(x => x.id === ob), st = sit(dia, ob), novo = st === r ? '' : r, p = problema(dia, ob);
   if(r === 'resolvido'){
     if(st === 'erro' || st === 'pausado'){ const tipo = tipoDe(dia, ob); if(p) p.res = dia; gravar(dia, ob, { r:'resolvido', tipo }); toast(p ? 'Resolvido. No próximo dia volta ao normal.' : 'Resolvido.'); }
@@ -245,7 +249,7 @@ sec.addEventListener('change', e => {
   if(d.obCampo){ const o = obrs().find(x => x.id === d.ob), k = d.obCampo; let v = e.target.value.trim();
     if(k === 'link' && v){ v = linkOk(v); if(!v){ toast('Esse link não é válido.'); return; } }
     if(o && (v || k !== 'nome') && v !== (o[k] || '')){ o[k] = v; salvar(); } }
-  if(d.obDe){ const v = e.target.value; if(!v || v > DIA){ toast('Escolha um dia até ' + dma(DIA) + '.'); desenhar(); return; } const p = problema(DIA, d.obDe); if(p) p.de = v; gravar(DIA, d.obDe, { de:v }); desenhar(); }
+  if(d.obDe){ const v = e.target.value; if(!v || v > DIA){ toast('Escolha um dia até ' + dma(DIA) + '.'); desenhar(); return; } fixar(d.obDe); const p = problema(DIA, d.obDe); if(p) p.de = v; gravar(DIA, d.obDe, { de:v }); desenhar(); }
   if(d.obFile){ anexar(d.obFile, [...e.target.files]); }
 });
 sec.addEventListener('paste', e => { const ob = e.target.dataset && e.target.dataset.obEx, fs = [...((e.clipboardData && e.clipboardData.files) || [])]; if(ob && !e.target.readOnly && fs.length){ e.preventDefault(); anexar(ob, fs); } });
