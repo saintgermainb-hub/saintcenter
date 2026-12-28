@@ -1,5 +1,6 @@
 /* Agenda Coordenação · Obrigações do dia
-A mesma lista volta todos os dias. Em cada obrigação: "Conferido sem erro" ou "Com erro" (aí abre a caixa para o exemplo e os prints).
+A mesma lista volta todos os dias. Em cada obrigação: "Fluindo OK", "Identificado problema" (comentário + time responsável notificado) ou "Pausado".
+"Pausado" continua valendo nos dias seguintes até ela marcar outra situação (o.pausas = [{de, ate}]).
 No fim, o dia é finalizado como "conferido" (tudo respondido) ou "sem conferência" (fica registrado o que faltou).
 DB.obrigacoes = a lista fixa · DB.conferencias = uma linha por obrigação e por dia · DB.fechamentos = uma linha por dia finalizado.
 São listas com id, então sincronizam item a item. Precisa ser carregado antes de lixeira.js e sync.js. */
@@ -14,26 +15,40 @@ const hora = s => s ? new Date(s).toLocaleString('pt-BR', { day:'2-digit', month
 
 const conf = (dia, ob) => confs().find(c => c.id === dia + '-' + ob);
 const fech = dia => { const f = fechs().find(x => x.id === dia); return f && f.tipo ? f : null; };
+const pausada = (o, dia) => !!o && (o.pausas || []).some(p => p.de <= dia && (!p.ate || dia <= p.ate));
+const sit = (dia, ob) => { const c = conf(dia, ob); return c && c.r ? c.r : pausada(obrs().find(o => o.id === ob), dia) ? 'pausado' : ''; };
+const ROTULO = { ok:'Fluindo OK', erro:'Identificado problema', pausado:'Pausado' };
+const linkOk = v => { v = String(v || '').trim(); if(!v) return ''; if(!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; try{ const u = new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : ''; }catch(_){ return ''; } };
 /* o que valia naquele dia: criada até o dia, mais o que já tem registro (mesmo que tenha saído da lista depois) */
 function doDia(dia){
-  const l = obrs().filter(o => (o.desde || '') <= dia || conf(dia, o.id)).map(o => ({ id:o.id, nome:o.nome }));
-  confs().forEach(c => { if(c.dia === dia && c.r && !l.some(o => o.id === c.ob)) l.push({ id:c.ob, nome:c.nome }); });
+  const l = obrs().filter(o => (o.desde || '') <= dia || conf(dia, o.id));
+  confs().forEach(c => { if(c.dia === dia && c.r && !l.some(o => o.id === c.ob)) l.push({ id:c.ob, nome:c.nome, grupo:c.grupo, fora:true }); });
   const f = fech(dia);
   return f ? l.filter(o => (f.obs || []).includes(o.id)) : l;
 }
 function resumo(dia){
-  const l = doDia(dia), r = { total:l.length, ok:0, erro:0, falta:[], semExemplo:[] };
-  l.forEach(o => { const c = conf(dia, o.id);
-    if(c && c.r === 'ok') r.ok++;
-    else if(c && c.r === 'erro'){ r.erro++; if(!(c.exemplo || '').trim() && !(c.anexos || []).length) r.semExemplo.push(o.nome); }
-    else r.falta.push(o.nome); });
+  const l = doDia(dia), r = { total:l.length, ok:0, erro:0, pausado:0, falta:[], pend:[] };
+  l.forEach(o => { const c = conf(dia, o.id) || {}, st = sit(dia, o.id);
+    if(!st) r.falta.push(o.nome); else r[st]++;
+    if(st === 'erro'){ const f = []; if(!(c.comentario || '').trim() && !(c.anexos || []).length) f.push('comentário'); if(!c.notificadoEm) f.push('marcar o time como notificado'); if(f.length) r.pend.push(o.nome + ' (' + f.join(' e ') + ')'); } });
   return r;
 }
-function gravar(dia, ob, muda){
+function garantir(dia, ob){
   let c = conf(dia, ob);
-  if(!c){ c = { id:dia + '-' + ob, dia, ob, r:'', exemplo:'', anexos:[] }; confs().push(c); }
-  const o = obrs().find(x => x.id === ob); if(o) c.nome = o.nome;
-  Object.assign(c, muda, { em:new Date().toISOString() }); salvar(); return c;
+  if(!c){ c = { id:dia + '-' + ob, dia, ob, r:'', comentario:'', anexos:[] }; confs().push(c); }
+  const o = obrs().find(x => x.id === ob); if(o){ c.nome = o.nome; c.grupo = o.grupo || ''; }
+  return c;
+}
+function gravar(dia, ob, muda){ const c = garantir(dia, ob); Object.assign(c, muda, { em:new Date().toISOString() }); salvar(); return c; }
+function marcar(dia, ob, r){
+  const o = obrs().find(x => x.id === ob), novo = sit(dia, ob) === r ? '' : r;
+  if(o && dia === hoje()){   // a pausa só começa ou termina pelo dia de hoje; os dias passados não mudam
+    const p = o.pausas = o.pausas || [], ab = p.find(x => !x.ate);
+    if(novo === 'pausado'){ if(!ab) p.push({ de:dia }); }
+    else if(ab){ if(ab.de >= dia) p.splice(p.indexOf(ab), 1); else ab.ate = iso(somaDias(deIso(dia), -1)); }
+  }
+  const muda = { r:novo }; if(novo === 'erro' && o){ const c = conf(dia, ob); if(!c || !c.time) muda.time = o.time || ''; }
+  gravar(dia, ob, muda);
 }
 
 /* ---------- aparência ---------- */
@@ -44,13 +59,20 @@ css.textContent = `
 .ob-dia{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .ob-dia input{width:auto;padding:7px 10px}
 .ob-it{border:1px solid #f4dcea;border-left:4px solid #d9c9cf;border-radius:14px;padding:14px 16px;background:#fff;margin-bottom:10px;color:#2a2024}
-.ob-it.ok{border-left-color:#4f7a55}.ob-it.erro{border-left-color:#a3203a}
+.ob-it.ok{border-left-color:#4f7a55}.ob-it.pausado{border-left-color:#8a6d1f}
+.ob-g{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--g1);margin:20px 0 8px}
+.ob-t{flex:1 1 240px;min-width:0}.ob-t p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#5d4a52;white-space:pre-wrap;word-break:break-word}
+.ob-link{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.ob-link input{flex:1 1 200px;max-width:360px;width:auto;padding:8px 11px}
+.ob-link a.btn{text-decoration:none}
+.ob-not{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.ob-not input{flex:1 1 180px;max-width:300px;width:auto}
+.ob-it input,.ob-ed input,.ob-ed textarea,.ob-novo input{border:1px solid #cdb9c1!important}.ob-it.erro{border-left-color:#a3203a}
 .ob-l{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.ob-l h4{margin:0;font-size:16px;font-weight:400;line-height:1.4;flex:1 1 240px;min-width:0;word-break:break-word}
+.ob-l h4{margin:0;font-size:16px;font-weight:400;line-height:1.4;word-break:break-word}
 .ob-b{display:flex;gap:6px;flex-wrap:wrap}
 .ob-r{font:inherit;font-size:12px;line-height:1.2;padding:9px 14px;border-radius:999px;border:1px solid #cdb9c1;background:#fff;color:#3a2a30;cursor:pointer}
 .ob-r[aria-pressed="true"].ok{background:#3f6b46;border-color:#3f6b46;color:#fff}
 .ob-r[aria-pressed="true"].erro{background:#a3203a;border-color:#a3203a;color:#fff}
+.ob-r[aria-pressed="true"].pausado{background:#76590f;border-color:#76590f;color:#fff}
 .ob-r:disabled{cursor:default}.ob-r:disabled:not([aria-pressed="true"]){opacity:.45}
 .ob-ex{margin-top:12px}.ob-ex textarea,.ob-novo textarea{border:1px solid #cdb9c1!important}.ob-ex textarea{width:100%}
 .ob-anx{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
@@ -62,7 +84,9 @@ css.textContent = `
 .ob-tit{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--g2);margin:26px 0 10px}
 .ob-h{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;font:inherit;font-size:14px;border:1px solid #f4dcea;border-radius:12px;background:#fff;color:#2a2024;padding:11px 14px;margin-bottom:6px;cursor:pointer;flex-wrap:wrap}
 .ob-novo{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.ob-novo textarea{flex:1 1 260px;width:auto}
-.ob-ed{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.ob-ed input{flex:1 1 220px;width:auto}
+.ob-ed{border:1px solid #f4dcea;border-radius:14px;background:#fff;padding:14px 16px;margin-bottom:10px;color:#2a2024}
+.ob-ed .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ob-ed .g .tudo{grid-column:1/-1}.ob-ed .ob-b{margin-top:10px}
+@media (max-width:640px){.ob-ed .g{grid-template-columns:1fr}}
 #obPainel{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 #obPainel b{font-weight:400;font-size:17px}`;
 document.head.appendChild(css);
@@ -83,30 +107,42 @@ pn.onclick = e => { if(e.target.closest('button')) bAba.onclick(); };
 
 let DIA = hoje(), HOJE = DIA, EDITAR = false, CONFIRMA = '', ENV = 0;
 
+const extra = r => (r.erro ? ' · ' + r.erro + ' com problema' : '') + (r.pausado ? ' · ' + r.pausado + (r.pausado > 1 ? ' pausados' : ' pausado') : '');
 function painel(){
   const f = fech(hoje()), r = resumo(hoje()), n = r.falta.length;
   $('obN').hidden = !!f || !n; $('obN').textContent = n;
-  const t = !obrs().length ? 'Cadastre a sua lista fixa do dia' : f ? (f.tipo === 'conferido' ? 'Dia finalizado e conferido' : 'Dia finalizado sem conferência') + (r.erro ? ' · ' + r.erro + ' com erro' : '')
-    : (r.total - n) + ' de ' + r.total + ' conferidas' + (r.erro ? ' · ' + r.erro + ' com erro' : '') + ' · dia ainda não finalizado';
+  const t = !obrs().length ? 'Cadastre a sua lista fixa do dia' : f ? (f.tipo === 'conferido' ? 'Dia finalizado e conferido' : 'Dia finalizado sem conferência') + extra(r)
+    : (r.total - n) + ' de ' + r.total + ' conferidas' + extra(r) + ' · dia ainda não finalizado';
   pn.innerHTML = `<div><span class="k">Obrigações do dia</span><br><b>${esc(t)}</b></div><button class="btn min">${obrs().length ? (f ? 'Ver' : 'Conferir') : 'Cadastrar'}</button>`;
 }
 
 function linha(o, trava){
-  const c = conf(DIA, o.id) || {}, r = c.r || '', d = trava ? 'disabled' : '';
-  const anx = (c.anexos || []).map((a, i) => `<span class="f"><button type="button" data-ob-arq="${esc(a.id)}">${esc(a.nome || 'arquivo')}</button>${trava ? '' : `<button type="button" data-ob-rm="${i}" data-ob="${esc(o.id)}" aria-label="Remover ${esc(a.nome || 'arquivo')}">×</button>`}</span>`).join('');
-  return `<div class="ob-it ${r}" data-ob-it="${esc(o.id)}"><div class="ob-l"><h4>${esc(o.nome)}</h4><div class="ob-b">
-<button type="button" class="ob-r ok" data-ob-r="ok" data-ob="${esc(o.id)}" aria-pressed="${r === 'ok'}" ${d}>Conferido sem erro</button>
-<button type="button" class="ob-r erro" data-ob-r="erro" data-ob="${esc(o.id)}" aria-pressed="${r === 'erro'}" ${d}>Com erro</button></div></div>
-${r === 'erro' ? `<div class="ob-ex"><label class="c"><span class="k">Exemplo do erro</span><textarea rows="3" data-ob-ex="${esc(o.id)}" ${trava ? 'readonly' : ''} placeholder="O que estava errado, número do pedido ou ticket, quem fez…">${esc(c.exemplo || '')}</textarea></label>
-<div class="ob-anx">${anx}${trava ? '' : `<label class="btn ghost min" style="cursor:pointer">Anexar print<input type="file" multiple hidden data-ob-file="${esc(o.id)}"></label><span class="mut" style="font-size:11px">${ENV ? 'Anexando…' : 'ou cole com Ctrl+V na caixa'}</span>`}</div></div>` : ''}</div>`;
+  const c = conf(DIA, o.id) || {}, r = sit(DIA, o.id), id = esc(o.id), d = trava ? 'disabled' : '', ro = trava ? 'readonly' : '', url = linkOk(o.link);
+  const anx = (c.anexos || []).map((a, i) => `<span class="f"><button type="button" data-ob-arq="${esc(a.id)}">${esc(a.nome || 'arquivo')}</button>${trava ? '' : `<button type="button" data-ob-rm="${i}" data-ob="${id}" aria-label="Remover ${esc(a.nome || 'arquivo')}">×</button>`}</span>`).join('');
+  const bt = k => `<button type="button" class="ob-r ${k}" data-ob-r="${k}" data-ob="${id}" aria-pressed="${r === k}" ${d}>${ROTULO[k]}</button>`;
+  return `<div class="ob-it ${r}" data-ob-it="${id}"><div class="ob-l"><div class="ob-t"><h4>${esc(o.nome)}</h4>${o.detalhe ? `<p>${esc(o.detalhe)}</p>` : ''}
+${o.fora ? '' : url ? `<div class="ob-link"><a class="btn ghost min" href="${esc(url)}" target="_blank" rel="noopener">Abrir ↗</a></div>` : `<div class="ob-link"><input type="url" data-ob-link="${id}" aria-label="Link de ${esc(o.nome)}" placeholder="Cole o link do site ou da tarefa"><button type="button" class="btn ghost min" data-ob-salvalink="${id}">Salvar link</button></div>`}</div>
+<div class="ob-b">${bt('ok')}${bt('erro')}${bt('pausado')}</div></div>
+${trava && !c.comentario && !anx && r !== 'erro' ? '' : `<div class="ob-ex"><label class="c"><span class="k">${r === 'erro' ? 'O que aconteceu' : 'Comentário'}</span><textarea rows="${r === 'erro' ? 3 : 1}" data-ob-ex="${id}" ${ro} placeholder="${r === 'erro' ? 'Ex.: disparos atrasados desde tal dia, quais clientes, quantos…' : 'Se quiser, coloque mais detalhe'}">${esc(c.comentario || '')}</textarea></label>
+${r === 'erro' ? `<div class="ob-not"><input data-ob-time="${id}" ${ro} aria-label="Time responsável" placeholder="Time responsável" value="${esc(c.time || '')}"><button type="button" class="ob-r ok" data-ob-not="${id}" aria-pressed="${!!c.notificadoEm}" ${d}>${c.notificadoEm ? 'Time notificado · ' + esc(hora(c.notificadoEm)) : 'Marcar time notificado'}</button><button type="button" class="btn ghost min" data-ob-aviso="${id}">Copiar aviso</button></div>` : ''}
+${r === 'erro' || anx ? `<div class="ob-anx">${anx}${trava ? '' : `<label class="btn ghost min" style="cursor:pointer">Anexar print<input type="file" multiple hidden data-ob-file="${id}"></label><span class="mut" style="font-size:11px">${ENV ? 'Anexando…' : 'ou cole com Ctrl+V no comentário'}</span>`}</div>` : ''}</div>`}</div>`;
+}
+function linhas(l, trava){
+  const g = []; l.forEach(o => { const n = o.grupo || '', x = g.find(y => norm(y.n) === norm(n)); if(x) x.l.push(o); else g.push({ n, l:[o] }); });
+  return g.map(x => (x.n ? `<div class="ob-g">${esc(x.n)}</div>` : g.length > 1 ? '<div class="ob-g">Outras</div>' : '') + x.l.map(o => linha(o, trava)).join('')).join('');
+}
+function edicao(){
+  const c = (o, k, t, ph, cls) => `<label class="c ${cls || ''}"><span class="k">${t}</span>${k === 'detalhe' ? `<textarea rows="2" data-ob-campo="${k}" data-ob="${esc(o.id)}" placeholder="${ph}">${esc(o[k] || '')}</textarea>` : `<input data-ob-campo="${k}" data-ob="${esc(o.id)}" placeholder="${ph}" value="${esc(o[k] || '')}">`}</label>`;
+  return `<div style="margin-bottom:18px">${obrs().map(o => `<div class="ob-ed"><div class="g">${c(o, 'nome', 'Obrigação', '')}${c(o, 'grupo', 'Sistema', 'Ex.: Martz')}${c(o, 'detalhe', 'Quais são esses disparos ou tarefas', 'Explique o que precisa ser olhado', 'tudo')}${c(o, 'link', 'Link', 'https://')}${c(o, 'time', 'Time responsável', 'Quem avisar quando der problema')}</div><div class="ob-b"><button class="btn ghost min" data-ob-sobe="${esc(o.id)}">Subir</button><button class="btn perigo min" data-ob-tira="${esc(o.id)}">Tirar da lista</button></div></div>`).join('')}
+<div class="ob-novo"><textarea id="obNovo" rows="4" aria-label="Novas obrigações" placeholder="Uma obrigação por linha. Pode colar a lista inteira."></textarea><input id="obGrupo" style="width:auto" aria-label="Sistema" placeholder="Sistema (ex.: Martz)"><button class="btn" data-ob-a="add">Adicionar</button></div></div>`;
 }
 function fim(l, f, r){
   if(!l.length) return '';
-  if(f) return `<div class="ob-fim ${f.tipo}"><p>${f.tipo === 'conferido' ? 'Finalizado e conferido' : 'Finalizado sem conferência'} em ${esc(hora(f.em))}.${r.falta.length ? '<br>Ficou sem conferir: ' + esc(r.falta.join(', ')) + '.' : ''}${r.erro ? '<br>' + r.erro + ' com erro.' : ''}</p><button class="btn ghost min" data-ob-a="reabrir">Reabrir o dia</button></div>`;
+  if(f) return `<div class="ob-fim ${f.tipo}"><p>${f.tipo === 'conferido' ? 'Finalizado e conferido' : 'Finalizado sem conferência'} em ${esc(hora(f.em))}.${r.falta.length ? '<br>Ficou sem conferir: ' + esc(r.falta.join(', ')) + '.' : ''}${extra(r) ? '<br>' + esc(extra(r).slice(3)) + '.' : ''}</p><button class="btn ghost min" data-ob-a="reabrir">Reabrir o dia</button></div>`;
   if(DIA > hoje()) return '';
-  const pode = !r.falta.length && !r.semExemplo.length;
-  const m = r.falta.length ? 'Falta conferir ' + r.falta.length + ' de ' + r.total + '.' : r.semExemplo.length ? 'Coloque o exemplo do erro em: ' + esc(r.semExemplo.join(', ')) + '.' : 'Tudo conferido' + (r.erro ? ', ' + r.erro + ' com erro.' : ', sem erro.');
-  return `<div class="ob-fim" id="obFim"><p>${m}</p><div class="ob-b"><button class="btn" data-ob-a="conferido" ${pode ? '' : 'disabled style="opacity:.45"'}>Finalizar conferido</button>${r.falta.length ? `<button class="btn ghost" data-ob-a="sem">${CONFIRMA === DIA ? 'Confirmar: finalizar sem conferência' : 'Finalizar sem conferência'}</button>` : ''}</div></div>`;
+  const pode = !r.falta.length && !r.pend.length;
+  const m = r.falta.length ? 'Falta conferir ' + r.falta.length + ' de ' + r.total + '.' : r.pend.length ? 'Falta completar: ' + esc(r.pend.join('; ')) + '.' : 'Tudo conferido' + (extra(r) || ', sem problema') + '.';
+  return `<div class="ob-fim" id="obFim"><p>${m}</p><div class="ob-b"><button class="btn" data-ob-a="conferido" ${pode ? '' : 'disabled style="opacity:.45"'}>Finalizar conferido</button>${!pode ? `<button class="btn ghost" data-ob-a="sem">${CONFIRMA === DIA ? 'Confirmar: finalizar sem conferência' : 'Finalizar sem conferência'}</button>` : ''}</div></div>`;
 }
 function historico(){
   const ini = obrs().map(o => o.desde).concat(fechs().map(f => f.id), confs().map(c => c.dia)).filter(Boolean).sort()[0];
@@ -114,7 +150,7 @@ function historico(){
   for(let i = 1; ini && i <= 30; i++){
     const d = iso(somaDias(hojeD(), -i)); if(d < ini) break;
     const f = fech(d), r = resumo(d); if(!r.total) continue;
-    h += `<button type="button" class="ob-h" data-ob-dia="${d}"><span>${esc(dataLonga(d))}</span><span>${f ? (f.tipo === 'conferido' ? 'Conferido' : 'Sem conferência') : 'Não finalizado'}${r.erro ? ' · ' + r.erro + ' com erro' : f && f.tipo === 'conferido' ? ' · sem erro' : ''}${r.falta.length ? ' · ' + r.falta.length + ' sem conferir' : ''}</span></button>`;
+    h += `<button type="button" class="ob-h" data-ob-dia="${d}"><span>${esc(dataLonga(d))}</span><span>${f ? (f.tipo === 'conferido' ? 'Conferido' : 'Sem conferência') : 'Não finalizado'}${extra(r) || (f && f.tipo === 'conferido' ? ' · sem problema' : '')}${r.falta.length ? ' · ' + r.falta.length + ' sem conferir' : ''}</span></button>`;
   }
   return h ? `<div class="ob-tit">Dias anteriores</div>${h}` : '';
 }
@@ -122,15 +158,15 @@ function desenhar(){
   const l = doDia(DIA), f = fech(DIA), r = resumo(DIA), edita = EDITAR || !obrs().length;
   sec.innerHTML = `<div class="card"><div class="ob-cab"><div><span class="k">${DIA === hoje() ? 'Hoje' : 'Outro dia'}</span><h2>Obrigações do dia</h2><div class="mut" style="font-size:13px">${esc(dataLonga(DIA))}</div></div>
 <div class="ob-dia"><button class="btn ghost min" data-ob-a="ant" aria-label="Dia anterior">‹</button><input type="date" id="obDia" aria-label="Dia" value="${DIA}" max="${hoje()}"><button class="btn ghost min" data-ob-a="prox" aria-label="Próximo dia" ${DIA >= hoje() ? 'disabled' : ''}>›</button>${DIA !== hoje() ? '<button class="btn ghost min" data-ob-a="hoje">Hoje</button>' : ''}${obrs().length ? `<button class="btn ghost min" data-ob-a="editar">${edita ? 'Fechar edição' : 'Editar lista'}</button>` : ''}</div></div>
-${edita ? `<div style="margin-bottom:18px">${obrs().map(o => `<div class="ob-ed"><input data-ob-nome="${esc(o.id)}" aria-label="Obrigação" value="${esc(o.nome)}"><button class="btn ghost min" data-ob-sobe="${esc(o.id)}" aria-label="Subir">↑</button><button class="btn perigo min" data-ob-tira="${esc(o.id)}">Tirar</button></div>`).join('')}
-<div class="ob-novo"><textarea id="obNovo" rows="4" aria-label="Novas obrigações" placeholder="Uma obrigação por linha. Pode colar a lista inteira."></textarea><button class="btn" data-ob-a="add">Adicionar</button></div></div>` : ''}
-${l.map(o => linha(o, !!f)).join('') || (obrs().length ? '<div class="vazio">Nenhuma obrigação nesse dia.</div>' : '<div class="vazio">A lista que você cadastrar aqui aparece todos os dias para conferir.</div>')}
+${edita ? edicao() : ''}
+${linhas(l, !!f) || (obrs().length ? '<div class="vazio">Nenhuma obrigação nesse dia.</div>' : '<div class="vazio">A lista que você cadastrar aqui aparece todos os dias para conferir.</div>')}
 ${fim(l, f, r)}${historico()}</div>`;
 }
 const tudo = () => { painel(); desenhar(); };
 
 /* ---------- ações ---------- */
 function finalizar(tipo){
+  doDia(DIA).forEach(o => { if(sit(DIA, o.id) === 'pausado') garantir(DIA, o.id).r = 'pausado'; });
   const f = { id:DIA, tipo, em:new Date().toISOString(), obs:doDia(DIA).map(o => o.id) }, at = fechs().find(x => x.id === DIA);
   if(at) Object.assign(at, f); else fechs().push(f);
   CONFIRMA = ''; salvar(); render(); toast(tipo === 'conferido' ? 'Dia finalizado e conferido.' : 'Dia finalizado sem conferência.');
@@ -138,7 +174,14 @@ function finalizar(tipo){
 sec.addEventListener('click', async e => {
   const b = e.target.closest('button'); if(!b) return; const d = b.dataset, a = d.obA;
   if(a !== 'sem') CONFIRMA = '';
-  if(d.obR){ const c = conf(DIA, d.ob); gravar(DIA, d.ob, { r:c && c.r === d.obR ? '' : d.obR }); tudo(); if(d.obR === 'erro'){ const t = sec.querySelector(`[data-ob-ex="${d.ob}"]`); if(t) t.focus(); } return; }
+  if(d.obR){ marcar(DIA, d.ob, d.obR); tudo(); if(sit(DIA, d.ob) === 'erro'){ const t = sec.querySelector(`[data-ob-ex="${d.ob}"]`); if(t) t.focus(); } return; }
+  if(d.obSalvalink){ salvarLink(d.obSalvalink); return; }
+  if(d.obNot){ const c = conf(DIA, d.obNot); gravar(DIA, d.obNot, { notificadoEm:c && c.notificadoEm ? '' : new Date().toISOString() }); tudo(); return; }
+  if(d.obAviso){
+    const o = doDia(DIA).find(x => x.id === d.obAviso) || {}, c = conf(DIA, d.obAviso) || {}, dd = DIA.split('-').reverse().join('/');
+    const t = ['Problema identificado' + (o.grupo ? ' na ' + o.grupo : '') + ': ' + o.nome, 'Data: ' + dd, c.comentario ? 'O que aconteceu: ' + c.comentario.trim() : '', linkOk(o.link) ? 'Link: ' + linkOk(o.link) : '', 'Podem verificar e me dar retorno, por favor?'].filter(Boolean).join('\n');
+    try{ await navigator.clipboard.writeText(t); toast('Aviso copiado. Cole para o time e marque como notificado.'); }catch(_){ toast('Não consegui copiar.'); } return;
+  }
   if(d.obRm){ const c = conf(DIA, d.ob); if(c){ gravar(DIA, d.ob, { anexos:c.anexos.filter((_, i) => i !== +d.obRm) }); tudo(); } return; }
   if(d.obArq){ let u = ''; try{ u = window.SG_anexos && await SG_anexos.abrirArquivo(d.obArq); }catch(_){} if(u) window.open(u, '_blank', 'noopener'); else toast('Não consegui abrir esse arquivo.'); return; }
   if(d.obDia){ DIA = d.obDia; desenhar(); sec.scrollIntoView({ block:'start' }); return; }
@@ -150,24 +193,33 @@ sec.addEventListener('click', async e => {
   if(a === 'add'){
     const n = $('obNovo').value.split('\n').map(s => s.replace(/^\s*(?:[-•*–]|\d+[.)])\s*/, '').trim()).filter(Boolean);
     if(!n.length){ toast('Escreva uma obrigação por linha.'); return; }
-    n.forEach(nome => { if(!obrs().some(o => norm(o.nome) === norm(nome))) obrs().push({ id:uid(), nome, desde:hoje() }); });
+    const grupo = $('obGrupo').value.trim(); n.forEach(nome => { if(!obrs().some(o => norm(o.nome) === norm(nome))) obrs().push({ id:uid(), nome, grupo, desde:hoje() }); });
     EDITAR = false; salvar(); tudo(); toast('Lista atualizada. Ela aparece todos os dias.');
   }
-  if(a === 'conferido'){ const r = resumo(DIA); if(!r.falta.length && !r.semExemplo.length) finalizar('conferido'); else desenhar(); }
+  if(a === 'conferido'){ const r = resumo(DIA); if(!r.falta.length && !r.pend.length) finalizar('conferido'); else desenhar(); }
   if(a === 'sem'){ if(CONFIRMA === DIA) finalizar('sem'); else { CONFIRMA = DIA; desenhar(); } }
   if(a === 'reabrir'){ const f = fech(DIA); if(f){ f.tipo = ''; salvar(); render(); } }
 });
+function salvarLink(id){
+  const i = sec.querySelector(`[data-ob-link="${id}"]`), o = obrs().find(x => x.id === id), v = linkOk(i && i.value);
+  if(!o || !v){ toast('Cole um link válido.'); return; } o.link = v; salvar(); tudo(); toast('Link salvo.');
+}
+sec.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.dataset.obLink){ e.preventDefault(); salvarLink(e.target.dataset.obLink); } });
 let tEx = null;
 sec.addEventListener('input', e => {
-  const ob = e.target.dataset.obEx; if(!ob || e.target.readOnly) return; const dia = DIA, v = e.target.value;
-  clearTimeout(tEx); const c = conf(dia, ob); if(c) c.exemplo = v;
+  const d = e.target.dataset, ob = d.obEx || d.obTime; if(!ob || e.target.readOnly) return;
+  const dia = DIA, muda = { [d.obEx ? 'comentario' : 'time']:e.target.value };
+  Object.assign(garantir(dia, ob), muda);
+  if(d.obTime){ const o = obrs().find(x => x.id === ob); if(o) o.time = e.target.value; }
   const f = $('obFim'); if(f) f.outerHTML = fim(doDia(DIA), null, resumo(DIA));
-  tEx = setTimeout(() => gravar(dia, ob, { exemplo:v }), 500);
+  clearTimeout(tEx); tEx = setTimeout(() => gravar(dia, ob, muda), 500);
 });
 sec.addEventListener('change', e => {
   const d = e.target.dataset;
   if(e.target.id === 'obDia' && e.target.value){ DIA = e.target.value > hoje() ? hoje() : e.target.value; desenhar(); }
-  if(d.obNome){ const o = obrs().find(x => x.id === d.obNome), v = e.target.value.trim(); if(o && v && v !== o.nome){ o.nome = v; salvar(); } }
+  if(d.obCampo){ const o = obrs().find(x => x.id === d.ob), k = d.obCampo; let v = e.target.value.trim();
+    if(k === 'link' && v){ v = linkOk(v); if(!v){ toast('Esse link não é válido.'); return; } }
+    if(o && (v || k !== 'nome') && v !== (o[k] || '')){ o[k] = v; salvar(); } }
   if(d.obFile){ anexar(d.obFile, [...e.target.files]); }
 });
 sec.addEventListener('paste', e => { const ob = e.target.dataset && e.target.dataset.obEx, fs = [...((e.clipboardData && e.clipboardData.files) || [])]; if(ob && !e.target.readOnly && fs.length){ e.preventDefault(); anexar(ob, fs); } });
