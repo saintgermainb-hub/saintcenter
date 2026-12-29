@@ -73,6 +73,11 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;str
 .pes{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}.pes .lst{padding:12px}
 .fatos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 0}.fatos div{border:1px solid var(--linha);border-radius:14px;padding:12px 14px;background:rgba(0,0,0,.25)}.fatos small{color:var(--sub);font-size:13px;display:block}.fatos b{font-weight:400;font-size:19px}
 .conv{border-top:1px solid var(--linha);padding:14px 0}.conv:first-of-type{border-top:0}.conv ul{margin:6px 0 0;padding-left:18px}.conv li{margin:3px 0;overflow-wrap:anywhere}.conv p{margin:8px 0 0;white-space:pre-line;overflow-wrap:anywhere}.conv p small{color:var(--sub);display:block}
+a{color:inherit;text-underline-offset:3px}.tx{white-space:pre-line}
+.ext{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.lk{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--borda);border-radius:999px;padding:3px 12px;font-size:13.5px}.lk a{overflow-wrap:anywhere}.lk .x{padding:2px 4px 2px 8px;min-height:0}
+.anx{position:relative}.anx>button:first-child{width:84px;height:84px;padding:0;overflow:hidden;display:grid;place-items:center;font-size:12px;line-height:1.25}.anx img{width:100%;height:100%;object-fit:cover;display:block}.anx>button>span{padding:6px;overflow-wrap:anywhere}.anx .x{position:absolute;top:-7px;right:-7px;background:#fff;color:#0b0b0c;border-radius:50%;width:24px;height:24px;padding:0;min-height:0;font-size:16px}.anx .x:hover{color:#0b0b0c;background:#ddd}
+.solta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;border:1px dashed var(--borda);border-radius:14px;padding:14px;margin-top:5px;color:var(--sub);font-size:14px}.solta.on{border-color:#fff;color:#fff}.solta button{color:var(--txt)}
+#dlgImg{width:auto;max-width:calc(100vw - 24px);padding:14px}#dlgImg img{display:block;max-width:100%;max-height:74vh;border-radius:12px;margin:auto}#dlgImg .rod{margin-top:12px}.bt{border:1px solid var(--linha);background:var(--cx2);border-radius:12px;padding:9px 16px;font-size:14px;text-decoration:none}
 /* ritmo */
 .leg{display:flex;gap:14px;color:var(--sub);font-size:13px}.leg span:before{content:"";display:inline-block;width:14px;height:7px;border-radius:4px;background:#5b5b60;margin-right:6px;vertical-align:1px}.leg span:last-child:before{background:#fff}
 .bar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:150px;margin-top:14px}.bar div{display:grid;grid-template-rows:1fr auto;justify-items:center;gap:6px}.bar p{display:flex;gap:3px;align-items:flex-end;margin:0;width:100%;justify-content:center}
@@ -120,7 +125,9 @@ dialog::backdrop{background:rgba(0,0,0,.72)}dialog h2{font-size:24px}.rod{displa
 <nav class="baixo" id="baixo" aria-label="Atalhos"></nav>
 </div>
 <dialog id="dlg"></dialog>
+<dialog id="dlgImg"></dialog>
 <div id="toast" role="status" hidden></div>
+<script src="novos.js?v=1"></script>
 <script>
 (() => {
 const API = 'https://script.google.com/macros/s/AKfycbyWR9ceeCuNbgk_yjyzn-8mCQwCgpSVpFrn3gvsS2HGniMxP14pNNmVIRXLGqP8_F3g/exec';
@@ -141,8 +148,8 @@ const curta = s => { const d = de(s); return `${SEM[d.getDay()].slice(0, 3).toLo
 const LISTAS = ['tarefas','comps','rotina','feitas','pessoas','pontos','conversas','planos','lixeira'];
 const TAGS = ['Assunto','Treinamento','Desenvolvimento','Processo','Resultado','Comportamento','Elogio'];
 const TIPOS = ['Reunião','Treinamento','1:1','Compromisso','Pessoal'];
-const ABAS = { hoje:'Início', tarefas:'Tarefas', comps:'Compromissos', semana:'Rotina da semana', um:'1:1', planos:'Planos de ação', lixo:'Lixeira e cópias' };
-const GRUPOS = [['Agenda', ['hoje','tarefas','comps','semana']], ['Pessoas', ['um','planos']], ['Segurança', ['lixo']]];
+const ABAS = { hoje:'Início', tarefas:'Tarefas', comps:'Compromissos', semana:'Rotina da semana', um:'1:1', novos:'Novos colaboradores', planos:'Planos de ação', lixo:'Lixeira e cópias' };
+const GRUPOS = [['Agenda', ['hoje','tarefas','comps','semana']], ['Pessoas', ['novos','um','planos']], ['Segurança', ['lixo']]];
 const completar = o => { o = o && typeof o === 'object' ? o : {}; LISTAS.forEach(k => { if(!Array.isArray(o[k])) o[k] = []; }); o.v = 1; return o; };
 const clone = o => JSON.parse(JSON.stringify(o));
 
@@ -217,7 +224,8 @@ async function abrir(){
     await receber(s); ultima = Date.now();
     pessoa = (DB.pessoas[0] || {}).id || '';
     $('porta').hidden = true; $('app').hidden = false; desenhar();
-    if(previa) selo('Prévia: nada do que você mexer fica salvo');
+    SG_novos.ligar({ call, toast, mudou:() => { if(aba !== 'novos' && !editando()) desenhar(); else menu(); }, cores:{ '--c':'#161617', '--c2':'#1f1f21', '--fg':'#f5f5f4', '--sub':'#a8a8ac', '--ln':'rgba(255,255,255,.13)', '--bd':'rgba(255,255,255,.3)', '--pb':'#fff', '--pf':'#0b0b0c', '--fo':'#fff' } });
+    if(previa) selo('Prévia: só Novos colaboradores fica salvo');
     else if(!s.dados || S(DB) !== S(base)){ if(!s.dados) base = null; salvar(); } else selo('Tudo salvo');
     setInterval(puxar, 15000); document.addEventListener('visibilitychange', puxar); window.addEventListener('focus', puxar);
   }catch(e){
@@ -255,17 +263,27 @@ const itRot = (r, d, ed) => `<div class="li ${feita(r, d) ? 'ok' : ''}"><input t
 const contas = () => ({ ab:DB.tarefas.filter(t => !t.feito).length, comps:futuros().length, um:DB.pontos.filter(p => !p.fechado && acha('pessoas', p.pessoa)).length, planos:DB.planos.filter(p => !p.passos.length || p.passos.some(x => !x.ok)).length });
 const addDia = d => `<form class="linha" data-f="tar" data-d="${d}"><input name="t" placeholder="Adicionar tarefa" aria-label="Adicionar tarefa em ${d ? curta(d) : 'sem data'}" autocomplete="off" required><button class="pri mais" aria-label="Adicionar">+</button></form>`;
 
+/* links e arquivos do 1:1 */
+const linkOk = v => { v = String(v || '').trim(); if(!v || /\s/.test(v)) return ''; if(!/^https?:\/\//i.test(v)) v = 'https://' + v; try{ const u = new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : ''; }catch(_){ return ''; } };
+const nomeLink = u => { try{ const x = new URL(u), t = x.hostname.replace(/^www\./, '') + decodeURI(x.pathname + x.search + x.hash).replace(/\/$/, ''); return t.length > 58 ? t.slice(0, 55) + '…' : t; }catch(_){ return u; } };
+const comLinks = t => esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+const ARQ = {}, imagem = a => /^image\/(png|jpe?g|gif|webp|avif|bmp)$/.test(a.tipo || '');
+const arquivo = id => ARQ[id] || (ARQ[id] = call('treAnexoLer', id).then(r => { if(!r || !r.b64) throw new Error(); const b = atob(r.b64), u = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type:r.tipo })); }).catch(e => { delete ARQ[id]; throw e; }));
+const extras = (p, ed) => ((p.links || []).length || (p.anexos || []).length) ? `<div class="ext">${(p.links || []).map((u, i) => `<span class="lk"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(nomeLink(u))}</a>${ed ? `<button type="button" class="x" data-rl="${i}" aria-label="Tirar link">×</button>` : ''}</span>`).join('')}${(p.anexos || []).map((a, i) => `<span class="anx"><button type="button" data-a="arq" data-id="${esc(a.id)}" data-n="${esc(a.nome)}" data-img="${imagem(a) ? 1 : ''}" title="${esc(a.nome)}">${imagem(a) ? `<img data-img-id="${esc(a.id)}" alt="${esc(a.nome)}">` : `<span>${esc(a.nome)}</span>`}</button>${ed ? `<button type="button" class="x" data-ra="${i}" aria-label="Tirar ${esc(a.nome)}">×</button>` : ''}</span>`).join('')}</div>` : '';
+const verImgs = el => el.querySelectorAll('img[data-img-id]').forEach(async im => { try{ im.src = await arquivo(im.dataset.imgId); }catch(_){ im.replaceWith(Object.assign(document.createElement('span'), { textContent:'Toque para tentar abrir' })); } });
+const itNovo = t => `<div class="li ${t.ok ? 'ok' : ''}"><span class="hora">${esc(t.ini || 'livre')}</span><div class="m"><span class="t">${esc(t.nome)}</span><small>Teste, dia ${t.n}${t.setor ? ' · ' + esc(t.setor) : ''}${t.fim ? ' · até ' + esc(t.fim) : ''}</small></div><button class="txt" data-a="verNovo" data-id="${esc(t.id)}">Abrir</button></div>`;
+
 /* um dia: compromissos e rotina por horário, depois as tarefas */
 function bloco(d, titulo){
   const h = hoje(), x = de(d), atr = d === h ? DB.tarefas.filter(t => !t.feito && t.data && t.data < h) : [], ts = DB.tarefas.filter(t => t.data === d).sort((a, b) => a.feito - b.feito);
-  const cs = compsDe(d), rs = rotDe(d), hr = cs.map(c => [c.ini || '99', itComp(c)]).concat(rs.map(r => [r.hora || '99', itRot(r, d)])).sort((a, b) => a[0].localeCompare(b[0])).map(i => i[1]);
+  const cs = compsDe(d), rs = rotDe(d), nv = SG_novos.doDia(d), hr = cs.map(c => [c.ini || '99', itComp(c)]).concat(rs.map(r => [r.hora || '99', itRot(r, d)]), nv.map(t => [t.ini || '99', itNovo(t)])).sort((a, b) => a[0].localeCompare(b[0])).map(i => i[1]);
   const fal = atr.length + ts.filter(t => !t.feito).length + rs.filter(r => !feita(r, d)).length;
-  return `<section class="pn"><div class="heroi ${d === h ? 'h1' : 'h2'}"><div><h2>${titulo}</h2><small>${SEM[x.getDay()]}, ${MES[x.getMonth()]}</small><b>${p2(x.getDate())}</b></div><p>${cs.length ? `${cs.length} ${cs.length === 1 ? 'compromisso' : 'compromissos'}<br>` : ''}${fal ? `${fal} para fazer` : ts.length + rs.length ? 'Tudo feito' : cs.length ? '' : 'Dia livre'}</p></div>${hr.concat(atr.map(t => itTar(t)), ts.map(t => itTar(t))).join('') || '<p class="vazio">Nada marcado.</p>'}${addDia(d)}</section>`;
+  return `<section class="pn"><div class="heroi ${d === h ? 'h1' : 'h2'}"><div><h2>${titulo}</h2><small>${SEM[x.getDay()]}, ${MES[x.getMonth()]}</small><b>${p2(x.getDate())}</b></div><p>${nv.length ? `${nv.length} em teste<br>` : ''}${cs.length ? `${cs.length} ${cs.length === 1 ? 'compromisso' : 'compromissos'}<br>` : ''}${fal ? `${fal} para fazer` : ts.length + rs.length ? 'Tudo feito' : cs.length || nv.length ? '' : 'Dia livre'}</p></div>${hr.concat(atr.map(t => itTar(t)), ts.map(t => itTar(t))).join('') || '<p class="vazio">Nada marcado.</p>'}${addDia(d)}</section>`;
 }
 function seguinte(){ const c = futuros()[0]; return `<button class="prox" data-a="comp"${c ? ` data-id="${esc(c.id)}"` : ''}><small>${c ? 'A seguir, ' + esc(quando(c)) : 'A seguir'}</small><b>${c ? esc(c.titulo) : 'Marcar um compromisso'}</b></button>`; }
 function proximos(){
   const l = [2,3,4,5,6,7,8].map(n => mais(hoje(), n));
-  return `<section class="pn"><h2 style="margin-bottom:8px">Próximos dias</h2>${l.map(d => { const c = compsDe(d), n = DB.tarefas.filter(t => t.data === d && !t.feito).length; return `<button class="dl" data-a="verDia" data-d="${d}"><span class="q">${SEM[de(d).getDay()].slice(0, 3)} ${de(d).getDate()}</span><span class="o">${c.map(x => `<span>${x.ini ? `<em>${esc(x.ini)}</em> ` : ''}${esc(x.titulo)}</span>`).join('')}${n ? `<em>${n} ${n === 1 ? 'tarefa' : 'tarefas'}</em>` : c.length ? '' : '<em>livre</em>'}</span></button>`; }).join('')}</section>`;
+  return `<section class="pn"><h2 style="margin-bottom:8px">Próximos dias</h2>${l.map(d => { const c = compsDe(d), nv = SG_novos.doDia(d), n = DB.tarefas.filter(t => t.data === d && !t.feito).length; return `<button class="dl" data-a="verDia" data-d="${d}"><span class="q">${SEM[de(d).getDay()].slice(0, 3)} ${de(d).getDate()}</span><span class="o">${c.map(x => `<span>${x.ini ? `<em>${esc(x.ini)}</em> ` : ''}${esc(x.titulo)}</span>`).join('')}${nv.map(t => `<span>${t.ini ? `<em>${esc(t.ini)}</em> ` : ''}${esc(t.nome)}, teste dia ${t.n}</span>`).join('')}${n ? `<em>${n} ${n === 1 ? 'tarefa' : 'tarefas'}</em>` : c.length || nv.length ? '' : '<em>livre</em>'}</span></button>`; }).join('')}</section>`;
 }
 const linhaPessoa = (p, sel) => { const n = abertosDe(p.id).length, c = prox1(p.id); return `<button class="pe" data-a="verPes" data-id="${esc(p.id)}" ${sel ? 'aria-current="true"' : ''}><span class="ini" aria-hidden="true">${esc(letras(p.nome))}</span><span class="m">${esc(p.nome)}<small>${c ? '1:1 ' + esc(quando(c)) : esc(p.cargo || 'Sem 1:1 marcado')}</small></span>${n ? `<span class="pil" title="${n} na pauta">${n}</span>` : ''}</button>`; };
 function cartao1(){
@@ -278,7 +296,7 @@ function ritmo(){
 }
 function calendario(){
   const [a, m] = cal.split('-').map(Number), h = hoje(), i0 = segunda(cal + '-01'), n = Math.ceil(((de(cal + '-01').getDay() + 6) % 7 + new Date(a, m, 0).getDate()) / 7) * 7;
-  let o = ''; for(let i = 0; i < n; i++){ const d = mais(i0, i), tem = compsDe(d).length || DB.tarefas.some(t => t.data === d && !t.feito);
+  let o = ''; for(let i = 0; i < n; i++){ const d = mais(i0, i), tem = compsDe(d).length || SG_novos.doDia(d).length || DB.tarefas.some(t => t.data === d && !t.feito);
     o += `<button data-a="verDia" data-d="${d}" class="${d.slice(0, 7) !== cal ? 'fora ' : ''}${d === h ? 'hj ' : d === dia ? 'sel ' : ''}${tem ? 'tem' : ''}" aria-label="${curta(d)}${tem ? ', tem itens' : ''}"${d === h ? ' aria-current="date"' : ''}>${+d.slice(8)}</button>`; }
   return `<section class="pn"><div class="tit"><h2>${MES[m - 1][0].toUpperCase() + MES[m - 1].slice(1)} de ${a}</h2><div><button class="set" data-a="cal-" aria-label="Mês anterior">‹</button><button class="set" data-a="cal+" aria-label="Próximo mês">›</button></div></div><div class="cal">${['seg','ter','qua','qui','sex','sáb','dom'].map(x => `<small>${x}</small>`).join('')}${o}</div></section>`;
 }
@@ -287,10 +305,11 @@ function achados(){
   const ps = limpo(busca).split(/\s+/).filter(Boolean), tem = (...x) => { const t = limpo(x.join(' ')); return ps.every(p => t.includes(p)); };
   const abrirP = id => acha('pessoas', id) ? `<button class="txt" data-a="verPes" data-id="${esc(id)}">Abrir</button>` : '';
   const g = [
+    ['Novos colaboradores', SG_novos.lista().filter(x => tem(x.nome, x.setor, x.turno, x.obs, x.dias.map(d => d.motivo).join(' '))).map(x => `<div class="li"><div class="m">${esc(x.nome)}<small>${esc([x.setor, x.turno, SG_novos.situacao(x)[1]].filter(Boolean).join(' · '))}</small></div><button class="txt" data-a="verNovo" data-id="${esc(x.id)}">Abrir</button></div>`)],
     ['Tarefas', DB.tarefas.filter(t => tem(t.texto)).sort((a, b) => b.data.localeCompare(a.data)).map(t => itTar(t, true))],
     ['Compromissos', DB.comps.filter(c => tem(c.titulo, c.obs, c.tipo, c.local, nomeP(c.pessoa))).sort((a, b) => b.data.localeCompare(a.data)).map(c => itComp(c, true))],
     ['Pessoas do 1:1', DB.pessoas.filter(p => tem(p.nome, p.cargo)).map(p => linhaPessoa(p))],
-    ['Pauta de 1:1', DB.pontos.filter(p => tem(p.texto, p.tag, nomeP(p.pessoa))).map(p => `<div class="li"><div class="m">${esc(p.texto)}<small>${esc(nomeP(p.pessoa))} · ${esc(p.tag)} · ${p.fechado ? 'conversado em ' + curta(p.fechado) : 'na pauta'}</small></div>${abrirP(p.pessoa)}</div>`)],
+    ['Pauta de 1:1', DB.pontos.filter(p => tem(p.texto, p.tag, nomeP(p.pessoa), (p.links || []).join(' '), (p.anexos || []).map(a => a.nome).join(' '))).map(p => `<div class="li"><div class="m">${esc(p.texto || 'Link ou arquivo')}<small>${esc(nomeP(p.pessoa))} · ${esc(p.tag)} · ${p.fechado ? 'conversado em ' + curta(p.fechado) : 'na pauta'}</small></div>${abrirP(p.pessoa)}</div>`)],
     ['1:1 finalizados', DB.conversas.filter(c => tem(c.nota, nomeP(c.pessoa))).map(c => `<div class="li"><div class="m">${esc(nomeP(c.pessoa))}, ${curta(c.data)}<small>${esc(c.nota)}</small></div>${abrirP(c.pessoa)}</div>`)],
     ['Rotina', DB.rotina.filter(x => tem(x.texto)).map(x => `<div class="li"><div class="m">${esc(x.texto)}<small>${SEM[x.dia]}${x.hora ? ' · ' + esc(x.hora) : ''}</small></div><button class="txt" data-a="rot" data-id="${esc(x.id)}">Editar</button></div>`)],
     ['Planos de ação', DB.planos.filter(p => tem(p.titulo, p.obs, p.passos.map(x => x.t).join(' '))).map(p => `<div class="li"><div class="m">${esc(p.titulo)}</div><button class="txt" data-a="plano" data-id="${esc(p.id)}">Abrir</button></div>`)]
@@ -308,6 +327,7 @@ const IC = {
   tarefas:'<path d="m3.500 6.500 1.500 1.500 2.500-3M3.500 12.500 5 14l2.500-3M3.500 18.500 5 20l2.500-3M11 6.500h9.500M11 12.500h9.500M11 18.500h9.500"/>',
   comps:'<rect x="4" y="5" width="16" height="15" rx="3.500"/><path d="M8 3v4M16 3v4M4 10.500h16"/>',
   um:'<path d="M4 20l1.200-4A8 8 0 1 1 8.500 19Z"/><path d="M9 12h.01M12.500 12h.01M16 12h.01"/>',
+  novos:'<circle cx="10" cy="8" r="3.500"/><path d="M3.500 19.500c.500-3.800 3-6 6.500-6s6 2.200 6.500 6M18.500 7v6M15.500 10h6"/>',
   planos:'<path d="M14 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h7l6-6V7a3 3 0 0 0-3-3ZM14 20v-3a3 3 0 0 1 3-3h3M8 9h8M8 13h4"/>',
   lixo:'<path d="M5 7h14M10 7V4.500h4V7M7 7l.800 12.500h8.400L17 7M10.500 11v5M13.500 11v5"/>'
 };
@@ -339,29 +359,33 @@ const T = {
     return `${cab('1:1', b)}<div class="pes"><section class="pn lst">${DB.pessoas.map(x => linhaPessoa(x, x.id === p.id)).join('')}</section><div>
       <section class="pn"><div class="tit"><div><h2>${esc(p.nome)}</h2><small>${esc(p.cargo || '')}</small></div><div><button data-a="pesEd" data-id="${esc(p.id)}">Editar pessoa</button><button data-a="comp" ${px ? `data-id="${esc(px.id)}"` : `data-t="1:1" data-p="${esc(p.id)}"`}>${px ? 'Remarcar' : 'Agendar 1:1'}</button></div></div>
         <div class="fatos"><div><small>Próximo</small><b>${px ? esc(quando(px)) : 'Sem data'}</b></div><div><small>Último</small><b>${cs[0] ? curta(cs[0].data) : 'Nenhum'}</b></div><div><small>Na pauta</small><b>${ab.length} ${ab.length === 1 ? 'ponto' : 'pontos'}</b></div></div></section>
-      <section class="pn"><div class="tit" style="margin-bottom:4px"><h2>Pauta</h2><button class="pri" data-a="fechar" data-id="${esc(p.id)}">Finalizar 1:1</button></div>
-        ${ab.map(x => `<div class="li"><div class="m"><small><span class="pil e">${esc(x.tag)}</span> ${curta(x.data)}</small>${esc(x.texto)}</div><button class="txt" data-a="ponto" data-id="${esc(x.id)}">Editar</button><button class="x" data-a="del" data-k="pontos" data-id="${esc(x.id)}" aria-label="Excluir ponto">×</button></div>`).join('') || '<p class="vazio">Nada na pauta. Anote abaixo o que levar para a conversa.</p>'}
-        <form data-f="ponto"><label class="c">Novo ponto<textarea name="t" required></textarea></label><div class="linha"><select name="g" aria-label="Tipo do ponto">${TAGS.map(t => `<option>${t}</option>`).join('')}</select><button class="pri">Adicionar</button></div></form></section>
-      ${cs.length ? `<section class="pn"><h2>Conversas anteriores</h2>${cs.map(c => { const l = (c.pontos || []).map(i => acha('pontos', i)).filter(Boolean); return `<div class="conv"><div class="tit" style="margin:0"><span>${curta(c.data)} de ${c.data.slice(0, 4)}</span><button class="txt" data-a="del" data-k="conversas" data-id="${esc(c.id)}">Reabrir</button></div>${l.length ? `<ul>${l.map(x => `<li>${esc(x.texto)}</li>`).join('')}</ul>` : ''}${c.nota ? `<p><small>Combinado</small>${esc(c.nota)}</p>` : ''}</div>`; }).join('')}</section>` : ''}</div></div>`;
+      <section class="pn"><div class="tit" style="margin-bottom:4px"><h2>Pauta</h2><div><button data-a="fechar" data-id="${esc(p.id)}">Finalizar 1:1</button><button class="pri" data-a="ponto">Novo ponto</button></div></div>
+        ${ab.map(x => `<div class="li"><div class="m"><small><span class="pil e">${esc(x.tag)}</span> ${curta(x.data)}</small><div class="tx">${comLinks(x.texto)}</div>${extras(x)}</div><button class="txt" data-a="ponto" data-id="${esc(x.id)}">Editar</button><button class="x" data-a="del" data-k="pontos" data-id="${esc(x.id)}" aria-label="Excluir ponto">×</button></div>`).join('') || '<p class="vazio">Nada na pauta. Use “Novo ponto” para guardar o que levar, com link, print ou documento.</p>'}</section>
+      ${cs.length ? `<section class="pn"><h2>Conversas anteriores</h2>${cs.map(c => { const l = (c.pontos || []).map(i => acha('pontos', i)).filter(Boolean); return `<div class="conv"><div class="tit" style="margin:0"><span>${curta(c.data)} de ${c.data.slice(0, 4)}</span><button class="txt" data-a="del" data-k="conversas" data-id="${esc(c.id)}">Reabrir</button></div>${l.length ? `<ul>${l.map(x => `<li>${comLinks(x.texto)}${extras(x)}</li>`).join('')}</ul>` : ''}${c.nota ? `<p><small>Combinado</small>${comLinks(c.nota)}</p>` : ''}</div>`; }).join('')}</section>` : ''}</div></div>`;
   },
+  novos(){ return '<section id="nvAqui"></section>'; },
   planos(){
     const h = hoje();
     return `${cab('Planos de ação', '<button class="pri" data-a="plano">Novo plano</button>')}${DB.planos.slice().sort((a, b) => (a.prazo || '9').localeCompare(b.prazo || '9')).map(p => { const n = p.passos.filter(x => x.ok).length, fim = p.passos.length && n === p.passos.length; return `<section class="pn"><div class="tit"><div><h2>${esc(p.titulo)}</h2><small>${p.prazo && p.prazo < h && !fim ? '<span class="pil">Prazo vencido</span> ' : ''}${p.prazo ? 'até ' + curta(p.prazo) + ' · ' : ''}${n} de ${p.passos.length} passos</small></div><button data-a="plano" data-id="${esc(p.id)}">Editar</button></div>${p.obs ? `<p style="margin:0 0 8px">${esc(p.obs)}</p>` : ''}${p.passos.map((x, i) => `<div class="li ${x.ok ? 'ok' : ''}"><input type="checkbox" data-c="passo" data-id="${esc(p.id)}" data-i="${i}" ${x.ok ? 'checked' : ''} aria-label="Concluir ${esc(x.t)}"><div class="m"><span class="t">${esc(x.t)}</span></div></div>`).join('')}</section>`; }).join('') || '<section class="pn"><p class="vazio">Nenhum plano ainda. Crie um com título, prazo e os passos.</p></section>'}`;
   },
   lixo(){
-    return `${cab('Lixeira e cópias')}<section class="pn"><h2>Lixeira</h2>${DB.lixeira.map(x => `<div class="li"><div class="m">${esc(x.item.titulo || x.item.texto || x.item.nome || `${nomeP(x.item.pessoa)}, ${curta(x.item.data)}`)}<small>${NOMES[x.k] || ''} · excluído em ${curta(iso(new Date(x.em)))}</small></div><button data-a="volta" data-id="${esc(x.id)}">Recuperar</button></div>`).join('') || '<p class="vazio">Nada excluído.</p>'}</section>
+    return `${cab('Lixeira e cópias')}<section class="pn"><h2>Lixeira</h2>${DB.lixeira.map(x => `<div class="li"><div class="m">${esc(x.item.titulo || x.item.texto || x.item.nome || (x.item.links || [])[0] || (x.k === 'pontos' && 'Ponto com arquivo') || `${nomeP(x.item.pessoa)}, ${curta(x.item.data)}`)}<small>${NOMES[x.k] || ''} · excluído em ${curta(iso(new Date(x.em)))}</small></div><button data-a="volta" data-id="${esc(x.id)}">Recuperar</button></div>`).join('') || '<p class="vazio">Nada excluído.</p>'}</section>
     <section class="pn"><div class="tit"><h2>Cópias de segurança</h2><button data-a="copias">Ver cópias</button></div><p class="vazio">A agenda guarda uma cópia automática por dia de uso e mantém as últimas 60. Recuperar traz de volta o que falta, sem apagar o que existe hoje.</p>${copias ? copias.map(c => `<div class="li"><div class="m">${curta(c.dia)}</div><button data-a="copia" data-em="${c.em}">Trazer o que falta</button></div>`).join('') || '<p class="vazio">Ainda não há cópias.</p>' : ''}</section>`;
   }
 };
 const PRIMEIRO = String(EU.nome || '').split(/[\s|]+/)[0];
-function desenhar(){
-  const h = new Date().getHours(), k = contas(), q = { tarefas:k.ab, comps:k.comps, um:k.um, planos:k.planos };
+function menu(){
+  const h = new Date().getHours(), k = contas(), q = { tarefas:k.ab, comps:k.comps, um:k.um, planos:k.planos, novos:SG_novos.contas().pendentes };
   $('oi').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${previa ? 'Fernanda' : PRIMEIRO}`;
   $('euN').textContent = previa ? 'Fernanda' : PRIMEIRO; $('euI').textContent = letras($('euN').textContent);
   $('nav').innerHTML = GRUPOS.map(([g, l]) => `<small>${g}</small>` + l.map(a => `<button data-a="ir" data-v="${a}" title="${ABAS[a]}" aria-label="${ABAS[a]}" ${a === aba && !busca ? 'aria-current="page"' : ''}>${icone(a)}${ABAS[a]}${q[a] ? `<i>${q[a]}</i>` : ''}</button>`).join('')).join('');
   const fx = ['hoje','um','tarefas'];
   $('baixo').innerHTML = [['hoje','Início'],['um','1:1'],['novo','+'],['tarefas','Tarefas'],['maisAbas','Mais']].map(([a, t]) => `<button ${a === 'novo' ? 'data-a="novo" class="mm" aria-label="Novo"' : a === 'maisAbas' ? 'data-a="maisAbas"' : `data-a="ir" data-v="${a}"`} ${!busca && (a === aba || (a === 'maisAbas' && !fx.includes(aba))) ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+}
+function desenhar(){
+  menu();
   $('tela').innerHTML = busca ? achados() : T[aba]();
+  if($('nvAqui')) SG_novos.em($('nvAqui')); verImgs($('tela'));
 }
 function relogio(){ const d = new Date(); $('rel').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()); $('hojeTxt').textContent = `${SEM[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`; }
 relogio(); setInterval(relogio, 5000);
@@ -387,12 +411,34 @@ const J = {
   rot(id, dd){ const r = acha('rotina', id), v = r || { dia:dd ?? 1 };
     janela(`<h2>${r ? 'Editar' : 'Nova'} rotina</h2><label class="c">O que você faz<input name="texto" value="${esc(v.texto)}" required autocomplete="off"></label><div class="duas"><label class="c">Dia da semana<select name="dia">${[1,2,3,4,5,6,0].map(n => `<option value="${n}" ${n === +v.dia ? 'selected' : ''}>${SEM[n]}</option>`).join('')}</select></label><label class="c">Horário<input type="time" name="hora" value="${esc(v.hora)}"></label></div>${rod('rotina', r && r.id)}`, f => { f.dia = +f.dia; por('rotina', r, f); }); },
   tar(id){ const t = acha('tarefas', id); janela(`<h2>${t ? 'Editar' : 'Nova'} tarefa</h2><label class="c">Tarefa<input name="texto" value="${esc(t && t.texto)}" required autocomplete="off"></label><label class="c">Dia (deixe em branco para ficar sem data)<input type="date" name="data" value="${esc(t ? t.data : hoje())}"></label>${rod('tarefas', t && t.id)}`, f => { por('tarefas', t, t ? f : Object.assign(f, { feito:false })); }); },
-  maisAbas(){ const g = $('dlg'); g.innerHTML = `<h2>Mais</h2><div class="esc">${['comps','semana','planos','lixo'].map(a => `<button data-a="ir" data-v="${a}">${ABAS[a]}</button>`).join('')}</div><div class="rod"><div><button data-a="fecharD">Fechar</button></div></div>`; g.showModal(); },
-  novo(){ const g = $('dlg'); g.innerHTML = `<h2>O que você quer criar?</h2><div class="esc">${[['tar','Tarefa'],['comp','Compromisso'],['comp','1:1','1:1'],['rot','Rotina da semana'],['plano','Plano de ação'],['pesEd','Pessoa do 1:1']].map(([a, t, x]) => `<button data-a="${a}"${x ? ` data-t="${x}"` : ''}>${t}</button>`).join('')}</div><div class="rod"><div><button data-a="fecharD">Cancelar</button></div></div>`; g.showModal(); },
+  maisAbas(){ const g = $('dlg'); g.innerHTML = `<h2>Mais</h2><div class="esc">${['novos','comps','semana','planos','lixo'].map(a => `<button data-a="ir" data-v="${a}">${ABAS[a]}</button>`).join('')}</div><div class="rod"><div><button data-a="fecharD">Fechar</button></div></div>`; g.showModal(); },
+  novo(){ const g = $('dlg'); g.innerHTML = `<h2>O que você quer criar?</h2><div class="esc">${[['tar','Tarefa'],['comp','Compromisso'],['comp','1:1','1:1'],['rot','Rotina da semana'],['plano','Plano de ação'],['novoCol','Novo colaborador em teste'],['pesEd','Pessoa do 1:1']].map(([a, t, x]) => `<button data-a="${a}"${x ? ` data-t="${x}"` : ''}>${t}</button>`).join('')}</div><div class="rod"><div><button data-a="fecharD">Cancelar</button></div></div>`; g.showModal(); },
   pesEd(id){ const p = acha('pessoas', id); janela(`<h2>${p ? 'Editar' : 'Nova'} pessoa</h2><label class="c">Nome<input name="nome" value="${esc(p && p.nome)}" required autocomplete="off"></label><label class="c">Cargo ou setor<input name="cargo" value="${esc(p && p.cargo)}" autocomplete="off"></label>${rod('pessoas', p && p.id)}`, f => { por('pessoas', p, f); if(!p) pessoa = DB.pessoas[DB.pessoas.length - 1].id; }); },
-  ponto(id){ const p = acha('pontos', id); if(!p) return; janela(`<h2>Editar ponto</h2><label class="c">Ponto<textarea name="texto" required>${esc(p.texto)}</textarea></label><label class="c">Tipo<select name="tag">${opts(TAGS, p.tag)}</select></label>${rod()}`, f => { Object.assign(p, f); }); },
+  ponto(id){
+    const p = acha('pontos', id), N = { links:((p && p.links) || []).slice(), anexos:((p && p.anexos) || []).slice() }; let env = 0;
+    const tomaLink = () => { const i = $('ptLink'), v = i.value.trim(); if(!v) return true; const u = linkOk(v); if(!u){ toast('Esse link não parece válido'); return false; } if(!N.links.includes(u)) N.links.push(u); i.value = ''; pinta(); return true; };
+    const pinta = () => { const e = $('ptExt'); if(!e) return; e.innerHTML = extras(N, true) + (env ? `<p class="vazio">Enviando ${env} ${env === 1 ? 'arquivo' : 'arquivos'}…</p>` : ''); verImgs(e); $('dlg').querySelector('.rod .pri').disabled = env > 0; };
+    const anexar = async fs => { for(const f of [...fs]){
+      if(f.size > 20e6){ toast('O arquivo passa de 20 MB'); continue; }
+      env++; pinta(); const a = { id:uid(), nome:f.name && f.name !== 'image.png' ? f.name : 'print.png', tipo:f.type || '' };
+      try{ if(!previa){ const b = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); }); await call('treAnexoSalvar', a.id, a.nome, a.tipo, b); } ARQ[a.id] = Promise.resolve(URL.createObjectURL(f)); N.anexos.push(a); }
+      catch(_){ toast('Não consegui enviar ' + a.nome + '. Tente de novo.'); }
+      env--; pinta(); } };
+    janela(`<h2>${p ? 'Editar ponto' : 'Novo ponto para ' + esc(nomeP(pessoa))}</h2><label class="c">Tipo<select name="tag">${opts(TAGS, p && p.tag)}</select></label><label class="c">O que aconteceu ou o que conversar<textarea name="texto">${esc(p && p.texto)}</textarea></label>
+      <label class="c" for="ptLink">Link do atendimento ou do processo</label><div class="linha" style="margin-top:5px"><input id="ptLink" inputmode="url" autocomplete="off"><button type="button" id="ptAdd">Adicionar</button></div>
+      <label class="c" for="ptArq">Imagens e documentos</label><div class="solta" id="ptSolta"><span>Cole um print com Ctrl+V, arraste para cá ou</span><button type="button" id="ptEsc">Escolher arquivo</button><input type="file" id="ptArq" multiple hidden></div><div id="ptExt"></div>${rod('pontos', p && p.id)}`, f => {
+      if(env || !tomaLink()) return false;
+      const d = { tag:f.tag, texto:f.texto.trim(), links:N.links, anexos:N.anexos };
+      if(!d.texto && !d.links.length && !d.anexos.length){ toast('Escreva o ponto ou coloque um link ou arquivo'); return false; }
+      if(p) Object.assign(p, d); else DB.pontos.push(Object.assign({ id:uid(), pessoa, data:hoje() }, d)); });
+    const g = $('dlg'), z = $('ptSolta'); $('ptAdd').onclick = tomaLink; $('ptLink').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); tomaLink(); } };
+    $('ptEsc').onclick = () => $('ptArq').click(); $('ptArq').onchange = e => { anexar(e.target.files); e.target.value = ''; };
+    g.firstElementChild.addEventListener('paste', e => { const l = e.clipboardData && e.clipboardData.files; if(l && l.length){ e.preventDefault(); anexar(l); } });
+    z.ondragover = e => { e.preventDefault(); z.classList.add('on'); }; z.ondragleave = () => z.classList.remove('on'); z.ondrop = e => { e.preventDefault(); z.classList.remove('on'); anexar(e.dataTransfer.files); };
+    $('ptExt').onclick = e => { const b = e.target.closest('[data-rl],[data-ra]'); if(!b) return; if(b.dataset.rl) N.links.splice(+b.dataset.rl, 1); else N.anexos.splice(+b.dataset.ra, 1); pinta(); };
+    pinta(); },
   fechar(id){ const p = acha('pessoas', id); if(!p) return; const ab = abertosDe(id);
-    janela(`<h2>Finalizar 1:1 com ${esc(p.nome)}</h2><label class="c">Data da conversa<input type="date" name="data" value="${hoje()}" max="${hoje()}" required></label>${ab.length ? `<p class="vazio" style="margin:16px 0 2px">Desmarque o que não deu tempo de conversar; continua na pauta.</p>${ab.map(x => `<label class="mk"><input type="checkbox" name="p_${esc(x.id)}" checked><span>${esc(x.texto)}</span></label>`).join('')}` : ''}<label class="c">O que ficou combinado<textarea name="nota"></textarea></label><label class="mk"><input type="checkbox" name="tarefa"><span>Criar uma tarefa minha para cada linha do combinado</span></label>${rod('', '', 'Finalizar')}`, f => {
+    janela(`<h2>Finalizar 1:1 com ${esc(p.nome)}</h2><label class="c">Data da conversa<input type="date" name="data" value="${hoje()}" max="${hoje()}" required></label>${ab.length ? `<p class="vazio" style="margin:16px 0 2px">Desmarque o que não deu tempo de conversar; continua na pauta.</p>${ab.map(x => `<label class="mk"><input type="checkbox" name="p_${esc(x.id)}" checked><span>${esc(x.texto || (x.links || [])[0] || (x.anexos || []).map(a => a.nome)[0])}</span></label>`).join('')}` : ''}<label class="c">O que ficou combinado<textarea name="nota"></textarea></label><label class="mk"><input type="checkbox" name="tarefa"><span>Criar uma tarefa minha para cada linha do combinado</span></label>${rod('', '', 'Finalizar')}`, f => {
       const ids = ab.filter(x => f['p_' + x.id]).map(x => x.id), nota = f.nota.trim(); if(!ids.length && !nota){ toast('Marque um ponto ou escreva o combinado'); return false; }
       const c = { id:uid(), pessoa:id, data:f.data, nota, pontos:ids }; DB.conversas.push(c); ligar(c, f.data);
       if(f.tarefa) nota.split('\n').map(x => x.trim()).filter(Boolean).forEach(t => DB.tarefas.push({ id:uid(), data:'', texto:`${t} (1:1 ${p.nome})`, feito:false }));
@@ -412,6 +458,10 @@ document.addEventListener('click', e => {
     'cal-'(){ mudaCal(-1); }, 'cal+'(){ mudaCal(1); },
     verDia(){ dia = s.d; cal = dia.slice(0, 7); aba = 'hoje'; topo(); }, verPes(){ pessoa = s.id; aba = 'um'; topo(); },
     comp(){ J.comp(s.id, s.d, s.t, s.p); }, rot(){ J.rot(s.id, s.dia); }, tar(){ J.tar(s.id); }, pesEd(){ J.pesEd(s.id); }, ponto(){ J.ponto(s.id); }, fechar(){ J.fechar(s.id); }, plano(){ J.plano(s.id); }, novo(){ J.novo(); }, maisAbas(){ J.maisAbas(); },
+    verNovo(){ aba = 'novos'; topo(); SG_novos.abrir(s.id); }, novoCol(){ $('dlg').close(); aba = 'novos'; topo(); SG_novos.novo(); },
+    async arq(){ let u; try{ u = await arquivo(s.id); }catch(_){ toast('Não consegui abrir esse arquivo agora'); return; }
+      if(!s.img){ const l = document.createElement('a'); l.href = u; l.download = s.n; document.body.appendChild(l); l.click(); l.remove(); return; }
+      const g = $('dlgImg'); g.innerHTML = `<img src="${u}" alt="${esc(s.n)}"><div class="rod"><div><a class="bt" href="${u}" download="${esc(s.n)}">Baixar</a><button class="pri" type="button">Fechar</button></div></div>`; g.onclick = e => { if(e.target === g || e.target.closest('button')) g.close(); }; g.showModal(); },
     abre(){ abertos[s.g] = !abertos[s.g]; desenhar(); },
     trazer(){ acha('tarefas', s.id).data = hoje(); salvar(); desenhar(); },
     del(){ excluir(s.k, s.id); desenhar(); }, delD(){ $('dlg').close(); excluir(s.k, s.id); desenhar(); }, fecharD(){ $('dlg').close(); },
@@ -432,8 +482,7 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   const f = e.target.dataset.f; if(!f) return; e.preventDefault();
   const v = Object.fromEntries(new FormData(e.target)), t = v.t.trim(), d = e.target.dataset.d; if(!t) return;
-  if(f === 'tar') DB.tarefas.push({ id:uid(), data:d || v.q || '', texto:t, feito:false });
-  else DB.pontos.push({ id:uid(), pessoa, tag:v.g, texto:t, data:hoje() });
+  DB.tarefas.push({ id:uid(), data:d || v.q || '', texto:t, feito:false });
   salvar(); desenhar(); const c = document.querySelector(`[data-f=${f}]${d !== undefined ? `[data-d="${d}"]` : ''} [name=t]`); if(c) c.focus();
 });
 abrir();
