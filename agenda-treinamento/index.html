@@ -42,10 +42,10 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;str
 .rel{margin-top:auto;padding:16px;border-radius:16px;border:1px solid var(--linha);background:radial-gradient(circle at 90% 0,#434347 0,transparent 65%),var(--cx)}.rel span{font-size:34px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}.rel small{color:var(--sub);font-size:13px}
 /* corpo */
 .corpo{padding:26px 28px 60px;min-width:0}
-.faixa{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}.faixa h1{font-size:34px;letter-spacing:-.02em;margin-right:auto}
+.faixa{display:flex;align-items:center;gap:12px;margin-bottom:24px}.faixa h1{font-size:34px;letter-spacing:-.02em;margin-right:auto}
 .busca{display:flex;align-items:center;gap:10px;flex:0 1 270px;border:1px solid var(--borda);background:#0f0f10;border-radius:12px;padding:0 14px;color:var(--sub)}.busca:focus-within{border-color:#fff}
 .busca input[type]{border:0;background:none;padding:10px 0;outline:0;color:var(--txt)}
-.faixa .pri{padding:10px 18px;font-size:15px}
+.faixa .pri{flex:none;padding:10px 18px;font-size:15px}
 .selo{font-size:13px;color:var(--sub)}.selo.erro{background:#fff;color:#0b0b0c;border-radius:999px;padding:3px 12px}
 .grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.grade>div{display:grid;gap:16px;min-width:0}
 .pn{background:linear-gradient(160deg,#1c1c1e,#131314);border:1px solid var(--linha);border-radius:20px;padding:20px 22px;min-width:0}.pn+.pn{margin-top:16px}.grade .pn,.sem .pn{margin:0}
@@ -95,7 +95,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}dialog h2{font-size:24px}.rod{displa
 @media(max-width:1280px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}.grade>div:last-child{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.sem{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1080px){#app{grid-template-columns:72px minmax(0,1fr)}.lado{padding:18px 10px}.eu{padding:6px;justify-content:center}.eu div,#nav small,.rel{display:none}#nav button{justify-content:center;position:relative;font-size:0;gap:0;padding:13px 0}#nav i{position:absolute;top:3px;right:2px;font-size:11px;line-height:16px;min-width:17px;padding:0 4px}.corpo{padding:22px 20px 50px}.pes{grid-template-columns:210px minmax(0,1fr)}}
 @media(max-width:720px){#app{display:block}.lado{display:none}.corpo{padding:calc(16px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom))}
- .faixa{margin-bottom:16px;gap:8px}.faixa h1{font-size:27px}.faixa>.pri{display:none}.busca{flex:1 0 100%}.selo.ok{display:none}
+ .faixa{margin-bottom:16px;gap:8px;flex-wrap:wrap}.faixa h1{font-size:27px}.faixa>.pri{display:none}.busca{flex:1 0 100%}.selo.ok{display:none}
  .grade,.grade>div:last-child,.pes,.sem{grid-template-columns:minmax(0,1fr)}.grade,.grade>div{gap:12px}.sem .pn{min-height:0}.pn{padding:18px 16px}.heroi{margin:-18px -16px 10px;padding:18px 16px}.heroi.h1 b{font-size:64px}
  input:not([type=checkbox]),select,textarea{font-size:16px!important}input[type=checkbox]{width:25px;height:25px}button.pri,.linha .mais,.set,.li .txt{min-height:44px}.cal button{width:42px;height:42px}.addt{flex-wrap:wrap}.addt input[name=t]{flex:1 0 100%}.addt input[type=date]{flex:1}
  .pes .lst{display:flex;overflow-x:auto;gap:6px;padding:8px}.pes .lst .pe{width:auto;flex:none}.pes .lst>.txt{flex:none}.fatos{grid-template-columns:1fr 1fr}.fatos div:last-child{grid-column:1/-1}
