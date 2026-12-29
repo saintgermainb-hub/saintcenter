@@ -421,9 +421,14 @@ const API_FN = {
       delete o.podeEditar;
       const existe = !!o[col][id];
       if (!ctx.admin && !ctx.adminRadar && !(col === 'jornada' && !existe && dados)) throw new Error('Só a coordenação altera o radar. Você pode registrar observações da jornada.');
+      const antes = o[col][id];
       if (dados == null) delete o[col][id];
       else o[col][id] = Object.assign(col === 'jornada' && !existe ? { por: ctx.u.nome || ctx.u.login } : {}, dados);
       o.alteradoEm = agora();
+      // o que o time muda aqui fica marcado até a Agenda da coordenação trazer para ela (vistoEm em radarImportar)
+      if (!o.edicoes || typeof o.edicoes !== 'object') o.edicoes = {};
+      o.edicoes[col + '/' + id] = o.alteradoEm;
+      log(ctx, dados == null ? 'radar: tirou' : antes ? 'radar: editou' : 'radar: incluiu', col + '/' + id);
       gravarLinha('radar', 'radar', ['radar', JSON.stringify(o), o.alteradoEm]);
       return true;
     });
@@ -437,16 +442,18 @@ const API_FN = {
       // um aparelho com a Agenda desatualizada não sobrescreve dados mais novos
       const em = String(vindo.alteradoEm || '');
       if (em && o.agendaAlteradoEm && em < o.agendaAlteradoEm) return { atualizados: 0, antigo: true };
-      let n = 0;
+      const visto = String(vindo.vistoEm || ''), ed = o.edicoes || {};
+      let n = 0, pendentes = 0;
       ['empresas', 'snapshots', 'jornada'].forEach(c => {
         Object.keys(vindo[c] || {}).forEach(id => {
+          if (ed[c + '/' + id] && ed[c + '/' + id] > visto) { pendentes++; return; } // o time mudou depois: não sobrescreve
           const novo = JSON.stringify(vindo[c][id]);
           if (JSON.stringify(o[c][id]) !== novo) { o[c][id] = JSON.parse(novo); n++; }
         });
       });
       if (em) o.agendaAlteradoEm = em;
       if (n) { o.alteradoEm = agora(); o.daAgendaEm = agora(); gravarLinha('radar', 'radar', ['radar', JSON.stringify(o), o.alteradoEm]); }
-      return { atualizados: n };
+      return { atualizados: n, pendentes };
     });
   },
 
