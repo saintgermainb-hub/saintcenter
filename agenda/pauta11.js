@@ -38,21 +38,32 @@ if(!tk){ if(manual) toast('Abra a agenda pelo Saint Center para puxar do Acessos
 try{
 const r = await fetch(API_ACESSOS, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ fn:'carregar', args:[tk] }) });
 const j = await r.json(); if(!j.ok) throw new Error(j.erro || 'erro');
-const pos = (j.resultado && j.resultado.posicoes) || [];
-let novos = 0, atual = 0;
-pos.forEach(p => {
-const nome = String(p.resp || '').trim(); if(!nome || p.status === 'off') return;
-const campo = CAMPOS_TURNO.find(k => p[k]);
+const res = j.resultado || {};
+// só pessoas: quem é responsável por uma pasta ativa. As posições antigas traziam contas (Facebook, Gmail…).
+const pastas = (res.pastas || []).filter(p => !p.fora && String(p.resp || '').trim());
+if(!pastas.length) throw new Error('sem pastas');
+let novos = 0, atual = 0, fora = 0;
+const vistos = new Set();
+pastas.forEach(p => {
+const nome = String(p.resp).trim(), k = norm(nome); if(vistos.has(k)) return; vistos.add(k);
+const campo = CAMPOS_TURNO.find(c => p[c]);
 const turno = campo ? String(p[campo]).trim() : '';
-const setor = String(p.setor || '').trim();
-const ja = colabs().find(c => norm(c.nome) === norm(nome));
+const setor = String(p.grupo || '').trim();
+const ja = colabs().find(c => norm(c.nome) === k);
 if(ja){
 if(!ja.manual && ((setor && ja.setor !== setor) || (turno && ja.turno !== turno))){ ja.setor = setor || ja.setor; ja.turno = turno || ja.turno; ja.origem = 'acessos'; atual++; }
 } else { colabs().push({ id:uid(), nome, setor, turno, origem:'acessos' }); novos++; }
 });
+// sai quem veio do Acessos e não está mais lá (nem em pasta, nem em Responsáveis). Quem foi editado à mão ou tem ponto registrado fica.
+if(Array.isArray(res.equipe) && res.equipe.length){
+const reais = new Set([...vistos, ...res.equipe.map(e => norm(e.nome))]);
+const ficam = colabs().filter(c => c.origem !== 'acessos' || c.manual || reais.has(norm(c.nome)) || pontos().some(p => p.colabId === c.id));
+fora = colabs().length - ficam.length;
+if(fora) base().colabs = ficam;
+}
 base().acessosEm = isoD(new Date());
 salvar(); render();
-if(manual) toast(novos || atual ? `Do Acessos: ${novos} novo(s), ${atual} atualizado(s).` : 'Lista já está igual à do Acessos.');
+if(manual) toast(novos || atual || fora ? `Do Acessos: ${novos} novo(s), ${atual} atualizado(s), ${fora} removido(s).` : 'Lista já está igual à do Acessos.');
 }catch(e){ if(manual) toast('Não consegui falar com o Acessos agora. Entre de novo pelo Saint Center e tente outra vez.'); }
 }
 
