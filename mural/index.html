@@ -181,6 +181,17 @@ dialog::backdrop{background:rgba(20,20,20,.35)}
 .seg input:focus-visible+span{outline:2px solid var(--fg);outline-offset:2px}
 .check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
 .check input{width:auto;accent-color:#1d1d1f}
+.para{margin-top:10px;display:grid;gap:8px}
+.linha-b{display:flex;gap:8px;align-items:center}.linha-b input{flex:1}.linha-b button{flex:none}
+.para-lista,.perm-lista{border:1px solid var(--linha);border-radius:10px;overflow:auto}
+.para-lista{max-height:230px}.perm-lista{max-height:min(52vh,460px)}
+.para-lista label{display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--linha);cursor:pointer;font-size:14px}
+.para-lista label input{width:auto;accent-color:#1d1d1f}
+.para-lista label span{margin-left:auto}
+.perm-lista .lin{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--linha);font-size:14px}
+.perm-lista .seg span{padding:7px 12px;font-size:10px}
+.para-lista>:last-child,.perm-lista>:last-child{border-bottom:0}
+.sem{padding:14px;color:var(--g2);font-size:13px}
 .rodape-dlg{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .colunas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .colunas ul{list-style:none;margin:8px 0 0;padding:0;max-height:50vh;overflow:auto}
@@ -204,6 +215,7 @@ dialog::backdrop{background:rgba(20,20,20,.35)}
     <div class="lado">
       <span class="quem" id="quem"></span>
       <button type="button" class="ghost redondo" id="btnAtualizar" aria-label="Atualizar" title="Atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+      <button type="button" class="ghost" id="btnPerm" hidden>Permissões</button>
       <button type="button" id="btnNovo" hidden>Novo aviso</button>
     </div>
   </header>
@@ -250,6 +262,18 @@ dialog::backdrop{background:rgba(20,20,20,.35)}
         <label><input type="radio" name="aPri" value="urgente"><span>Urgente</span></label>
       </div>
     </div>
+    <div>
+      <span class="k">Quem vê este aviso</span>
+      <div class="seg" role="radiogroup" aria-label="Quem vê este aviso" style="margin-top:8px">
+        <label><input type="radio" name="aQuem" value="todos" checked><span>Todos do mural</span></label>
+        <label><input type="radio" name="aQuem" value="alguns"><span>Só algumas pessoas</span></label>
+      </div>
+      <div id="aParaBox" class="para" hidden>
+        <div class="linha-b"><input id="aParaBusca" type="search" placeholder="Buscar pelo nome ou cargo" aria-label="Buscar pessoa" autocomplete="off"><button type="button" class="ghost mini" id="aParaTodos">Marcar as da lista</button></div>
+        <div class="para-lista" id="aParaLista"></div>
+        <div class="mut" id="aParaConta"></div>
+      </div>
+    </div>
     <label class="campo"><span class="k">Aviso</span><textarea id="aTexto" required maxlength="8000" placeholder="Escreva o que o time precisa saber. Pode colar links."></textarea></label>
     <div class="campo">
       <span class="k">Fotos (opcional · até 6)</span>
@@ -270,6 +294,17 @@ dialog::backdrop{background:rgba(20,20,20,.35)}
       <button type="submit" id="aSalvar">Publicar</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="dlgPerm" aria-labelledby="dpT">
+  <div class="dlg">
+    <div><span class="k">Permissões</span><h3 id="dpT">Quem vê o mural</h3>
+      <div class="mut" id="dpInfo" style="margin-top:6px"></div></div>
+    <input id="dpBusca" type="search" placeholder="Buscar pelo nome ou cargo" aria-label="Buscar pessoa" autocomplete="off">
+    <div class="perm-lista" id="dpLista"></div>
+    <div class="msg" id="mPerm" role="status"></div>
+    <div class="rodape-dlg"><button type="button" class="ghost" id="dpFechar">Fechar</button><button type="button" id="dpSalvar">Salvar permissões</button></div>
+  </div>
 </dialog>
 
 <dialog id="dlgLer" aria-labelledby="lrTitulo">
@@ -297,7 +332,7 @@ dialog::backdrop{background:rgba(20,20,20,.35)}
   <div class="dlg">
     <div><span class="k">Quem já leu</span><h3 id="dlTitulo"></h3></div>
     <div id="dlCorpo" class="mut">Carregando…</div>
-    <p class="mut" style="margin:0">"Ainda não leram" mostra quem está ativo em Pessoas e acessos e ainda não marcou ciente. O aviso fica piscando no mural até todos darem ciente.</p>
+    <p class="mut" style="margin:0">"Ainda não leram" mostra quem pode ver este aviso e ainda não marcou ciente. O aviso fica piscando no mural até todas darem ciente.</p>
     <div class="rodape-dlg"><button type="button" id="dlFechar">Fechar</button></div>
   </div>
 </dialog>
@@ -364,7 +399,7 @@ function bloqueio(tit, txt, link){
 /* ===== dados ===== */
 const chaveCache = () => 'mural:' + (S.eu ? S.eu.login : (JSON.parse(localStorage.getItem('sc-user')||'{}').login || ''));
 function aplicar(r){
-  S.eu = r.eu; S.publica = !!r.publica; S.avisos = r.avisos || []; S.lidos = r.lidos || {}; S.categorias = r.categorias || [];
+  S.eu = r.eu; S.publica = !!r.publica; S.admin = !!r.admin; S.restrito = !!r.restrito; S.avisos = r.avisos || []; S.lidos = r.lidos || {}; S.categorias = r.categorias || [];
   try{ localStorage.setItem(chaveCache(), JSON.stringify(r)); }catch(_){}
   desenharTudo();
 }
@@ -374,6 +409,7 @@ async function carregar(manual){
   try{ aplicar(await call('iniciar')); if(manual) msg('mGeral','Mural atualizado.','ok'); else if(/Sem conexão/.test($('mGeral').textContent)) msg('mGeral',''); }
   catch(e){
     if(e.config) return bloqueio('Mural em preparação', 'O servidor do Mural de Avisos ainda não foi ligado. Assim que a coordenação terminar a instalação, ele aparece aqui.');
+    if(/não tem acesso ao mural/i.test(e.message)){ try{ localStorage.removeItem(chaveCache()); }catch(_){} document.querySelectorAll('dialog[open]').forEach(d => d.close()); return bloqueio('Mural de Avisos', e.message); }
     if(/sess[aã]o|desativado/i.test(e.message)) return bloqueio('Entre pelo Saint Center', e.message, true);
     if(!S.eu) return bloqueio('Não foi possível abrir', e.message);
     msg('mGeral', e.message, 'erro');
@@ -393,7 +429,7 @@ function ordenar(l){
 function desenharTudo(){
   $('bloqueio').hidden = true; $('app').hidden = false;
   $('quem').textContent = S.eu.nome + (S.publica ? ' · pode publicar' : '');
-  $('btnNovo').hidden = !S.publica;
+  $('btnNovo').hidden = !S.publica; $('btnPerm').hidden = !S.admin;
   const ativos = S.avisos.filter(a => a.status==='ativo');
   const nNovos = ativos.filter(naoLido).length;
   const abas = [['todos','Todos'],['novos','Não lidos', nNovos],['fixados','Fixados']];
@@ -445,7 +481,7 @@ function cartao(a){
     : `<button type="button" data-ciente="${a.id}">Li e estou ciente</button>`;
   const pend = a.status==='ativo' && (a.faltam > 0 || novo);
   return `<article class="nota ${esc(a.prioridade)}${a.fixado?' fixado':''}${lido?' lido':''}${a.status!=='ativo'?' arq':''}${pend?' pendente':''}${novo?' meu':''}" style="--fita:${a.prioridade==='urgente'?'#a8352b':papel(a.categoria)}" tabindex="0" data-ler="${a.id}" aria-label="${esc(a.titulo)}">
-    <div class="cat"><span>${esc(a.categoria)}</span>${a.prioridade==='importante'?'<i>Importante</i>':''}${a.status!=='ativo'?'<i>Arquivado</i>':''}<em class="selos">${a.prioridade==='urgente' ? `<span class="fita">Urgente</span>` : ''}${novo ? `<span class="carimbo">Novo</span>` : ''}</em></div>
+    <div class="cat"><span>${esc(a.categoria)}</span>${a.prioridade==='importante'?'<i>Importante</i>':''}${(a.para||[]).length?'<i>Restrito</i>':''}${a.status!=='ativo'?'<i>Arquivado</i>':''}<em class="selos">${a.prioridade==='urgente' ? `<span class="fita">Urgente</span>` : ''}${novo ? `<span class="carimbo">Novo</span>` : ''}</em></div>
     ${(a.fotos||[]).length ? `<div class="capa">${imgFoto(a.fotos[0], 640, a.titulo)}${a.fotos.length>1?`<b>+${a.fotos.length-1}</b>`:''}</div>` : ''}
     <h2>${esc(a.titulo)}</h2>
     <div class="resumo">${resumoTexto(a.texto)}</div>
@@ -501,7 +537,7 @@ function abrirLer(id){
   const lido = S.lidos[a.id], p = $('lrPapel');
   p.style.setProperty('--fita', a.prioridade==='urgente' ? '#a8352b' : papel(a.categoria));
   p.style.setProperty('--pino', a.prioridade==='urgente' ? '#a8352b' : a.prioridade==='importante' ? '#141414' : '#2f2c29');
-  $('lrCat').textContent = [a.categoria, a.prioridade!=='normal' ? (a.prioridade==='urgente'?'Urgente':'Importante') : '', a.fixado?'Fixado':''].filter(Boolean).join(' · ');
+  $('lrCat').textContent = [a.categoria, a.prioridade!=='normal' ? (a.prioridade==='urgente'?'Urgente':'Importante') : '', a.fixado?'Fixado':'', (a.para||[]).length ? (S.publica && a.pessoas ? `Restrito a ${a.pessoas} ${a.pessoas>1?'pessoas':'pessoa'}` : 'Restrito') : ''].filter(Boolean).join(' · ');
   $('lrTitulo').textContent = a.titulo;
   $('lrTexto').innerHTML = textoRico(a.texto);
   const fs = a.fotos || [];
@@ -553,6 +589,10 @@ function abrirAviso(a){
     $('aLink').value = a.link; $('aExpira').value = a.expiraEm; $('aFixar').checked = a.fixado;
     const p = $('fAviso').querySelector(`input[name="aPri"][value="${a.prioridade}"]`); if(p) p.checked = true;
   }
+  const para = a && a.para || [];
+  S.para = new Set(para); S.paraEd = para.length ? 'alguns' : 'todos'; $('aParaBusca').value = '';
+  $('fAviso').querySelector(`input[name="aQuem"][value="${S.paraEd}"]`).checked = true;
+  mostrarPara();
   S.fotosForm = (a && a.fotos || []).map(id => ({ id }));
   desenharFotosForm();
   S.pdfsForm = (a && a.pdfs || []).map(p => ({ id:p.id, nome:p.nome }));
@@ -561,6 +601,77 @@ function abrirAviso(a){
   setTimeout(() => $('aTitulo').focus(), 30);
 }
 $('btnNovo').onclick = () => abrirAviso(null);
+
+/* quem vê o aviso */
+const porNome = (a,b) => String(a.nome).localeCompare(String(b.nome),'pt-BR',{sensitivity:'base'});
+async function mostrarPara(){
+  $('aParaBox').hidden = S.paraEd !== 'alguns';
+  if(S.paraEd !== 'alguns') return;
+  if(!S.time){
+    $('aParaLista').innerHTML = '<div class="sem">Carregando as pessoas…</div>';
+    try{ S.time = (await call('pessoas')).sort(porNome); }
+    catch(e){ $('aParaLista').innerHTML = `<div class="sem">${esc(e.message)}</div>`; return; }
+  }
+  desenharPara();
+}
+const filtrar = (l, q) => { q = norm(q).trim(); return q ? l.filter(p => norm(p.nome+' '+p.cargo+' '+p.login).includes(q)) : l; };
+function desenharPara(){
+  const l = filtrar((S.time||[]).filter(p => p.login !== S.eu.login), $('aParaBusca').value);
+  $('aParaLista').innerHTML = l.length ? l.map(p => `<label><input type="checkbox" value="${esc(p.login)}" ${S.para.has(p.login)?'checked':''}>${esc(p.nome)}<span class="mut">${esc(p.cargo||p.login)}</span></label>`).join('') : '<div class="sem">Ninguém com esse nome.</div>';
+  contarPara();
+}
+function contarPara(){ const n = [...S.para].filter(x => x !== S.eu.login).length; $('aParaConta').textContent = n ? `${n} ${n>1?'pessoas escolhidas':'pessoa escolhida'}. Só elas e quem publicou veem o aviso e dão ciente.` : 'Marque quem vai ver. Quem publica sempre vê.'; }
+$('fAviso').addEventListener('change', e => {
+  if(e.target.name === 'aQuem'){ S.paraEd = e.target.value; mostrarPara(); }
+  else if(e.target.closest('#aParaLista')){ S.para[e.target.checked ? 'add' : 'delete'](e.target.value); contarPara(); }
+});
+$('aParaBusca').addEventListener('input', desenharPara);
+$('aParaBusca').addEventListener('keydown', e => { if(e.key === 'Enter') e.preventDefault(); });
+$('aParaTodos').onclick = () => { $('aParaLista').querySelectorAll('input').forEach(i => S.para.add(i.value)); desenharPara(); };
+
+/* permissões do mural: o nível de cada pessoa fica em Pessoas e acessos, no Saint Center */
+const SC_API = 'https://script.google.com/macros/s/AKfycbyWR9ceeCuNbgk_yjyzn-8mCQwCgpSVpFrn3gvsS2HGniMxP14pNNmVIRXLGqP8_F3g/exec';
+const MOD_KEY = 'muraldeavisos';
+const CARGO_PUBLICA = /supervis|l[ií]der|lideran|coordena|gerente|gest[aã]o/i; // regra que valia antes da primeira configuração
+const NIVEIS = [['','Não vê'],['equipe','Vê'],['admin','Vê e publica']];
+async function callSC(fn, ...args){
+  const r = await fetch(SC_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[S.token,...args]})});
+  const j = await r.json(); if(!j.ok) throw new Error(j.erro||'Erro'); return j.resultado;
+}
+const nivelAtual = p => p.centerAdmin ? 'admin' : (p.perms||{})[MOD_KEY] || (S.restrito ? '' : CARGO_PUBLICA.test(p.cargo||'') ? 'admin' : 'equipe');
+$('btnPerm').onclick = async () => {
+  $('dpBusca').value = ''; msg('mPerm',''); $('dpSalvar').disabled = true; S.permP = [];
+  $('dpInfo').textContent = S.restrito ? 'Só entra no mural quem estiver liberado aqui. Pessoa nova no Saint Center começa sem acesso.'
+    : 'Hoje todos veem o mural. Depois de salvar, só entra quem estiver liberado aqui, e pessoa nova no Saint Center começa sem acesso.';
+  $('dpLista').innerHTML = '<div class="sem">Carregando as pessoas do Saint Center…</div>'; $('dlgPerm').showModal();
+  try{ S.permP = (await callSC('listarPessoas')).filter(p => p.ativo).sort(porNome); S.permN = {}; S.permP.forEach(p => S.permN[p.login] = nivelAtual(p)); desenharPerm(); $('dpSalvar').disabled = false; }
+  catch(e){ $('dpLista').innerHTML = ''; msg('mPerm', e.message, 'erro'); }
+};
+function desenharPerm(){
+  const l = filtrar(S.permP, $('dpBusca').value);
+  $('dpLista').innerHTML = l.length ? l.map(p => `<div class="lin"><div>${esc(p.nome)}<div class="mut">${esc(p.cargo||p.login)}</div></div>${p.centerAdmin ? '<span class="mut">Administração · vê e publica</span>'
+    : `<div class="seg" role="radiogroup" aria-label="${esc(p.nome)}">${NIVEIS.map(([v,t]) => `<label><input type="radio" name="pm-${esc(p.login)}" data-login="${esc(p.login)}" value="${v}" ${S.permN[p.login]===v?'checked':''}><span>${t}</span></label>`).join('')}</div>`}</div>`).join('') : '<div class="sem">Ninguém com esse nome.</div>';
+}
+$('dpBusca').addEventListener('input', desenharPerm);
+$('dpLista').addEventListener('change', e => { if(e.target.dataset.login){ S.permN[e.target.dataset.login] = e.target.value; msg('mPerm','Alterações não salvas.'); } });
+$('dpFechar').onclick = () => $('dlgPerm').close();
+$('dpSalvar').onclick = async () => {
+  $('dpSalvar').disabled = true; msg('mPerm','Salvando…');
+  try{
+    const atuais = await callSC('listarPessoas'); // lê de novo para não desfazer nada mudado em Pessoas e acessos enquanto a tela estava aberta
+    const mudar = atuais.filter(p => p.ativo && p.login in S.permN && ((p.perms||{})[MOD_KEY]||'') !== S.permN[p.login]);
+    for(let i=0;i<mudar.length;i++){
+      const p = mudar[i], perms = Object.assign({}, p.perms||{}), n = S.permN[p.login];
+      if(n) perms[MOD_KEY] = n; else delete perms[MOD_KEY];
+      msg('mPerm', `Salvando ${i+1} de ${mudar.length}: ${p.nome}…`);
+      await callSC('salvarPessoa', { loginOriginal:p.login, nome:p.nome, login:p.login, email:p.email||'', cargo:p.cargo||'', centerAdmin:!!p.centerAdmin, ativo:true, perms, senhaInicial:'', enviarEmail:false });
+    }
+    msg('mPerm','Aplicando no mural…');
+    aplicar(await call('aplicarPermissoes')); S.time = null;
+    msg('mPerm','Permissões salvas. Passam a valer para todos em até 5 minutos.','ok');
+  }catch(e){ msg('mPerm', e.message + ' Clique em Salvar de novo para continuar.', 'erro'); }
+  $('dpSalvar').disabled = false;
+};
 
 /* fotos no formulário: reduz no navegador (até 1600 px) antes de enviar */
 function desenharFotosForm(){
@@ -637,6 +748,8 @@ $('fAviso').addEventListener('submit', async e => {
   e.preventDefault();
   const dados = { titulo:$('aTitulo').value, texto:$('aTexto').value, categoria:$('aCat').value, link:$('aLink').value,
     expiraEm:$('aExpira').value, fixado:$('aFixar').checked, prioridade:($('fAviso').querySelector('input[name="aPri"]:checked')||{}).value || 'normal' };
+  if(S.paraEd === 'alguns' && ![...S.para].some(x => x !== S.eu.login)) return msg('mAviso','Escolha pelo menos uma pessoa para ver este aviso.','erro');
+  dados.para = S.paraEd === 'alguns' ? [...new Set([...S.para, S.eu.login])] : 'todos'; // quem publica ou edita continua vendo
   $('aSalvar').disabled = true;
   try{
     const novas = S.fotosForm.filter(f => !f.id);
@@ -655,7 +768,7 @@ $('fAviso').addEventListener('submit', async e => {
     msg('mAviso', S.editando ? 'Salvando…' : 'Publicando…');
     aplicar(S.editando ? await call('editar', S.editando.id, dados) : await call('publicar', dados));
     $('dlgAviso').close();
-    msg('mGeral', S.editando ? 'Aviso atualizado.' : 'Aviso publicado. O time vê na próxima vez que abrir o mural ou o Saint Center.', 'ok');
+    msg('mGeral', S.editando ? 'Aviso atualizado.' : dados.para !== 'todos' ? 'Aviso publicado só para as pessoas escolhidas.' : 'Aviso publicado. O time vê na próxima vez que abrir o mural ou o Saint Center.', 'ok');
     if(!S.editando){ S.aba = 'todos'; desenharTudo(); }
   }catch(er){ msg('mAviso', er.message, 'erro'); }
   $('aSalvar').disabled = false;

@@ -649,9 +649,10 @@ $('fPrimeira').addEventListener('submit', async e => {
 });
 
 /* ===== App ===== */
-/* O Mural de Avisos aparece para todo mundo que entra no Saint Center (o time só lê; quem publica é definido no servidor do mural). */
+/* O Mural de Avisos aparece para todo mundo até a coordenação salvar a tela Permissões do mural; depois, só para quem foi liberado (o servidor do mural avisa em "restrito"). */
 const paraTodos = m => /^mural/.test(m.k);
-const temAcesso = m => !!(S.eu && (paraTodos(m) || (S.eu.perms && S.eu.perms[m.k]))); // só vê o sistema quem a coordenação liberou em Pessoas e acessos
+let muralRestrito = false; try{ muralRestrito = localStorage.getItem('sc-mural-restrito') === '1'; }catch(_){}
+const temAcesso = m => !!(S.eu && ((paraTodos(m) && !muralRestrito) || (S.eu.perms && S.eu.perms[m.k]))); // só vê o sistema quem a coordenação liberou em Pessoas e acessos
 const meus = () => MODULOS.filter(temAcesso);
 
 async function carregarSistemas(){
@@ -697,7 +698,7 @@ async function muralResumo(){
   if(!api || /COLE_AQUI/.test(api) || !S.token || !MODULOS.some(paraTodos)) return;
   try{
     const r = await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'resumo',args:[S.token]})});
-    const j = await r.json(); if(j.ok && S.eu){ S.mural = j.resultado; atualizarTela(); }
+    const j = await r.json(); if(j.ok && S.eu){ S.mural = j.resultado; muralRestrito = !!j.resultado.restrito; try{ localStorage.setItem('sc-mural-restrito', muralRestrito ? '1' : ''); }catch(_){} atualizarTela(); }
   }catch(_){}
 }
 window.addEventListener('message', ev => {
