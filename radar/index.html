@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de Concorrentes · Saint Center</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Questrial&display=swap">
+<style>
+[hidden]{display:none!important}
+html,body{margin:0;background:light-dark(#fff,#121212);color-scheme:light dark;font-family:"Questrial","Helvetica Neue",Arial,sans-serif;font-size:15px}
+#aviso{max-width:520px;margin:18vh auto 0;padding:0 24px;text-align:center;line-height:1.6}
+#aviso b{font-weight:400;font-size:18px;display:block;margin-bottom:6px}
+#aviso a{color:inherit}
+iframe{display:block;width:100%;min-height:100vh;border:0}
+</style>
+</head>
+<body>
+<div id="aviso" role="status">Carregando o radar…</div>
+<div id="caixa" hidden></div>
+<script>
+{
+/* Radar de Concorrentes: a mesma tela da Agenda Coordenação, com permissão própria.
+   Só recebe os dados do radar (guardados no servidor do Customer SG). Nada mais da Agenda passa por aqui. */
+const API = 'https://script.google.com/macros/s/AKfycby1MH_GPTRzOXmp_rRJpBmbHa8pUiwwb50QOITbOxN8Gmt4bBe-kJmkijujkw7UAXKm/exec';
+const SC_CENTER = 'https://saintgermainb-hub.github.io/saintcenter/';
+const $ = id => document.getElementById(id);
+const copia = o => JSON.parse(JSON.stringify(o));
+let token = ''; try{ token = localStorage.getItem('sc-token') || ''; }catch(_){}
+let RADAR = null, OUV = {}, FR = null, ADMIN = false;
+
+async function call(fn, ...args){
+  let ult;
+  for(let t = 0; t < 3; t++){
+    try{
+      const r = await fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ fn, args:[token, ...args] }) });
+      const j = await r.json();
+      if(!j.ok) throw Object.assign(new Error(j.erro || 'Erro inesperado.'), { servidor:true });
+      return j.resultado;
+    }catch(e){
+      if(e.servidor){
+        if(/sess[aã]o expirou/i.test(e.message)){ try{ if(window.parent !== window) window.parent.postMessage({ saintCenter:'sessao-expirou' }, location.origin); }catch(_){} }
+        throw e;
+      }
+      ult = e; if(fn !== 'radarLer') break; // gravação não repete sozinha
+      await new Promise(ok => setTimeout(ok, 1200));
+    }
+  }
+  throw new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.');
+}
+function avisar(tit, txt, link){
+  $('caixa').hidden = true; const a = $('aviso'); a.hidden = false; a.textContent = '';
+  const b = document.createElement('b'); b.textContent = tit; a.append(b, txt);
+  if(link){ const l = document.createElement('a'); l.href = SC_CENTER; l.target = '_top'; l.textContent = 'Abrir o Saint Center'; a.append(document.createElement('br'), l); }
+}
+const docsDe = col => Object.entries((RADAR && RADAR[col]) || {}).map(([id, d]) => ({ id, data:() => copia(d) }));
+function espalhar(){ Object.keys(OUV).forEach(col => OUV[col].forEach(cb => { try{ cb({ metadata:{ fromCache:false }, docs:docsDe(col) }); }catch(_){} })); }
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+async function gravar(col, id, dados){
+  await call('radarGravar', col, id, dados == null ? null : dados);
+  if(dados == null) delete RADAR[col][id]; else RADAR[col][id] = copia(dados);
+  espalhar();
+}
+window.SG_radar = {
+  get leitura(){ return !ADMIN; },
+  db(){
+    OUV = {};
+    return {
+      collection: col => ({
+        onSnapshot(cb){ (OUV[col] = OUV[col] || []).push(cb); setTimeout(() => cb({ metadata:{ fromCache:false }, docs:docsDe(col) }), 0); return () => { OUV[col] = OUV[col].filter(x => x !== cb); }; },
+        async add(d){ const id = uid(); await gravar(col, id, d); return { id }; }
+      }),
+      doc(path){ const i = String(path).indexOf('/'), col = path.slice(0,i), id = path.slice(i+1);
+        return {
+          set: d => gravar(col, id, d),
+          async update(d){ const at = RADAR[col][id]; if(!at) throw new Error('não existe'); await gravar(col, id, Object.assign(copia(at), d)); },
+          delete: () => gravar(col, id, null)
+        }; }
+    };
+  },
+  altura(h){ if(FR && h) FR.style.height = Math.max(640, Math.ceil(h) + 4) + 'px'; }
+};
+let lidoEm = 0;
+async function ler(){ const r = await call('radarLer'); lidoEm = Date.now(); ADMIN = r.podeEditar === true; RADAR = r; }
+async function iniciar(){
+  if(!token) return avisar('Entre pelo Saint Center', 'O radar usa o mesmo login do Saint Center.', true);
+  try{ await ler(); }catch(e){ return avisar('Não foi possível abrir', e.message, /sess[aã]o/i.test(e.message)); }
+  $('aviso').hidden = true; $('caixa').hidden = false;
+  FR = document.createElement('iframe'); FR.title = 'Radar de concorrentes'; FR.src = '../agenda/radar.html?v=3';
+  $('caixa').appendChild(FR);
+}
+// quem deixa a tela aberta recebe os números novos ao voltar para ela
+document.addEventListener('visibilitychange', () => { if(!document.hidden && FR && Date.now() - lidoEm > 300000) ler().then(espalhar).catch(() => {}); });
+iniciar();
+}
+</script>
+</body>
+</html>

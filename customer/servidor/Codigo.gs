@@ -18,6 +18,8 @@
 
 const SC_API = 'https://script.google.com/macros/s/AKfycbyWR9ceeCuNbgk_yjyzn-8mCQwCgpSVpFrn3gvsS2HGniMxP14pNNmVIRXLGqP8_F3g/exec';
 const MOD_KEYS = ['customersg', 'customer']; // chave do sistema em Administração > Sistemas (criada a partir do nome "Customer SG")
+const RADAR_KEY = 'radardeconcorrentes'; // sistema "Radar de Concorrentes": quem só tem este acesso vê o radar e nada do Customer SG
+const RADAR_FN = ['radarLer', 'radarGravar'];
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const STATUS = ['andamento', 'ganho', 'perda'];
 
@@ -30,6 +32,7 @@ function doPost(e) {
     if (!fn) throw new Error('Função desconhecida: ' + req.fn);
     const args = req.args || [];
     const ctx = sessao(args[0]);
+    if (ctx.soRadar && RADAR_FN.indexOf(req.fn) < 0) throw new Error('Você ainda não tem acesso ao Customer SG. Fale com a coordenação.');
     saida = { ok: true, resultado: fn(ctx, ...args.slice(1)) };
   } catch (er) {
     saida = { ok: false, erro: er.message || String(er) };
@@ -66,6 +69,7 @@ function sessao(token) {
   MOD_KEYS.forEach(k => { if (!nivel && perms[k]) nivel = perms[k]; });
   if (!nivel) Object.keys(perms).forEach(k => { if (!nivel && /^customer/.test(k) && perms[k]) nivel = perms[k]; });
   const admin = nivel === 'admin' || !!u.centerAdmin;
+  if (!admin && !nivel && perms[RADAR_KEY]) return { token, u, admin: false, soRadar: true, adminRadar: perms[RADAR_KEY] === 'admin' };
   if (!admin && !nivel) throw new Error('Você ainda não tem acesso ao Customer SG. Fale com a coordenação.');
   return { token, u, admin };
 }
@@ -407,14 +411,16 @@ const API_FN = {
     const r = acharLinha('radar', 'radar');
     const o = r ? json(aba('radar').getRange(r, 2).getValue(), {}) : {};
     ['empresas', 'snapshots', 'jornada'].forEach(c => { if (!o[c] || typeof o[c] !== 'object') o[c] = {}; });
+    o.podeEditar = !!(ctx.admin || ctx.adminRadar);
     return o;
   },
   radarGravar(ctx, col, id, dados) {
     if (['empresas', 'snapshots', 'jornada'].indexOf(col) < 0 || !id) throw new Error('Caminho inválido.');
     return travar(() => {
       const o = API_FN.radarLer(ctx);
+      delete o.podeEditar;
       const existe = !!o[col][id];
-      if (!ctx.admin && !(col === 'jornada' && !existe && dados)) throw new Error('Só a coordenação altera o radar. Você pode registrar observações da jornada.');
+      if (!ctx.admin && !ctx.adminRadar && !(col === 'jornada' && !existe && dados)) throw new Error('Só a coordenação altera o radar. Você pode registrar observações da jornada.');
       if (dados == null) delete o[col][id];
       else o[col][id] = Object.assign(col === 'jornada' && !existe ? { por: ctx.u.nome || ctx.u.login } : {}, dados);
       o.alteradoEm = agora();
@@ -427,6 +433,10 @@ const API_FN = {
     vindo = vindo || {};
     return travar(() => {
       const o = API_FN.radarLer(ctx);
+      delete o.podeEditar;
+      // um aparelho com a Agenda desatualizada não sobrescreve dados mais novos
+      const em = String(vindo.alteradoEm || '');
+      if (em && o.agendaAlteradoEm && em < o.agendaAlteradoEm) return { atualizados: 0, antigo: true };
       let n = 0;
       ['empresas', 'snapshots', 'jornada'].forEach(c => {
         Object.keys(vindo[c] || {}).forEach(id => {
@@ -434,6 +444,7 @@ const API_FN = {
           if (JSON.stringify(o[c][id]) !== novo) { o[c][id] = JSON.parse(novo); n++; }
         });
       });
+      if (em) o.agendaAlteradoEm = em;
       if (n) { o.alteradoEm = agora(); o.daAgendaEm = agora(); gravarLinha('radar', 'radar', ['radar', JSON.stringify(o), o.alteradoEm]); }
       return { atualizados: n };
     });

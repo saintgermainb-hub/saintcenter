@@ -986,6 +986,7 @@ async function gravarRadar(col, id, dados){
   catch(e){ if(ant) RADAR[col][id] = ant; else delete RADAR[col][id]; avisarRadar(); toast(e.message); throw e; }
 }
 window.SG_radar = {
+  get leitura(){ return !S.admin; },
   db(){
     OUV = {};
     return {
@@ -1008,7 +1009,7 @@ async function abrirJornada(){
   if(!FR){
     FR = document.createElement('iframe'); FR.id = 'frJornada'; FR.title = 'Jornada do cliente';
     try{ RADAR = await call('radarLer'); }catch(e){ $('jorSub').textContent = e.message; RADAR = { empresas:{}, snapshots:{}, jornada:{} }; }
-    FR.src = '../agenda/radar.html?v=1&sc=1'; $('jorCaixa').appendChild(FR);
+    FR.src = '../agenda/radar.html?v=3'; $('jorCaixa').appendChild(FR);
     if(S.admin) puxarDaAgenda(true); // traz o que mudou na Agenda
   }
   jorInfo();
@@ -1022,7 +1023,7 @@ async function puxarDaAgenda(silencioso){
     const ag = s && s.dados ? JSON.parse(s.dados) : null;
     const rd = ag && ag.radar;
     if(!rd){ if(!silencioso) toast('Sua Agenda ainda não tem dados do radar.'); return; }
-    const r = await call('radarImportar', { empresas:rd.empresas||{}, snapshots:rd.snapshots||{}, jornada:rd.jornada||{} });
+    const r = await call('radarImportar', { empresas:rd.empresas||{}, snapshots:rd.snapshots||{}, jornada:rd.jornada||{}, alteradoEm:rd.alteradoEm||'' });
     if(r.atualizados || !silencioso){ RADAR = await call('radarLer'); avisarRadar(); jorInfo(); }
     if(!silencioso) toast(r.atualizados ? `${r.atualizados} registro(s) trazidos da Agenda` : 'Já estava igual à Agenda');
   }catch(e){ if(!silencioso) toast('Não consegui ler a Agenda: ' + e.message); }

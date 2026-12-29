@@ -30,7 +30,7 @@ const docs = col => Object.entries(base()[col]).map(([id, d]) => ({ id, data: ()
 function avisar(){
 Object.keys(OUV).forEach(col => OUV[col].forEach(cb => { try{ cb({ metadata:{ fromCache:false }, docs:docs(col) }); }catch(_){} }));
 }
-function gravar(){ base().alteradoEm = new Date().toISOString(); salvar(); avisar(); }
+function gravar(){ base().alteradoEm = new Date().toISOString(); salvar(); avisar(); agendarEnvio(3000); }
 const partes = p => { const i = String(p).indexOf('/'); return [p.slice(0, i), p.slice(i + 1)]; };
 function db(){
 OUV = {};
@@ -43,10 +43,34 @@ doc: path => { const [col, id] = partes(path); if(!COLS.includes(col) || !id) th
 return {
 async set(d){ base()[col][id] = copia(d); gravar(); },
 async update(d){ const at = base()[col][id]; if(!at) throw new Error('não existe'); Object.assign(at, copia(d)); gravar(); },
-async delete(){ delete base()[col][id]; gravar(); }
+async delete(){ delete base()[col][id]; gravar(); enviar('radarGravar', col, id, null).catch(() => {}); }
 }; }
 };
 }
+
+/* ---------- cópia para o time ----------
+O sistema "Radar de Concorrentes" (e a aba Jornada do cliente do Customer SG) mostra uma cópia do radar.
+Só o radar sai daqui: nada mais da Agenda é enviado. */
+const API_TIME = 'https://script.google.com/macros/s/AKfycby1MH_GPTRzOXmp_rRJpBmbHa8pUiwwb50QOITbOxN8Gmt4bBe-kJmkijujkw7UAXKm/exec';
+const KENV = 'sg-radar-enviado';
+async function enviar(fn, ...args){
+const t = localStorage.getItem('sc-token'); if(!t) throw new Error('sem login');
+const r = await fetch(API_TIME, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ fn, args:[t].concat(args) }) });
+const j = await r.json(); if(!j.ok) throw new Error(j.erro || 'Erro'); return j.resultado;
+}
+let tEnv = 0, enviando = false;
+function agendarEnvio(ms){ clearTimeout(tEnv); tEnv = setTimeout(enviarRadar, ms); }
+async function enviarRadar(){
+const em = DB.radar && DB.radar.alteradoEm;
+if(!em || enviando || localStorage.getItem(KENV) === em || !localStorage.getItem('sc-token')) return;
+enviando = true;
+try{ const b = base(); await enviar('radarImportar', { empresas:b.empresas, snapshots:b.snapshots, jornada:b.jornada, alteradoEm:em }); localStorage.setItem(KENV, em); }
+catch(e){ console.warn('Radar: cópia do time não atualizada agora.', e.message); }
+finally{ enviando = false; }
+if(DB.radar.alteradoEm !== em) agendarEnvio(3000);
+}
+window.addEventListener('sg-agenda-sync', e => { if(e.detail && e.detail.cls === 'ok') agendarEnvio(4000); });
+agendarEnvio(12000);
 
 /* ---------- aba ---------- */
 const css = document.createElement('style');
@@ -63,7 +87,7 @@ let FR = null;
 function abrirTela(){
 if(FR) return;
 FR = document.createElement('iframe');
-FR.title = 'Radar de concorrentes'; FR.src = 'radar.html?v=2';
+FR.title = 'Radar de concorrentes'; FR.src = 'radar.html?v=3';
 sec.appendChild(FR);
 }
 const irAbaAnt = irAba;
