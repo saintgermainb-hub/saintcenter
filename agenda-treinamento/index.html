@@ -196,8 +196,10 @@ async function gravar(){
   gravando = false;
   if(S(DB) !== S(base)){ clearTimeout(tS); tS = setTimeout(gravar, 15000); }
 }
+/* to-do diário que já vem pronto na primeira abertura; depois vale o que ela mudar */
+const comTodo = i => { const o = clone(i || {}); o.rotina = (o.rotina || []).concat(['Treinamentos de novos', 'Evolução dos já contratados', 'Aprender os sistemas'].map((texto, n) => ({ id:'tododia' + (n + 1), dia:7, hora:'', texto }))); return o; };
 async function receber(s){
-  const rem = completar(s.dados ? JSON.parse(s.dados) : clone(s.inicial || {}));
+  const rem = completar(s.dados ? JSON.parse(s.dados) : comTodo(s.inicial));
   DB = DB ? juntar(base, DB, rem) : clone(rem); base = clone(rem); baseEm = s.em;
 }
 function falhou(e){
@@ -244,7 +246,8 @@ const acha = (k, id) => DB[k].find(x => x.id === id);
 const porHora = (a, b) => (a.ini || a.hora || '99').localeCompare(b.ini || b.hora || '99');
 const porData = (a, b) => (a.data + (a.ini || '99')).localeCompare(b.data + (b.ini || '99'));
 const compsDe = d => DB.comps.filter(c => c.data === d).sort(porHora);
-const rotDe = d => DB.rotina.filter(r => +r.dia === de(d).getDay()).sort(porHora);
+const TODO_DIA = 7, nomeDia = n => +n === TODO_DIA ? 'Todos os dias' : SEM[n];
+const rotDe = d => DB.rotina.filter(r => +r.dia === TODO_DIA || +r.dia === de(d).getDay()).sort(porHora);
 const feita = (r, d) => !!acha('feitas', r.id + '@' + d);
 const nomeP = id => (acha('pessoas', id) || {}).nome || '';
 const abertosDe = id => DB.pontos.filter(x => x.pessoa === id && !x.fechado);
@@ -259,7 +262,7 @@ const ligar = (c, fechado) => DB.pontos.forEach(p => { if((c.pontos || []).inclu
 function excluir(k, id){ const i = acha(k, id); if(!i) return; DB[k] = DB[k].filter(x => x.id !== id); if(k === 'conversas') ligar(i, ''); DB.lixeira.unshift({ id:uid(), k, item:i, em:new Date().toISOString() }); salvar(); toast(k === 'conversas' ? '1:1 reaberto: os pontos voltaram para a pauta' : 'Foi para a lixeira'); }
 const itComp = (c, comDia) => `<div class="li"><span class="hora">${esc(c.ini || 'sem hora')}</span><div class="m">${esc(c.titulo)}<small>${comDia ? curta(c.data) + ' · ' : ''}${esc(c.tipo || 'Compromisso')}${c.fim ? ' · até ' + esc(c.fim) : ''}${c.local ? ' · ' + esc(c.local) : ''}</small>${c.obs ? `<small>${esc(c.obs)}</small>` : ''}</div>${c.tipo === '1:1' && acha('pessoas', c.pessoa) ? `<button class="txt" data-a="verPes" data-id="${esc(c.pessoa)}">Pauta</button>` : ''}<button class="txt" data-a="comp" data-id="${esc(c.id)}">Editar</button></div>`;
 const itTar = (t, dt) => { const atr = !t.feito && t.data && t.data < hoje(); return `<div class="li ${t.feito ? 'ok' : ''}"><input type="checkbox" data-c="tar" data-id="${esc(t.id)}" ${t.feito ? 'checked' : ''} aria-label="Concluir ${esc(t.texto)}"><div class="m"><span class="t">${esc(t.texto)}</span>${atr ? `<small><span class="pil">Atrasada</span> de ${curta(t.data)}</small>` : dt && t.data ? `<small>${curta(t.data)}</small>` : ''}</div>${!t.feito && (atr || !t.data) ? `<button class="txt" data-a="trazer" data-id="${esc(t.id)}">Para hoje</button>` : ''}<button class="txt" data-a="tar" data-id="${esc(t.id)}">Editar</button></div>`; };
-const itRot = (r, d, ed) => `<div class="li ${feita(r, d) ? 'ok' : ''}"><input type="checkbox" data-c="rot" data-id="${esc(r.id)}" data-d="${d}" ${feita(r, d) ? 'checked' : ''} aria-label="Concluir ${esc(r.texto)}"><div class="m"><span class="t">${esc(r.texto)}</span><small>${esc(r.hora || '')}${r.hora && !ed ? ' · ' : ''}${ed ? '' : 'rotina'}</small>${ed ? `<button class="txt" data-a="rot" data-id="${esc(r.id)}">Editar</button>` : ''}</div></div>`;
+const itRot = (r, d, ed) => `<div class="li ${feita(r, d) ? 'ok' : ''}"><input type="checkbox" data-c="rot" data-id="${esc(r.id)}" data-d="${d}" ${feita(r, d) ? 'checked' : ''} aria-label="Concluir ${esc(r.texto)}"><div class="m"><span class="t">${esc(r.texto)}</span><small>${esc(r.hora || '')}${r.hora && !ed ? ' · ' : ''}${ed ? '' : +r.dia === TODO_DIA ? 'todos os dias' : 'rotina'}</small>${ed ? `<button class="txt" data-a="rot" data-id="${esc(r.id)}">Editar</button>` : ''}</div></div>`;
 const contas = () => ({ ab:DB.tarefas.filter(t => !t.feito).length, comps:futuros().length, um:DB.pontos.filter(p => !p.fechado && acha('pessoas', p.pessoa)).length, planos:DB.planos.filter(p => !p.passos.length || p.passos.some(x => !x.ok)).length });
 const addDia = d => `<form class="linha" data-f="tar" data-d="${d}"><input name="t" placeholder="Adicionar tarefa" aria-label="Adicionar tarefa em ${d ? curta(d) : 'sem data'}" autocomplete="off" required><button class="pri mais" aria-label="Adicionar">+</button></form>`;
 
@@ -276,7 +279,7 @@ const itNovo = t => `<div class="li ${t.ok ? 'ok' : ''}"><span class="hora">${es
 /* um dia: compromissos e rotina por horário, depois as tarefas */
 function bloco(d, titulo){
   const h = hoje(), x = de(d), atr = d === h ? DB.tarefas.filter(t => !t.feito && t.data && t.data < h) : [], ts = DB.tarefas.filter(t => t.data === d).sort((a, b) => a.feito - b.feito);
-  const cs = compsDe(d), rs = rotDe(d), nv = SG_novos.doDia(d), hr = cs.map(c => [c.ini || '99', itComp(c)]).concat(rs.map(r => [r.hora || '99', itRot(r, d)]), nv.map(t => [t.ini || '99', itNovo(t)])).sort((a, b) => a[0].localeCompare(b[0])).map(i => i[1]);
+  const cs = compsDe(d), rs = rotDe(d).filter(x => d <= h || +x.dia !== TODO_DIA), nv = SG_novos.doDia(d), hr = cs.map(c => [c.ini || '99', itComp(c)]).concat(rs.map(r => [r.hora || '99', itRot(r, d)]), nv.map(t => [t.ini || '99', itNovo(t)])).sort((a, b) => a[0].localeCompare(b[0])).map(i => i[1]);
   const fal = atr.length + ts.filter(t => !t.feito).length + rs.filter(r => !feita(r, d)).length;
   return `<section class="pn"><div class="heroi ${d === h ? 'h1' : 'h2'}"><div><h2>${titulo}</h2><small>${SEM[x.getDay()]}, ${MES[x.getMonth()]}</small><b>${p2(x.getDate())}</b></div><p>${nv.length ? `${nv.length} em teste<br>` : ''}${cs.length ? `${cs.length} ${cs.length === 1 ? 'compromisso' : 'compromissos'}<br>` : ''}${fal ? `${fal} para fazer` : ts.length + rs.length ? 'Tudo feito' : ''}</p></div>${hr.concat(atr.map(t => itTar(t)), ts.map(t => itTar(t))).join('') || '<p class="vazio">Nada marcado.</p>'}${addDia(d)}</section>`;
 }
@@ -311,7 +314,7 @@ function achados(){
     ['Pessoas do 1:1', DB.pessoas.filter(p => tem(p.nome, p.cargo)).map(p => linhaPessoa(p))],
     ['Pauta de 1:1', DB.pontos.filter(p => tem(p.texto, p.tag, nomeP(p.pessoa), (p.links || []).join(' '), (p.anexos || []).map(a => a.nome).join(' '))).map(p => `<div class="li"><div class="m">${esc(p.texto || 'Link ou arquivo')}<small>${esc(nomeP(p.pessoa))} · ${esc(p.tag)} · ${p.fechado ? 'conversado em ' + curta(p.fechado) : 'na pauta'}</small></div>${abrirP(p.pessoa)}</div>`)],
     ['1:1 finalizados', DB.conversas.filter(c => tem(c.nota, nomeP(c.pessoa))).map(c => `<div class="li"><div class="m">${esc(nomeP(c.pessoa))}, ${curta(c.data)}<small>${esc(c.nota)}</small></div>${abrirP(c.pessoa)}</div>`)],
-    ['Rotina', DB.rotina.filter(x => tem(x.texto)).map(x => `<div class="li"><div class="m">${esc(x.texto)}<small>${SEM[x.dia]}${x.hora ? ' · ' + esc(x.hora) : ''}</small></div><button class="txt" data-a="rot" data-id="${esc(x.id)}">Editar</button></div>`)],
+    ['Rotina', DB.rotina.filter(x => tem(x.texto)).map(x => `<div class="li"><div class="m">${esc(x.texto)}<small>${nomeDia(x.dia)}${x.hora ? ' · ' + esc(x.hora) : ''}</small></div><button class="txt" data-a="rot" data-id="${esc(x.id)}">Editar</button></div>`)],
     ['Planos de ação', DB.planos.filter(p => tem(p.titulo, p.obs, p.passos.map(x => x.t).join(' '))).map(p => `<div class="li"><div class="m">${esc(p.titulo)}</div><button class="txt" data-a="plano" data-id="${esc(p.id)}">Abrir</button></div>`)]
   ].filter(x => x[1].length);
   return g.map(([t, l]) => `<section class="pn"><h2>${t}</h2>${l.join('')}</section>`).join('') || `<section class="pn"><p class="vazio">Nada encontrado para “${esc(busca)}”.</p></section>`;
@@ -409,7 +412,7 @@ const J = {
       por('comps', c, f); });
     const fm = $('dlg').querySelector('form'), ver = () => { const u = fm.tipo.value === '1:1'; $('cPes').hidden = !u; fm.titulo.placeholder = u ? 'Pode deixar em branco' : ''; }; fm.tipo.onchange = ver; ver(); },
   rot(id, dd){ const r = acha('rotina', id), v = r || { dia:dd ?? 1 };
-    janela(`<h2>${r ? 'Editar' : 'Nova'} rotina</h2><label class="c">O que você faz<input name="texto" value="${esc(v.texto)}" required autocomplete="off"></label><div class="duas"><label class="c">Dia da semana<select name="dia">${[1,2,3,4,5,6,0].map(n => `<option value="${n}" ${n === +v.dia ? 'selected' : ''}>${SEM[n]}</option>`).join('')}</select></label><label class="c">Horário<input type="time" name="hora" value="${esc(v.hora)}"></label></div>${rod('rotina', r && r.id)}`, f => { f.dia = +f.dia; por('rotina', r, f); }); },
+    janela(`<h2>${r ? 'Editar' : 'Nova'} rotina</h2><label class="c">O que você faz<input name="texto" value="${esc(v.texto)}" required autocomplete="off"></label><div class="duas"><label class="c">Quando<select name="dia">${[TODO_DIA,1,2,3,4,5,6,0].map(n => `<option value="${n}" ${n === +v.dia ? 'selected' : ''}>${nomeDia(n)}</option>`).join('')}</select></label><label class="c">Horário<input type="time" name="hora" value="${esc(v.hora)}"></label></div>${rod('rotina', r && r.id)}`, f => { f.dia = +f.dia; por('rotina', r, f); }); },
   tar(id){ const t = acha('tarefas', id); janela(`<h2>${t ? 'Editar' : 'Nova'} tarefa</h2><label class="c">Tarefa<input name="texto" value="${esc(t && t.texto)}" required autocomplete="off"></label><label class="c">Dia (deixe em branco para ficar sem data)<input type="date" name="data" value="${esc(t ? t.data : hoje())}"></label>${rod('tarefas', t && t.id)}`, f => { por('tarefas', t, t ? f : Object.assign(f, { feito:false })); }); },
   maisAbas(){ const g = $('dlg'); g.innerHTML = `<h2>Mais</h2><div class="esc">${['novos','comps','semana','planos','lixo'].map(a => `<button data-a="ir" data-v="${a}">${ABAS[a]}</button>`).join('')}</div><div class="rod"><div><button data-a="fecharD">Fechar</button></div></div>`; g.showModal(); },
   novo(){ const g = $('dlg'); g.innerHTML = `<h2>O que você quer criar?</h2><div class="esc">${[['tar','Tarefa'],['comp','Compromisso'],['comp','1:1','1:1'],['rot','Rotina da semana'],['plano','Plano de ação'],['novoCol','Novo colaborador em teste'],['pesEd','Pessoa do 1:1']].map(([a, t, x]) => `<button data-a="${a}"${x ? ` data-t="${x}"` : ''}>${t}</button>`).join('')}</div><div class="rod"><div><button data-a="fecharD">Cancelar</button></div></div>`; g.showModal(); },
