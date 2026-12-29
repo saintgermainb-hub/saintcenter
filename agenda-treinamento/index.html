@@ -284,10 +284,6 @@ function bloco(d, titulo){
   return `<section class="pn"><div class="heroi ${d === h ? 'h1' : 'h2'}"><div><h2>${titulo}</h2><small>${SEM[x.getDay()]}, ${MES[x.getMonth()]}</small><b>${p2(x.getDate())}</b></div><p>${nv.length ? `${nv.length} em teste<br>` : ''}${cs.length ? `${cs.length} ${cs.length === 1 ? 'compromisso' : 'compromissos'}<br>` : ''}${fal ? `${fal} para fazer` : ts.length + rs.length ? 'Tudo feito' : ''}</p></div>${hr.concat(atr.map(t => itTar(t)), ts.map(t => itTar(t))).join('') || '<p class="vazio">Nada marcado.</p>'}${addDia(d)}</section>`;
 }
 function seguinte(){ const c = futuros()[0]; return `<button class="prox" data-a="comp"${c ? ` data-id="${esc(c.id)}"` : ''}><small>${c ? 'A seguir, ' + esc(quando(c)) : 'A seguir'}</small><b>${c ? esc(c.titulo) : 'Marcar um compromisso'}</b></button>`; }
-function proximos(){
-  const l = [2,3,4,5,6,7,8].map(n => mais(hoje(), n));
-  return `<section class="pn"><h2 style="margin-bottom:8px">Próximos dias</h2>${l.map(d => { const c = compsDe(d), nv = SG_novos.doDia(d), n = DB.tarefas.filter(t => t.data === d && !t.feito).length; return `<button class="dl" data-a="verDia" data-d="${d}"><span class="q">${SEM[de(d).getDay()].slice(0, 3)} ${de(d).getDate()}</span><span class="o">${c.map(x => `<span>${x.ini ? `<em>${esc(x.ini)}</em> ` : ''}${esc(x.titulo)}</span>`).join('')}${nv.map(t => `<span>${t.ini ? `<em>${esc(t.ini)}</em> ` : ''}${esc(t.nome)}, teste dia ${t.n}</span>`).join('')}${n ? `<em>${n} ${n === 1 ? 'tarefa' : 'tarefas'}</em>` : c.length || nv.length ? '' : '<em>nada marcado</em>'}</span></button>`; }).join('')}</section>`;
-}
 const linhaPessoa = (p, sel) => { const n = abertosDe(p.id).length, c = prox1(p.id); return `<button class="pe" data-a="verPes" data-id="${esc(p.id)}" ${sel ? 'aria-current="true"' : ''}><span class="ini" aria-hidden="true">${esc(letras(p.nome))}</span><span class="m">${esc(p.nome)}<small>${c ? '1:1 ' + esc(quando(c)) : esc(p.cargo || 'Sem 1:1 marcado')}</small></span>${n ? `<span class="pil" title="${n} na pauta">${n}</span>` : ''}</button>`; };
 function cartao1(){
   const o = DB.pessoas.slice().sort((a, b) => { const x = prox1(a.id), y = prox1(b.id); return (x ? x.data + (x.ini || '') : '9').localeCompare(y ? y.data + (y.ini || '') : '9') || a.nome.localeCompare(b.nome); });
@@ -341,7 +337,7 @@ const cab = (t, b, sub) => `<div class="tit cab"><div><h2>${t}</h2>${sub ? `<sma
 const T = {
   hoje(){
     const h = hoje(), sd = DB.tarefas.filter(t => !t.data && !t.feito);
-    if(dia === h) return `<div class="grade"><div>${bloco(h, 'Hoje')}<section class="pn"><div class="tit" style="margin-bottom:4px"><h2>Sem data</h2><small>${sd.length || ''}</small></div>${sd.map(t => itTar(t)).join('') || '<p class="vazio">Anote aqui o que ainda não tem dia.</p>'}${addDia('')}</section></div><div>${seguinte()}${bloco(mais(h, 1), 'Amanhã')}${proximos()}</div><div>${cartao1()}${ritmo()}${calendario()}</div></div>`;
+    if(dia === h) return `<div class="grade"><div>${bloco(h, 'Hoje')}<section class="pn"><div class="tit" style="margin-bottom:4px"><h2>Sem data</h2><small>${sd.length || ''}</small></div>${sd.map(t => itTar(t)).join('') || '<p class="vazio">Anote aqui o que ainda não tem dia.</p>'}${addDia('')}</section></div><div>${seguinte()}${bloco(mais(h, 1), 'Amanhã')}${ritmo()}</div><div>${cartao1()}${calendario()}</div></div>`;
     return `<div class="tit"><div style="display:flex;gap:6px"><button data-a="d-" aria-label="Dia anterior">←</button><button data-a="d0">Voltar para hoje</button><button data-a="d+" aria-label="Próximo dia">→</button></div></div><div class="grade"><div>${bloco(dia, dia < h ? 'Dia anterior' : dia === mais(h, 1) ? 'Amanhã' : 'Dia escolhido')}</div><div><button class="prox" data-a="comp" data-d="${dia}"><small>${curta(dia)}</small><b>Marcar compromisso neste dia</b></button>${cartao1()}</div><div>${calendario()}</div></div>`;
   },
   semana(){
