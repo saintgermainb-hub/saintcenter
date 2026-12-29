@@ -73,8 +73,6 @@ nav a .tag{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var
 #avisoRosa h2{font-weight:400;font-size:clamp(24px,4vw,34px);line-height:1.2;margin:16px 0 14px;color:#1d1d1f;overflow-wrap:anywhere}
 #avisoRosa p{font-size:17px;line-height:1.55;margin:0 0 26px;color:#4a4744;white-space:pre-line;overflow-wrap:anywhere}
 #avisoRosa button{background:#b81f66;border:1px solid #b81f66;color:#fff;font-size:18px;letter-spacing:.1em;padding:16px 60px;border-radius:999px;cursor:pointer}
-#avisoRosa button:disabled{opacity:.6;cursor:default}
-#avisoRosa .er{min-height:1.2em;margin-top:12px;font-size:13px;color:#9b2d24}
 @keyframes rosaFundo{0%,100%{background:#f0559b}50%{background:#ffd3e5}}
 @keyframes rosaCaixa{0%,100%{border-color:#ffc4dc;box-shadow:0 0 0 0 rgba(226,62,137,.7)}50%{border-color:#e23e89;box-shadow:0 0 0 26px rgba(226,62,137,.25)}}
 @media (prefers-reduced-motion:reduce){#avisoRosa,#avisoRosa .cx{animation:none}}
@@ -682,6 +680,7 @@ function entrarApp(){
   desenharEu();
   const pedida = location.hash || '#/inicio';
   irPara(pedida);
+  desenharAvisoRosa();
   aquecerServidores();
   const muralJa = MODULOS.some(paraTodos); if(muralJa) muralResumo(); // com a lista guardada, não espera o servidor de sistemas
   carregarSistemas().then(() => {
@@ -706,17 +705,17 @@ function aquecerServidores(){
 setInterval(() => { if(document.visibilityState === 'visible' && S.eu) aquecerServidores(); }, 5 * 60000);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && S.eu) aquecerServidores(); });
 /* quantos avisos novos a pessoa tem no Mural (aparece no menu e no card) */
-async function muralResumo(){
+async function muralResumo(tent){
   const api = window.MURAL_API || '';
   if(!api || /COLE_AQUI/.test(api) || !S.token || !MODULOS.some(paraTodos)) return;
   try{
     const r = await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'resumo',args:[S.token]})});
-    const j = await r.json(); if(j.ok && S.eu){ S.mural = j.resultado; muralRestrito = !!j.resultado.restrito; try{ localStorage.setItem('sc-mural-restrito', muralRestrito ? '1' : ''); }catch(_){} atualizarTela(); }
-  }catch(_){}
+    const j = await r.json(); if(!j.ok) throw new Error(j.erro); if(S.eu){ S.mural = j.resultado; rosaGuardar(S.mural.popups || []); muralRestrito = !!j.resultado.restrito; try{ localStorage.setItem('sc-mural-restrito', muralRestrito ? '1' : ''); }catch(_){} atualizarTela(); }
+  }catch(_){ tent = tent || 0; if(tent < 3) setTimeout(() => { if(S.eu) muralResumo(tent + 1); }, 4000 * (tent + 1)); } // servidor ocupado: tenta de novo
 }
 window.addEventListener('message', ev => {
   if(ev.origin !== location.origin || !ev.data || ev.data.saintCenter !== 'mural' || !S.eu) return;
-  S.mural = { novos: ev.data.novos || 0, urgentes: ev.data.urgentes || 0, popups: S.mural && S.mural.popups || [] }; atualizarTela();
+  S.mural = { novos: ev.data.novos || 0, urgentes: ev.data.urgentes || 0, popups: S.mural && S.mural.popups }; atualizarTela();
 });
 /* permissões novas aparecem sem precisar sair e entrar: confere ao voltar para a aba (no máximo a cada 2 min) */
 let ultEu = Date.now();
@@ -733,37 +732,43 @@ function fecharAvisoRosa(){
   const d = $('avisoRosa'); if(d){ d.dataset.fim = '1'; d.remove(); }
   if(rosaTit){ clearInterval(rosaTit); rosaTit = 0; document.title = 'Saint Center · Saint Germain'; }
 }
+/* guarda o popup do dia neste aparelho: ao abrir de novo ele aparece na hora, sem esperar o servidor */
+const rosaDia = () => new Date().toDateString();
+function rosaGuardar(l){ try{ localStorage.setItem('sc-rosa', JSON.stringify({ login:S.eu.login, dia:rosaDia(), l })); }catch(_){} }
+function rosaGuardado(){ try{ const g = JSON.parse(localStorage.getItem('sc-rosa') || 'null'); return g && S.eu && g.login === S.eu.login && g.dia === rosaDia() ? g.l || [] : []; }catch(_){ return []; } }
+async function gravarOkRosa(id){
+  const token = S.token;
+  for(let t=0;t<4;t++){
+    try{
+      const r = await fetch(window.MURAL_API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'ciente',args:[token,id]})});
+      const j = await r.json();
+      if(j.ok){
+        muralResumo();
+        const f = S.frames[(MODULOS.find(paraTodos)||{}).k]; try{ if(f) f.contentWindow.postMessage({saintCenter:'mural-atualizar'}, location.origin); }catch(_){}
+        return;
+      }
+    }catch(_){}
+    await new Promise(ok => setTimeout(ok, 2000 * (t + 1)));
+  }
+  delete rosaOk[id]; // não gravou: o aviso volta na próxima conferência (até 5 min)
+}
 function desenharAvisoRosa(){
   const hoje = new Date().toDateString();
-  const a = S.eu && (S.mural && S.mural.popups || []).find(x => rosaOk[x.id] !== hoje);
+  const a = S.eu && (S.mural && S.mural.popups || rosaGuardado()).find(x => rosaOk[x.id] !== hoje);
   let d = $('avisoRosa');
   if(!a) return fecharAvisoRosa();
   if(d && d.dataset.id === a.id) return;
   fecharAvisoRosa();
   d = document.createElement('dialog'); d.id = 'avisoRosa'; d.dataset.id = a.id; d.setAttribute('aria-labelledby','arT');
-  d.innerHTML = '<div class="cx"><span class="k">Aviso importante</span><h2 id="arT"></h2><p></p><button type="button">OK</button><div class="er" role="status"></div></div>';
+  d.innerHTML = '<div class="cx"><span class="k">Aviso importante</span><h2 id="arT"></h2><p></p><button type="button">OK</button></div>';
   d.querySelector('h2').textContent = a.titulo; d.querySelector('p').textContent = a.texto;
   d.addEventListener('cancel', e => e.preventDefault());
   d.addEventListener('close', () => { if(!d.dataset.fim && d.isConnected) d.showModal(); }); // Esc não fecha: só o OK
   const b = d.querySelector('button');
-  b.onclick = async () => {
-    b.disabled = true; b.textContent = 'Registrando…'; d.querySelector('.er').textContent = '';
-    let erro = '';
-    for(let t=0;t<3;t++){
-      try{
-        const r = await fetch(window.MURAL_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'ciente',args:[S.token,a.id]})});
-        const j = await r.json(); if(j.ok){ erro = ''; break; } erro = j.erro || 'Erro';
-      }catch(_){ erro = 'Sem conexão'; }
-      await new Promise(ok => setTimeout(ok, 1500));
-    }
-    if(erro){ // não prende a pessoa: libera a tela e o aviso volta na próxima conferência (até 5 min)
-      d.querySelector('.er').textContent = 'Não consegui registrar o seu OK. O aviso vai aparecer de novo daqui a pouco.';
-      setTimeout(() => { if(S.mural) S.mural.popups = []; desenharAvisoRosa(); }, 3000); return;
-    }
-    rosaOk[a.id] = hoje;
-    if(S.mural) S.mural.novos = Math.max(0, (S.mural.novos||0) - 1);
-    atualizarTela(); muralResumo();
-    const f = S.frames[(MODULOS.find(paraTodos)||{}).k]; try{ if(f) f.contentWindow.postMessage({saintCenter:'mural-atualizar'}, location.origin); }catch(_){}
+  b.onclick = () => { // sai da tela na hora; o OK é gravado em segundo plano
+    rosaOk[a.id] = hoje; fecharAvisoRosa();
+    if(/l[ií]der|supervis/i.test(S.eu.cargo || '')) rosaGuardar(rosaGuardado().filter(x => x.id !== a.id)); // liderança e supervisão: uma vez só
+    atualizarTela(); gravarOkRosa(a.id);
   };
   document.body.appendChild(d); d.showModal();
   let on = false; const tit = document.title; rosaTit = setInterval(() => { on = !on; document.title = on ? '🩷 AVISO IMPORTANTE' : tit; }, 1000);
