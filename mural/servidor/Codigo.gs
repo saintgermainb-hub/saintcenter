@@ -24,6 +24,10 @@
    Depois que a coordenação salva a tela Permissões do mural (config.restrito), vale só
    o nível de cada pessoa em Pessoas e acessos: sem nível não entra, Visualizar lê, Publicar publica.
    Cada aviso pode ser para todos ou só para algumas pessoas (coluna "para").
+   Aviso mensal (coluna "mensal" = dia do mês): aparece só nesse dia, todo mês, e o ciente começa do zero a cada mês.
+   Em mês mais curto, vale o último dia do mês.
+   Popup rosa (coluna "cor" = rosa): cobre a tela do Saint Center até a pessoa dar OK. O suporte vê toda vez que abre o
+   Saint Center; liderança e supervisão (pelo cargo) veem uma vez só. A administração vê apenas o cartão no mural, sem piscar.
    ===================================================================== */
 
 const SC_API = 'https://script.google.com/macros/s/AKfycbyWR9ceeCuNbgk_yjyzn-8mCQwCgpSVpFrn3gvsS2HGniMxP14pNNmVIRXLGqP8_F3g/exec';
@@ -87,7 +91,7 @@ function exigirPublica(ctx) {
 
 /* ---------------- planilha ---------------- */
 const ABAS = {
-  avisos: ['id', 'titulo', 'texto', 'categoria', 'prioridade', 'fixado', 'link', 'autorLogin', 'autorNome', 'criadoEm', 'editadoEm', 'status', 'expiraEm', 'fotos', 'pdfs', 'para'],
+  avisos: ['id', 'titulo', 'texto', 'categoria', 'prioridade', 'fixado', 'link', 'autorLogin', 'autorNome', 'criadoEm', 'editadoEm', 'status', 'expiraEm', 'fotos', 'pdfs', 'para', 'mensal', 'cor'],
   leituras: ['chave', 'avisoId', 'login', 'nome', 'em'],
   pessoas: ['login', 'nome', 'cargo', 'ultimo'],
   config: ['chave', 'json'],
@@ -203,16 +207,31 @@ function dia(v) {
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(v || ''));
   return m ? m[1] : '';
 }
-function todosAvisos() {
+function hojeBR() { return Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd'); }
+/* aviso mensal: no dia certo aparece como aviso novo do mês; nos outros dias fica fora do mural */
+function doMes(a, hoje) {
+  if (!a.mensal) return a;
+  const mes = hoje.slice(0, 7), p = mes.split('-').map(Number);
+  const d = Math.min(a.mensal, new Date(Date.UTC(p[0], p[1], 0)).getUTCDate());
+  if (Number(hoje.slice(8, 10)) !== d) return Object.assign({}, a, { foraDoDia: true });
+  const inicio = hoje + 'T03:00:00.000Z'; // 0h em Brasília
+  return Object.assign({}, a, { criadoEm: a.criadoEm > inicio ? a.criadoEm : inicio });
+}
+/* onde ficam os cientes do aviso: o mensal tem uma lista por mês */
+const chaveLei = a => a.mensal ? a.id + '@' + hojeBR().slice(0, 7) : a.id;
+function todosAvisos() { const h = hojeBR(); return avisosGuardados().map(a => doMes(a, h)); }
+function avisosGuardados() {
   return cacheJson('avisos', 600, () => linhas('avisos').map(l => ({
     id: String(l[0]), titulo: String(l[1] || ''), texto: String(l[2] || ''), categoria: String(l[3] || 'Geral'),
     prioridade: String(l[4] || 'normal'), fixado: String(l[5]) === 'sim', link: String(l[6] || ''),
     autorLogin: String(l[7] || ''), autorNome: String(l[8] || ''), criadoEm: txt(l[9]), editadoEm: txt(l[10]),
     status: String(l[11] || 'ativo'), expiraEm: dia(l[12]),
     fotos: String(l[13] || '').split(',').map(x => x.trim()).filter(Boolean),
-    pdfs: lerPdfs(l[14]), para: lerPara(l[15])
+    pdfs: lerPdfs(l[14]), para: lerPara(l[15]), mensal: limparDia(l[16]), cor: limparCor(l[17])
   })));
 }
+function limparDia(v) { const n = Math.floor(Number(v)); return n >= 1 && n <= 31 ? n : 0; }
+function limparCor(v) { return String(v || '') === 'rosa' ? 'rosa' : ''; }
 /* para quem é o aviso: lista de logins; vazia = todos. Texto ilegível não vira "todos": só o autor vê. */
 function lerPara(v) {
   v = String(v == null ? '' : v).trim();
@@ -228,6 +247,9 @@ function limparPara(v) {
   return l;
 }
 const ehPara = (a, login) => !a.para || !a.para.length || a.para.indexOf(login) >= 0 || a.autorLogin === login;
+const CARGOS_POPUP = /suporte|l[ií]der|supervis/i, CARGOS_POPUP_UMA_VEZ = /l[ií]der|supervis/i;
+/* de quem se espera o ciente */
+const ehAlvo = (a, p) => ehPara(a, p.login) && (a.cor !== 'rosa' || (!p.centerAdmin && CARGOS_POPUP.test(String(p.cargo || ''))));
 function avisoVisivel(ctx, id) {
   const a = todosAvisos().find(x => x.id === String(id));
   if (!a || !ehPara(a, ctx.u.login)) throw new Error('Aviso não encontrado.');
@@ -254,14 +276,14 @@ function lerConfig() {
   });
 }
 
-function expirado(a) { return a.expiraEm && a.expiraEm < Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'America/Sao_Paulo', 'yyyy-MM-dd'); }
+function expirado(a) { return a.foraDoDia || a.expiraEm && a.expiraEm < Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'America/Sao_Paulo', 'yyyy-MM-dd'); }
 
 /* ---------------- funções chamadas pela página ---------------- */
 function iniciar(ctx) {
-  const avisos = todosAvisos().filter(a => ehPara(a, ctx.u.login));
+  const avisos = todosAvisos().filter(a => ehAlvo(a, ctx.u) || (ctx.publica && ehPara(a, ctx.u.login)));
   const lei = todasLeituras();
   const lidos = {};
-  avisos.forEach(a => { const x = lei[a.id] && lei[a.id][ctx.u.login]; if (x) lidos[a.id] = x; });
+  avisos.forEach(a => { const k = chaveLei(a), x = lei[k] && lei[k][ctx.u.login]; if (x) lidos[a.id] = x; });
   const visiveis = avisos.filter(a => ctx.publica || (a.status === 'ativo' && !expirado(a)));
   const eq = equipe();
   return {
@@ -271,10 +293,10 @@ function iniciar(ctx) {
     restrito: ctx.restrito,
     categorias: lerConfig().categorias,
     avisos: visiveis.map(a => {
-      const l = lei[a.id] || {};
-      const alvo = eq.filter(p => ehPara(a, p.login)), total = alvo.length;
+      const l = lei[chaveLei(a)] || {};
+      const alvo = eq.filter(p => ehAlvo(a, p)), total = alvo.length;
       const faltam = alvo.filter(p => !l[p.login]).length; // enquanto faltar alguém, o aviso pisca no mural
-      return Object.assign({}, a, { faltam }, ctx.publica ? { leram: total - faltam, pessoas: total } : { para: a.para.length ? [ctx.u.login] : [] }); // o time não vê a lista de quem mais recebeu
+      return Object.assign({}, a, { faltam, alvo: ehAlvo(a, ctx.u) }, ctx.publica ? { leram: total - faltam, pessoas: total } : { para: a.para.length ? [ctx.u.login] : [] }); // o time não vê a lista de quem mais recebeu
     }),
     lidos
   };
@@ -284,8 +306,10 @@ function iniciar(ctx) {
 function resumo(ctx) {
   if (!ctx.acesso) return { novos: 0, urgentes: 0, restrito: true };
   const lei = todasLeituras();
-  const novos = todosAvisos().filter(a => ehPara(a, ctx.u.login) && a.status === 'ativo' && !expirado(a) && !(lei[a.id] && lei[a.id][ctx.u.login]));
-  return { novos: novos.length, urgentes: novos.filter(a => a.prioridade === 'urgente').length, restrito: ctx.restrito };
+  const meus = todosAvisos().filter(a => ehAlvo(a, ctx.u) && a.status === 'ativo' && !expirado(a));
+  const novos = meus.filter(a => !(lei[chaveLei(a)] || {})[ctx.u.login]);
+  return { novos: novos.length, urgentes: novos.filter(a => a.prioridade === 'urgente').length, restrito: ctx.restrito,
+    popups: (CARGOS_POPUP_UMA_VEZ.test(String(ctx.u.cargo || '')) ? novos : meus).filter(a => a.cor === 'rosa').map(a => ({ id: a.id, titulo: a.titulo, texto: a.texto })) };
 }
 
 /* PDFs do aviso: [{ id, nome }], guardados em JSON na coluna pdfs */
@@ -305,7 +329,8 @@ function limparAviso(d) {
   const expiraEm = /^\d{4}-\d{2}-\d{2}$/.test(String(d.expiraEm || '')) ? String(d.expiraEm) : '';
   const fotos = [...new Set((Array.isArray(d.fotos) ? d.fotos : []).map(String).filter(x => /^[\w-]{20,80}$/.test(x)))].slice(0, MAX_FOTOS);
   return { titulo, texto, categoria: String(d.categoria || 'Geral').trim().slice(0, 40) || 'Geral', prioridade, fixado: !!d.fixado, link, expiraEm, fotos,
-    pdfs: d.pdfs === undefined ? null : limparPdfs(d.pdfs), para: limparPara(d.para) }; // null = página antiga, que não conhece PDF
+    pdfs: d.pdfs === undefined ? null : limparPdfs(d.pdfs), para: limparPara(d.para),
+    mensal: d.mensal === undefined ? null : limparDia(d.mensal), cor: d.cor === undefined ? null : limparCor(d.cor) }; // null = página antiga, que não conhece PDF
 }
 
 function publicar(ctx, dados) {
@@ -314,9 +339,10 @@ function publicar(ctx, dados) {
   const id = 'A' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
   travar(() => {
     aba('avisos').appendRow([id, a.titulo, a.texto, a.categoria, a.prioridade, a.fixado ? 'sim' : 'nao', a.link,
-      ctx.u.login, ctx.u.nome || ctx.u.login, agora(), '', 'ativo', a.expiraEm ? "'" + a.expiraEm : '', a.fotos.join(','), JSON.stringify(a.pdfs || []), a.para && a.para.length ? JSON.stringify(a.para) : '']);
+      ctx.u.login, ctx.u.nome || ctx.u.login, agora(), '', 'ativo', a.expiraEm ? "'" + a.expiraEm : '', a.fotos.join(','), JSON.stringify(a.pdfs || []), a.para && a.para.length ? JSON.stringify(a.para) : '', a.mensal || '', a.cor || '']);
+    const lid = chaveLei({ id, mensal: a.mensal });
     // quem publica já fica como ciente
-    aba('leituras').appendRow([id + '|' + ctx.u.login, id, ctx.u.login, ctx.u.nome || ctx.u.login, agora()]);
+    aba('leituras').appendRow([lid + '|' + ctx.u.login, lid, ctx.u.login, ctx.u.nome || ctx.u.login, agora()]);
   });
   limparCache();
   log(ctx, 'publicou', a.titulo);
@@ -336,6 +362,8 @@ function editar(ctx, id, dados) {
     sh.getRange(r, 13, 1, 2).setValues([[a.expiraEm ? "'" + a.expiraEm : '', a.fotos.join(',')]]);
     if (a.pdfs) sh.getRange(r, 15).setValue(JSON.stringify(a.pdfs));
     if (a.para) sh.getRange(r, 16).setValue(a.para.length ? JSON.stringify(a.para) : '');
+    if (a.mensal !== null) sh.getRange(r, 17).setValue(a.mensal || '');
+    if (a.cor !== null) sh.getRange(r, 18).setValue(a.cor);
   });
   limparCache();
   log(ctx, 'editou', a.titulo);
@@ -369,12 +397,13 @@ function arquivar(ctx, id, sim) {
 
 function ciente(ctx, id) {
   const a = avisoVisivel(ctx, id);
-  const lei = todasLeituras();
-  if (lei[a.id] && lei[a.id][ctx.u.login]) return { id: a.id, em: lei[a.id][ctx.u.login] };
+  if (a.foraDoDia) throw new Error('Este aviso só recebe ciente no dia dele.');
+  const k = chaveLei(a), lei = todasLeituras();
+  if (lei[k] && lei[k][ctx.u.login]) return { id: a.id, em: lei[k][ctx.u.login] };
   const em = agora();
   travar(() => {
-    if (!acharLinha('leituras', a.id + '|' + ctx.u.login))
-      aba('leituras').appendRow([a.id + '|' + ctx.u.login, a.id, ctx.u.login, ctx.u.nome || ctx.u.login, em]);
+    if (!acharLinha('leituras', k + '|' + ctx.u.login))
+      aba('leituras').appendRow([k + '|' + ctx.u.login, k, ctx.u.login, ctx.u.nome || ctx.u.login, em]);
   });
   CacheService.getScriptCache().remove('leituras');
   return { id: a.id, em };
@@ -383,13 +412,13 @@ function ciente(ctx, id) {
 function leitores(ctx, id) {
   exigirPublica(ctx);
   const aviso = avisoVisivel(ctx, id);
-  const lei = todasLeituras()[String(id)] || {};
+  const k = chaveLei(aviso), lei = todasLeituras()[k] || {};
   const nomes = {};
   todasPessoas().forEach(p => nomes[p.login] = p.nome);
-  linhas('leituras').forEach(l => { if (String(l[1]) === String(id)) nomes[String(l[2])] = nomes[String(l[2])] || String(l[3]); });
+  linhas('leituras').forEach(l => { if (String(l[1]) === k) nomes[String(l[2])] = nomes[String(l[2])] || String(l[3]); });
   const leram = Object.keys(lei).map(login => ({ login, nome: nomes[login] || login, em: lei[login] })).sort((a, b) => a.em < b.em ? -1 : 1);
   equipe().forEach(p => nomes[p.login] = nomes[p.login] || p.nome);
-  const faltam = equipe().filter(p => ehPara(aviso, p.login) && !lei[p.login]).map(p => ({ login: p.login, nome: p.nome, cargo: p.cargo })).sort((a, b) => a.nome.localeCompare(b.nome));
+  const faltam = equipe().filter(p => ehAlvo(aviso, p) && !lei[p.login]).map(p => ({ login: p.login, nome: p.nome, cargo: p.cargo })).sort((a, b) => a.nome.localeCompare(b.nome));
   return { leram, faltam };
 }
 
