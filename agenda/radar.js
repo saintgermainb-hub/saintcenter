@@ -100,12 +100,12 @@ render = function(){ renderAnt.apply(this, arguments); try{ if(ABA === 'radar') 
 window.SG_radar = {
 db,
 altura(h){ if(FR && h) FR.style.height = Math.max(600, Math.ceil(h) + 4) + 'px'; },
-importar(d){
+async importar(d){
 const b = base(); d = d || {};
 Object.entries(d.empresas || {}).forEach(([id, e]) => { b.empresas[id] = Object.assign(b.empresas[id] || {}, copia(e)); });
 Object.entries(d.snapshots || {}).forEach(([id, s]) => { b.snapshots[id] = copia(s); });
-gravar();
-return { empresas:Object.keys(b.empresas).length, snapshots:Object.keys(b.snapshots).length };
+gravar(); await enviarRadar(); // espera a cópia do time: a tarefa diária fecha a aba logo depois
+return { empresas:Object.keys(b.empresas).length, snapshots:Object.keys(b.snapshots).length, copiaDoTime:localStorage.getItem(KENV) === b.alteradoEm };
 },
 dados: () => copia(base()),
 abrir: () => irAba('radar')
