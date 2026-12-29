@@ -19,6 +19,7 @@ const COLS = {
   pontos:Object.assign(sub('pauta11', 'pontos'), { nome:'Pauta 1:1' }), colabs:Object.assign(sub('pauta11', 'colabs'), { nome:'Pasta 1:1' }),
   incidentes:Object.assign(sub('incidentes', 'lista'), { nome:'Incidente' }),
   obrigacoes:Object.assign(arr('obrigacoes'), { nome:'Obrigação do dia' }), conferencias:Object.assign(arr('conferencias'), { nome:'Conferência' }), fechamentos:Object.assign(arr('fechamentos'), { nome:'Dia finalizado' }),
+  desenv:Object.assign(arr('desenv'), { nome:'Desenvolvimento · ficha' }), desenvAcoes:Object.assign(arr('desenvAcoes'), { nome:'Desenvolvimento · ação' }), desenvNotas:Object.assign(arr('desenvNotas'), { nome:'Desenvolvimento · registro' }),
   cofre:Object.assign(arr('cofre'), { nome:'Cofre' }), cofre11:Object.assign(arr('cofre11'), { nome:'Meu 1:1' }),
   empresas:Object.assign(obj('radar', 'empresas'), { nome:'Radar · empresa' }), snapshots:Object.assign(obj('radar', 'snapshots'), { nome:'Radar · notas' }), jornada:Object.assign(obj('radar', 'jornada'), { nome:'Radar · jornada' })
 };
@@ -70,6 +71,7 @@ function recuperar(lid){
   if(e.versao) guardarVersao(e.col, e.rid);
   devolver(e.col, e.rid, e.dado, e.ligados);
   if(e.col === 'projetos') lixo().filter(y => y.col === 'marcos' && y.dado.projetoId === e.rid).forEach(y => devolver('marcos', y.rid, y.dado));
+  if(e.col === 'desenv') lixo().filter(y => (y.col === 'desenvAcoes' || y.col === 'desenvNotas') && y.dado.pid === e.rid && y.em >= e.em.slice(0, 19)).forEach(y => devolver(y.col, y.rid, y.dado));
   DB.lixeira = lixo().filter(y => y.id !== lid);
   salvar(); render(); toast('Recuperado. Já voltou para o lugar de antes.');
 }
@@ -125,7 +127,7 @@ irAba = function(a){ irAbaAnt(a); sec.hidden = a !== 'lixeira'; if(a === 'lixeir
 bAba.onclick = () => irAba('lixeira');
 
 let VER = 'lixo', BUSCA = '', ABERTA = null, LENDO = '';
-const ROT = { oque:'O que aconteceu', porque:'Por que sobrecarregou', acoes:'O que foi feito', texto:'Texto', notas:'Anotações', data:'Data', hora:'Hora', pessoa:'Pessoa', descricao:'Descrição', resumo:'Resumo' };
+const ROT = { oque:'O que aconteceu', porque:'Por que sobrecarregou', acoes:'O que foi feito', texto:'Texto', notas:'Anotações', data:'Data', hora:'Hora', pessoa:'Pessoa', descricao:'Descrição', resumo:'Resumo', hoje:'Onde está hoje', alvo:'Onde precisa chegar', fortes:'Pontos fortes', melhorar:'O que desenvolver', como:'Como vai desenvolver', prazo:'Prazo', link:'Link' };
 const detalhe = (c, x) => { if(c === 'cofre' || c === 'cofre11') return ''; const t = Object.keys(ROT).filter(k => typeof x[k] === 'string' && x[k].trim()).map(k => ROT[k] + ': ' + x[k]).join('\n'); return t ? `<details><summary>Ver conteúdo</summary><p>${esc(t)}</p></details>` : ''; };
 const linha = (c, x, info, botao) => `<div class="lx-l"><div><span class="inc-tag">${esc(nomeCol(c, x))}</span><h4>${esc(titulo(c, x))}</h4><small>${esc(info)}</small>${detalhe(c, x)}</div><div class="lx-b">${botao}</div></div>`;
 
