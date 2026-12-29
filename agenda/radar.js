@@ -58,16 +58,40 @@ const t = localStorage.getItem('sc-token'); if(!t) throw new Error('sem login');
 const r = await fetch(API_TIME, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ fn, args:[t].concat(args) }) });
 const j = await r.json(); if(!j.ok) throw new Error(j.erro || 'Erro'); return j.resultado;
 }
-let tEnv = 0, enviando = false;
+let tEnv = 0, enviando = null, trouxeEm = 0;
 function agendarEnvio(ms){ clearTimeout(tEnv); tEnv = setTimeout(enviarRadar, ms); }
-async function enviarRadar(){
-const em = DB.radar && DB.radar.alteradoEm;
-if(!em || enviando || localStorage.getItem(KENV) === em || !localStorage.getItem('sc-token')) return;
-enviando = true;
-try{ const b = base(); await enviar('radarImportar', { empresas:b.empresas, snapshots:b.snapshots, jornada:b.jornada, alteradoEm:em }); localStorage.setItem(KENV, em); }
-catch(e){ console.warn('Radar: cópia do time não atualizada agora.', e.message); }
-finally{ enviando = false; }
+/* quem tem o nível de edição no Radar de Concorrentes também altera: traz para a Agenda o que mudou lá */
+async function trazerDoTime(){
+const t = await enviar('radarLer'); trouxeEm = Date.now();
+const b = base(), visto = b.vistoEm || '';
+const novas = Object.entries(t.edicoes || {}).filter(([, em]) => em > visto);
+if(!novas.length) return;
+let mudou = false;
+novas.forEach(([cam, em]) => {
+const [col, id] = partes(cam); if(!COLS.includes(col) || !id) return;
+const la = t[col][id], aqui = b[col][id], antes = JSON.stringify(aqui);
+if(!la) delete b[col][id];
+else if(col === 'empresas' && aqui) b[col][id] = Object.assign({}, aqui, copia(la), aqui.historico ? { historico:aqui.historico } : {}); // o histórico mensal vem da atualização diária
+else if(col === 'snapshots' && aqui && String(aqui.atualizadoEm || '') > String(la.atualizadoEm || '')) return; // a nota mais nova vale
+else b[col][id] = copia(la);
+if(JSON.stringify(b[col][id]) !== antes) mudou = true;
+});
+b.vistoEm = novas.map(x => x[1]).sort().pop();
+b.alteradoEm = new Date().toISOString(); salvar(); if(mudou) avisar();
+}
+function enviarRadar(){ return enviando || (enviando = enviarAgora().finally(() => { enviando = null; })); }
+async function enviarAgora(){
+if(!DB.radar || !localStorage.getItem('sc-token')) return;
+const pendente = () => DB.radar.alteradoEm && localStorage.getItem(KENV) !== DB.radar.alteradoEm;
+if(!pendente() && Date.now() - trouxeEm < 300000) return;
+try{
+await trazerDoTime();
+if(!pendente()) return;
+const b = base(), em = b.alteradoEm;
+await enviar('radarImportar', { empresas:b.empresas, snapshots:b.snapshots, jornada:b.jornada, alteradoEm:em, vistoEm:b.vistoEm || '' });
+localStorage.setItem(KENV, em);
 if(DB.radar.alteradoEm !== em) agendarEnvio(3000);
+}catch(e){ console.warn('Radar: cópia do time não atualizada agora.', e.message); }
 }
 window.addEventListener('sg-agenda-sync', e => { if(e.detail && e.detail.cls === 'ok') agendarEnvio(4000); });
 agendarEnvio(12000);
@@ -102,7 +126,7 @@ db,
 altura(h){ if(FR && h) FR.style.height = Math.max(600, Math.ceil(h) + 4) + 'px'; },
 async importar(d){
 const b = base(); d = d || {};
-Object.entries(d.empresas || {}).forEach(([id, e]) => { b.empresas[id] = Object.assign(b.empresas[id] || {}, copia(e)); });
+Object.entries(d.empresas || {}).forEach(([id, e]) => { if(!b.empresas[id] && !e.nome) return; b.empresas[id] = Object.assign(b.empresas[id] || {}, copia(e)); });
 Object.entries(d.snapshots || {}).forEach(([id, s]) => { b.snapshots[id] = copia(s); });
 gravar(); await enviarRadar(); // espera a cópia do time: a tarefa diária fecha a aba logo depois
 return { empresas:Object.keys(b.empresas).length, snapshots:Object.keys(b.snapshots).length, copiaDoTime:localStorage.getItem(KENV) === b.alteradoEm };
