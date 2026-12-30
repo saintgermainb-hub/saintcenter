@@ -50,7 +50,7 @@ textarea{resize:vertical;line-height:1.5}
 .seg{display:inline-flex;border:1px solid var(--g3)}
 .seg button{background:var(--bg);color:var(--g2);border:0;padding:9px 16px}
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-.filtros{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.filtros{display:grid;grid-template-columns:minmax(0,1.6fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-bottom:18px}
 .filtros select{padding-right:4px;text-overflow:ellipsis}
 
 /* lista */
@@ -151,7 +151,7 @@ dt{font-size:12px;color:var(--g2);margin-bottom:4px}dd{margin:0;font-size:15px;o
   .wrap{padding:20px 16px 90px}.cab{position:static}#bNovo{position:fixed;left:16px;right:16px;bottom:14px;z-index:4;min-height:50px}
   .meses{grid-template-columns:minmax(0,1fr)}.ano{border-right:0;border-bottom:1px solid var(--g3);justify-content:space-between}.ano button{min-height:46px}
   .tira{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros>:first-child{grid-column:1/-1}
+  .filtros{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.filtros>:first-child{grid-column:1/-1}
   .lin{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.lin .mot,.lin .skus{grid-column:1/-1}.lin .skus:empty{display:none}.lin .set{grid-column:1/-1;text-align:left}
   .wrap .res{grid-template-columns:minmax(0,1fr);gap:26px}
   .tcaixa .cabt,.mlin{grid-template-columns:minmax(0,1fr) 42px}.cabt>:nth-child(2),.mlin>:nth-child(2){grid-row:2;grid-column:1/-1}
@@ -184,8 +184,8 @@ dt{font-size:12px;color:var(--g2);margin-bottom:4px}dd{margin:0;font-size:15px;o
   <div class="msg" id="mGeral" role="status" style="margin-bottom:14px"></div>
   <section id="vLista">
     <div class="filtros">
-      <input type="search" id="q" placeholder="Buscar pedido, SKU ou detalhe" aria-label="Buscar pedido, SKU ou detalhe">
-      <select id="fPlat" aria-label="Plataforma"></select><select id="fMot" aria-label="Motivo"></select><select id="fSet" aria-label="Time responsável"></select><select id="fQuem" aria-label="Quem registrou"></select>
+      <label class="campo">Buscar<input type="search" id="q" placeholder="Pedido, SKU ou detalhe"></label>
+      <label class="campo">Plataforma<select id="fPlat"></select></label><label class="campo">Motivo<select id="fMot"></select></label><label class="campo">Time<select id="fSet"></select></label><label class="campo" id="cQuem">Quem registrou<select id="fQuem"></select></label>
     </div>
     <div id="lista"></div>
   </section>
@@ -372,10 +372,10 @@ function desenhar(){
   document.querySelectorAll('[data-ver]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ver === S.ver));
   $('vLista').hidden = S.ver !== 'lista'; $('vResumo').hidden = S.ver !== 'resumo';
   const so = (c, k) => [...new Set([...S.listas[k], ...(S.regs||[]).flatMap(r => r[c])])];
-  opcoes('fPlat', so('plataforma','plataformas'), 'Todas as plataformas', $('fPlat').value);
-  opcoes('fMot', so('motivos','motivos'), 'Todos os motivos', $('fMot').value);
-  opcoes('fSet', so('setor','setores'), 'Todos os times', $('fSet').value);
-  opcoes('fQuem', [...new Set((S.regs||[]).map(quemFoi).filter(Boolean))].sort((a,b) => a.localeCompare(b,'pt')), 'Quem registrou', $('fQuem').value); $('fQuem').hidden = S.soVer;
+  opcoes('fPlat', so('plataforma','plataformas'), 'Todas', $('fPlat').value);
+  opcoes('fMot', so('motivos','motivos'), 'Todos', $('fMot').value);
+  opcoes('fSet', so('setor','setores'), 'Todos', $('fSet').value);
+  opcoes('fQuem', [...new Set((S.regs||[]).map(quemFoi).filter(Boolean))].sort((a,b) => a.localeCompare(b,'pt')), 'Todos', $('fQuem').value); $('cQuem').hidden = S.soVer || $('fQuem').options.length < 2; // só aparece quando há alguém para escolher
   desenharLista(); desenharResumo();
 }
 const quemFoi = r => r.origem ? '' : r.autorNome; // os antigos vieram dos slides, que não diziam quem registrou
