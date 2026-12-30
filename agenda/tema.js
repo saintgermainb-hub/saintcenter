@@ -6,6 +6,7 @@
 
   /* Cada paleta só troca os TONS. O layout (menu lateral, painel, cartões) fica sempre igual. */
   const PALETAS = [
+    { id:'aurora',     nome:'Aurora rosé', fundo:'#f6e3e5', card:'#fffafa', painel:'#5c3648', painel2:'#6f4458', rose:'#f9cfdc', rosa:'#a03a60', choc:'#38222b', choc2:'#6b4a56', linha:'#f0d3dc', rosebg:'#fcecf1' },
     { id:'acetinado',  nome:'Rosa & branco', fundo:'#e9e6e3', card:'#ffffff', painel:'#e3a7bc', painel2:'#ecbccd', rose:'#f3d3df', rosa:'#a8456a', choc:'#4a2618', choc2:'#6d4a3f', linha:'#f0d5df', rosebg:'#fbeaf1' },
     { id:'deserto',    nome:'Luz rosé · laços', fundo:'#f0e4e4', card:'#fffafa', painel:'#2a2526', painel2:'#352e2f', rose:'#f4cdd6', rosa:'#9c3f59', choc:'#231c1d', choc2:'#5f4d50', linha:'#ead6d8', rosebg:'#f9e6ea' },
     { id:'routinsie',  nome:'Rosinha Routinsie',  fundo:'#f9eef0', card:'#fffafb', painel:'#b97786', rose:'#f2d2d9', rosa:'#c47687', choc:'#6e3d49' },
@@ -15,7 +16,7 @@
     { id:'chocolate',  nome:'Chocolate leve',     fundo:'#f3ece7', card:'#fffaf7', painel:'#573529', rose:'#e4c6c6', rosa:'#a35a6e', choc:'#3e2518' },
     { id:'nude',       nome:'Rosé suave',         fundo:'#fcf8f6', card:'#ffffff', painel:'#9a7468', rose:'#efdcdc', rosa:'#b07a82', choc:'#5a3c33' }
   ];
-  const PADRAO = PALETAS[0];   // Rosa & branco (acabamento em acetinado.css); o "Luz rosé · laços" continua na lista (deserto.css)
+  const PADRAO = PALETAS[0];   // Aurora rosé (aurora.css + aurora.js); "Rosa & branco" (acetinado.css) e "Luz rosé · laços" (deserto.css) continuam na lista
 
   /* ---------- contas de cor ---------- */
   const hex = h => { h = String(h || '').replace('#', ''); if(h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
