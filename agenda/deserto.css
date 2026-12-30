@@ -148,3 +148,6 @@ html.layout-head[data-tema="deserto"] section>div:not(.card)>p.mut{color:#eadcdd
   html.layout-head[data-tema="deserto"] header.topo>div:first-child{max-width:62%}
   html.layout-head[data-tema="deserto"] h1.tit{font-size:28px}
 }
+
+/* cartões de números sem a bola rosa: ela passava por cima do texto */
+html.layout-head[data-tema="deserto"] .kpi::after{display:none}
