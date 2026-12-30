@@ -269,7 +269,7 @@ dialog::backdrop{background:rgba(20,20,20,.35)}
       </div>
     </div>
     <div class="grade2">
-      <label class="campo"><span class="k">Repetir todo mês (opcional)</span><select id="aMensal"></select></label>
+      <label class="campo"><span class="k">Repetir todo mês (opcional)</span><select id="aMensal"></select><select id="aMensal2" aria-label="Segundo dia do mês" style="margin-top:8px" hidden></select></label>
       <div><span class="k">Destaque</span>
         <div class="seg" role="radiogroup" aria-label="Destaque" style="margin-top:8px">
           <label><input type="radio" name="aCor" value="" checked><span>Normal</span></label>
@@ -601,7 +601,10 @@ function abrirAviso(a){
   $('daTitulo').textContent = a ? a.titulo : 'Publicar no mural';
   $('aSalvar').textContent = a ? 'Salvar' : 'Publicar';
   $('aMensal').innerHTML = '<option value="0">Não repetir</option>' + Array.from({length:31}, (_,i) => `<option value="${i+1}">Todo dia ${i+1}</option>`).join('');
-  $('aMensal').value = String(a && a.mensal || 0);
+  const dias = String(a && a.mensal || '').match(/\d+/g) || [];
+  $('aMensal').value = dias[0] || '0';
+  $('aMensal2').innerHTML = '<option value="0">Só nesse dia</option>' + Array.from({length:31}, (_,i) => `<option value="${i+1}">E também no dia ${i+1}</option>`).join('');
+  $('aMensal2').value = dias[1] || '0'; $('aMensal2').hidden = !dias[0];
   $('fAviso').querySelector(`input[name="aCor"][value="${a && a.cor || ''}"]`).checked = true;
   $('aCorInfo').hidden = !(a && a.cor === 'rosa');
   const cats = [...new Set(S.categorias.concat(a ? [a.categoria] : []))];
@@ -622,6 +625,9 @@ function abrirAviso(a){
   $('dlgAviso').showModal();
   setTimeout(() => $('aTitulo').focus(), 30);
 }
+/* dois dias servem para a escala 12x36: cada equipe vê no dia em que trabalha */
+$('aMensal').addEventListener('change', () => { const n = $('aMensal').value === '0'; $('aMensal2').hidden = n; if(n) $('aMensal2').value = '0'; });
+function diasMensal(){ const l = [...new Set([+$('aMensal').value, +$('aMensal2').value])].filter(Boolean).sort((x,y) => x-y); return l.length > 1 ? l.join(' e ') : l[0] || 0; }
 $('btnNovo').onclick = () => abrirAviso(null);
 
 /* quem vê o aviso */
@@ -770,7 +776,7 @@ $('aCancelar').onclick = () => $('dlgAviso').close();
 $('fAviso').addEventListener('submit', async e => {
   e.preventDefault();
   const dados = { titulo:$('aTitulo').value, texto:$('aTexto').value, categoria:$('aCat').value, link:$('aLink').value,
-    expiraEm:$('aExpira').value, fixado:$('aFixar').checked, mensal:+$('aMensal').value, cor:($('fAviso').querySelector('input[name="aCor"]:checked')||{}).value || '', prioridade:($('fAviso').querySelector('input[name="aPri"]:checked')||{}).value || 'normal' };
+    expiraEm:$('aExpira').value, fixado:$('aFixar').checked, mensal:diasMensal(), cor:($('fAviso').querySelector('input[name="aCor"]:checked')||{}).value || '', prioridade:($('fAviso').querySelector('input[name="aPri"]:checked')||{}).value || 'normal' };
   if(S.paraEd === 'alguns' && ![...S.para].some(x => x !== S.eu.login)) return msg('mAviso','Escolha pelo menos uma pessoa para ver este aviso.','erro');
   dados.para = S.paraEd === 'alguns' ? [...new Set([...S.para, S.eu.login])] : 'todos'; // quem publica ou edita continua vendo
   $('aSalvar').disabled = true;

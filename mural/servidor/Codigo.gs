@@ -24,8 +24,9 @@
    Depois que a coordenação salva a tela Permissões do mural (config.restrito), vale só
    o nível de cada pessoa em Pessoas e acessos: sem nível não entra, Visualizar lê, Publicar publica.
    Cada aviso pode ser para todos ou só para algumas pessoas (coluna "para").
-   Aviso mensal (coluna "mensal" = dia do mês): aparece só nesse dia, todo mês, e o ciente começa do zero a cada mês.
-   Em mês mais curto, vale o último dia do mês.
+   Aviso mensal (coluna "mensal" = dia do mês, ou dois dias: "29 e 30", para pegar as duas equipes da escala 12x36):
+   aparece só nesses dias, todo mês, e o ciente começa do zero a cada mês (um OK vale para os dois dias).
+   Em mês mais curto, valem os últimos dias do mês (29 e 30 viram 27 e 28 em fevereiro).
    Popup rosa (coluna "cor" = rosa): cobre a tela do Saint Center até a pessoa dar OK. O suporte vê toda vez que abre o
    Saint Center; liderança e supervisão (pelo cargo) veem uma vez só. A administração vê apenas o cartão no mural, sem piscar.
    ===================================================================== */
@@ -212,8 +213,9 @@ function hojeBR() { return Utilities.formatDate(new Date(), 'America/Sao_Paulo',
 function doMes(a, hoje) {
   if (!a.mensal) return a;
   const mes = hoje.slice(0, 7), p = mes.split('-').map(Number);
-  const d = Math.min(a.mensal, new Date(Date.UTC(p[0], p[1], 0)).getUTCDate());
-  if (Number(hoje.slice(8, 10)) !== d) return Object.assign({}, a, { foraDoDia: true });
+  let limite = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate(); // último dia do mês
+  const dias = diasDe(a.mensal).reverse().map(d => { d = Math.min(d, limite); limite = d - 1; return d; });
+  if (dias.indexOf(Number(hoje.slice(8, 10))) < 0) return Object.assign({}, a, { foraDoDia: true });
   const inicio = hoje + 'T03:00:00.000Z'; // 0h em Brasília
   return Object.assign({}, a, { criadoEm: a.criadoEm > inicio ? a.criadoEm : inicio });
 }
@@ -230,7 +232,10 @@ function avisosGuardados() {
     pdfs: lerPdfs(l[14]), para: lerPara(l[15]), mensal: limparDia(l[16]), cor: limparCor(l[17])
   })));
 }
-function limparDia(v) { const n = Math.floor(Number(v)); return n >= 1 && n <= 31 ? n : 0; }
+/* dias do aviso mensal, em ordem: 29 ou "29 e 30" */
+const diasDe = v => [...new Set((String(v == null ? '' : v).match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= 31))].sort((x, y) => x - y).slice(0, 2);
+function limparDia(v) { const l = diasDe(v); return l.length > 1 ? l.join(' e ') : l[0] || 0; }
+const celulaDia = v => typeof v === 'string' ? "'" + v : v || ''; // texto na planilha, para não virar número
 function limparCor(v) { return String(v || '') === 'rosa' ? 'rosa' : ''; }
 /* para quem é o aviso: lista de logins; vazia = todos. Texto ilegível não vira "todos": só o autor vê. */
 function lerPara(v) {
@@ -339,7 +344,7 @@ function publicar(ctx, dados) {
   const id = 'A' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
   travar(() => {
     aba('avisos').appendRow([id, a.titulo, a.texto, a.categoria, a.prioridade, a.fixado ? 'sim' : 'nao', a.link,
-      ctx.u.login, ctx.u.nome || ctx.u.login, agora(), '', 'ativo', a.expiraEm ? "'" + a.expiraEm : '', a.fotos.join(','), JSON.stringify(a.pdfs || []), a.para && a.para.length ? JSON.stringify(a.para) : '', a.mensal || '', a.cor || '']);
+      ctx.u.login, ctx.u.nome || ctx.u.login, agora(), '', 'ativo', a.expiraEm ? "'" + a.expiraEm : '', a.fotos.join(','), JSON.stringify(a.pdfs || []), a.para && a.para.length ? JSON.stringify(a.para) : '', celulaDia(a.mensal), a.cor || '']);
     const lid = chaveLei({ id, mensal: a.mensal });
     // quem publica já fica como ciente
     aba('leituras').appendRow([lid + '|' + ctx.u.login, lid, ctx.u.login, ctx.u.nome || ctx.u.login, agora()]);
@@ -362,7 +367,7 @@ function editar(ctx, id, dados) {
     sh.getRange(r, 13, 1, 2).setValues([[a.expiraEm ? "'" + a.expiraEm : '', a.fotos.join(',')]]);
     if (a.pdfs) sh.getRange(r, 15).setValue(JSON.stringify(a.pdfs));
     if (a.para) sh.getRange(r, 16).setValue(a.para.length ? JSON.stringify(a.para) : '');
-    if (a.mensal !== null) sh.getRange(r, 17).setValue(a.mensal || '');
+    if (a.mensal !== null) sh.getRange(r, 17).setValue(celulaDia(a.mensal));
     if (a.cor !== null) sh.getRange(r, 18).setValue(a.cor);
   });
   limparCache();
