@@ -145,3 +145,29 @@ html.layout-head[data-tema="aurora"] button:focus-visible{outline:2px solid #fff
   html.layout-head[data-tema="aurora"] #au-dock{gap:0;padding:8px 6px} html.layout-head[data-tema="aurora"] .au-dk{font-size:11px} html.layout-head[data-tema="aurora"] .au-dk.mais1{margin:0 2px}
   .au-sh{padding:22px 16px} .au-g{gap:8px} .au-g button{padding:12px;gap:8px;font-size:14px}
 }
+
+/* computador: menu lateral de sempre, no vidro; a barra flutuante fica só no celular */
+@media (min-width:981px){
+  html.layout-head[data-tema="aurora"]:not(.modo-app) #au-dock,html.layout-head[data-tema="aurora"]:not(.modo-app) .au-hora{display:none}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side{display:flex!important;left:16px;top:16px;bottom:58px;width:248px;border-radius:34px;background:rgba(74,43,58,.62);border:1px solid rgba(255,238,243,.7);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:var(--sombra);color:#fff;scrollbar-width:none}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side::-webkit-scrollbar{display:none}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .wrap{margin:0 0 0 264px;max-width:1240px;padding:22px 26px 60px 22px}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-perfil .c,html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-relogio span,html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-relogio b small,html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-vivo{color:#fdeaf0}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-perfil .c{letter-spacing:.02em;text-transform:none;font-size:13px;white-space:nowrap}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-relogio span,html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-vivo{letter-spacing:.02em;text-transform:none;font-size:13px}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side nav.abas{gap:4px}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side nav.abas button{color:#fff;border-radius:999px;letter-spacing:.01em;text-transform:none;font-size:15px;padding:11px 16px}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side nav.abas button:hover{background:rgba(255,255,255,.14)}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side nav.abas button[aria-selected="true"]{background:#ffdce7;color:var(--uva);box-shadow:0 0 22px rgba(255,190,212,.45)}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side nav.abas button .n,html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side nav.abas button[aria-selected="true"] .n{background:#a03a60;color:#fff;font-size:12px}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side .hd-tipos button{font-size:14px;padding:8px 14px;color:#fdeaf0} html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-side .hd-tipos button small{font-size:12px;opacity:1}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) #pillsTipo{display:none}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-sec button.sec-bt{background:rgba(255,255,255,.14);border-color:rgba(255,238,243,.5);border-radius:24px;color:#fff}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-sec .sec-bt small,html.layout-head[data-tema="aurora"]:not(.modo-app) .hd-sec .sec-bt small.off{color:#fdeaf0;font-size:12px;letter-spacing:0;text-transform:none}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) .sync-selo{left:16px;bottom:16px} html.layout-head[data-tema="aurora"]:not(.modo-app) .toast{bottom:24px} html.layout-head[data-tema="aurora"]:not(.modo-app) .sec{bottom:24px}
+  html.layout-head[data-tema="aurora"]:not(.modo-app) #aura{grid-template-columns:minmax(0,1.9fr) minmax(240px,1fr)}
+}
+@media (min-width:981px) and (max-width:1240px){html.layout-head[data-tema="aurora"]:not(.modo-app) .au-num button{padding:18px 20px} html.layout-head[data-tema="aurora"]:not(.modo-app) .au-duas .item{grid-template-columns:auto minmax(0,1fr)} html.layout-head[data-tema="aurora"]:not(.modo-app) .au-duas .item .when{grid-column:2;text-align:left}}
+html.layout-head[data-tema="aurora"] .au-aco .btn{height:46px}
+@media (max-width:980px){html.layout-head[data-tema="aurora"] .au-pc{display:none}}
+html.layout-head[data-tema="aurora"].modo-app .au-pc{display:none}

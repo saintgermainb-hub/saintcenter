@@ -37,7 +37,9 @@
   const t = document.createElement('div'); t.id = 'au-topo';
   t.innerHTML = `<div id="auTit"></div><div class="au-bs" id="auBs"></div><div class="au-aco">
     <button type="button" class="au-r" data-au="sec" aria-label="Minha secretária" title="Minha secretária">${sv(I.sec)}</button>
-    <button type="button" class="au-r" data-au="reuniao" aria-label="Nova reunião" title="Nova reunião">${sv(I.reuniao)}</button></div>`;
+    <button type="button" class="au-r" data-au="reuniao" aria-label="Nova reunião" title="Nova reunião">${sv(I.reuniao)}</button>
+    ${$('avSino') ? `<button type="button" class="au-r au-pc" data-au="sino" aria-label="Avisos" title="Avisos">${sv(I.sino)}</button>` : ''}<button type="button" class="au-r au-pc" data-au="cores" aria-label="Cores" title="Cores">${sv(I.cores)}</button>
+    <button type="button" class="btn au-pc" data-au="add">+ Novo</button></div>`;
   topo.after(t);
   if(!$('secAbrir') || document.documentElement.classList.contains('modo-app')) t.querySelector('[data-au="sec"]').remove();
 
