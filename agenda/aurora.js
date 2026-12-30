@@ -55,7 +55,7 @@
     const doDia = DB.itens.filter(i => i.tipo !== 'objetivo' && i.data === h), ok = doDia.filter(i => i.feito).length, pct = doDia.length ? Math.round(ok / doDia.length * 100) : 0;
     // o que vem primeiro: reunião acontecendo ou em até 1 hora, depois diretoria, atrasadas e hoje
     const reu = ab.filter(i => i.data === h && i.hora && evento(i) && minu(i.hora) + 60 > agM && minu(i.hora) - agM <= 60).sort((a, b) => a.hora.localeCompare(b.hora))[0];
-    const fila = [...new Set(dir.filter(i => atr.includes(i)).sort(ordem).concat(dir.sort(ordem), atr.sort(ordem), hj.sort(ordem)))];
+    const fila = [...new Set(dir.filter(i => atr.includes(i)).sort(ordem).concat(dir.sort(ordem), atr.sort(ordem), hj.sort(ordem)))].filter(i => status(i) !== 'passou');
     const foco = reu || fila[0];
     const q = foco && (reu ? (minu(reu.hora) <= agM ? 'Acontecendo agora' : 'Começa ' + falta(minu(reu.hora) - agM)) : (ehDir(foco) ? 'Diretoria · ' : '') + (status(foco) === 'atrasada' ? 'atrasada desde ' + fmtData(foco.data).toLowerCase() : foco.data ? 'para ' + fmtData(foco.data).toLowerCase() : 'sem data'));
     const nome = String(EU.nome || 'Karine').split(/\s+/)[0], sau = d.getHours() < 12 ? 'Bom dia' : d.getHours() < 18 ? 'Boa tarde' : 'Boa noite';
