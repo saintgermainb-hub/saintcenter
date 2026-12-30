@@ -662,8 +662,9 @@ $('fPrimeira').addEventListener('submit', async e => {
 /* ===== App ===== */
 /* O Mural de Avisos aparece para todo mundo até a coordenação salvar a tela Permissões do mural; depois, só para quem foi liberado (o servidor do mural avisa em "restrito"). */
 const paraTodos = m => /^mural/.test(m.k);
+const livre = m => /^erros/.test(m.k); // Erros de Produção: aberto para toda pessoa ativa no Saint Center (o servidor dele segue a mesma regra); em Pessoas e acessos só se escolhe quem é administração
 let muralRestrito = false; try{ muralRestrito = localStorage.getItem('sc-mural-restrito') === '1'; }catch(_){}
-const temAcesso = m => !!(S.eu && ((paraTodos(m) && !muralRestrito) || (S.eu.perms && S.eu.perms[m.k]))); // só vê o sistema quem a coordenação liberou em Pessoas e acessos
+const temAcesso = m => !!(S.eu && ((paraTodos(m) && !muralRestrito) || livre(m) || (S.eu.perms && S.eu.perms[m.k]))); // só vê o sistema quem a coordenação liberou em Pessoas e acessos
 const meus = () => MODULOS.filter(temAcesso);
 
 async function carregarSistemas(){
@@ -840,7 +841,7 @@ function montarInicio(){
     const ms = lista.filter(m => m.area === a);
     if(!ms.length) return '';
     return `<section class="area"><span class="k">${esc(a)}</span><div class="cards">` + ms.map(m => {
-      const nivel = m.niveis[S.eu.perms[m.k]] || (paraTodos(m) ? m.niveis.equipe : '');
+      const nivel = m.niveis[S.eu.perms[m.k]] || (paraTodos(m) || livre(m) ? m.niveis.equipe : '');
       if(m.breve) return `<div class="card breve"><h3>${esc(m.nome)}</h3><p>${esc(m.desc)}</p>
         <div class="pe"><span class="nivel">${esc(nivel)}</span><span class="abrir">Em breve</span></div></div>`;
       return `<a class="card" href="#/m/${m.k}"><h3>${esc(m.nome)}</h3><p>${esc(m.desc)}</p>
@@ -1126,10 +1127,10 @@ $('btnNova').onclick = () => abrirPessoa(null);
 
 function desenharPerms(perms){
   $('dpPerms').innerHTML = MODULOS.map(m => {
-    const v = perms[m.k] || '';
+    const v = livre(m) && perms[m.k] !== 'admin' ? '' : perms[m.k] || '';
     const op = (val, txt) => `<label><input type="radio" name="perm-${m.k}" value="${val}" ${v===val?'checked':''}><span>${esc(txt)}</span></label>`;
     return `<div class="perm"><div class="n">${esc(m.nome)}<small>${esc(m.area)}${m.breve?' · em breve':''}</small></div>
-      <div class="seg" role="radiogroup" aria-label="${esc(m.nome)}">${op('','Sem acesso')}${op('equipe',m.niveis.equipe)}${op('admin',m.niveis.admin)}</div></div>`;
+      <div class="seg" role="radiogroup" aria-label="${esc(m.nome)}">${livre(m) ? op('', m.niveis.equipe + ' (todos)') : op('','Sem acesso') + op('equipe',m.niveis.equipe)}${op('admin',m.niveis.admin)}</div></div>`;
   }).join('');
 }
 function abrirPessoa(p){
