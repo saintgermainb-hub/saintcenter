@@ -1,0 +1,98 @@
+/* Agenda Coordenação · tema "Rosa & branco": fundo acetinado cinza-claro, pílulas rosa e o que está ativo em branco com contorno rosa.
+   Só aparência. Vale quando a paleta "Rosa & branco" está escolhida em Cores; nenhum dado passa por aqui. */
+html.layout-head[data-tema="acetinado"]{--rs:#e3a7bc;--rs2:#f3d3df;--rs3:#fbeaf1;--vinho:#a8456a;--cafe:#4a2618;--sombra:0 16px 34px -24px rgba(120,70,90,.5);--fg:#3a1d12;--g1:#5a382c;--g2:#73544a;--g3:#b79fa4}
+html.layout-head[data-tema="acetinado"] body{background:#dedad6!important}
+html.layout-head[data-tema="acetinado"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  linear-gradient(118deg,transparent 8%,rgba(255,255,255,.75) 17%,transparent 27%,rgba(150,142,136,.2) 36%,transparent 46%,rgba(255,255,255,.7) 57%,transparent 68%,rgba(150,142,136,.18) 78%,rgba(255,255,255,.55) 90%,transparent),
+  radial-gradient(70% 60% at 85% 10%,rgba(243,211,223,.6),transparent 70%),radial-gradient(60% 55% at 10% 95%,rgba(243,211,223,.5),transparent 70%),#dedad6}
+
+/* menu lateral: cada aba é uma pílula */
+@media (min-width:981px){
+  html.layout-head[data-tema="acetinado"]:not(.modo-app) .hd-side{left:16px;top:16px;bottom:52px;width:240px;border-radius:32px}
+  html.layout-head[data-tema="acetinado"]:not(.modo-app) .wrap{padding-left:34px}
+  html.layout-head[data-tema="acetinado"]:not(.modo-app) .sync-selo{left:16px;bottom:16px;background:rgba(255,255,255,.85);border-radius:999px;padding:7px 14px}
+}
+html.layout-head[data-tema="acetinado"] .hd-side{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #fff;box-shadow:var(--sombra);color:var(--cafe);scrollbar-width:none}
+html.layout-head[data-tema="acetinado"] .hd-side::-webkit-scrollbar{display:none}
+html.layout-head[data-tema="acetinado"] .hd-perfil{border-color:var(--rs2)}
+html.layout-head[data-tema="acetinado"] .hd-perfil .c,html.layout-head[data-tema="acetinado"] .hd-relogio span,html.layout-head[data-tema="acetinado"] .hd-relogio b small,html.layout-head[data-tema="acetinado"] .hd-vivo,html.layout-head[data-tema="acetinado"] .sync-selo{color:var(--g1)}
+html.layout-head[data-tema="acetinado"] .hd-perfil .c{letter-spacing:.12em;white-space:nowrap}
+html.layout-head[data-tema="acetinado"] .hd-vivo i,html.layout-head[data-tema="acetinado"] .sync-selo.ok i{background:var(--rs)}
+html.layout-head[data-tema="acetinado"] .hd-side nav.abas{gap:7px}
+html.layout-head[data-tema="acetinado"] .hd-side nav.abas button{background:var(--rs2);color:var(--cafe);border:1.5px solid transparent;border-radius:999px;letter-spacing:.12em}
+html.layout-head[data-tema="acetinado"] .hd-side nav.abas button:hover{background:var(--rs)}
+html.layout-head[data-tema="acetinado"] .hd-side nav.abas button[aria-selected="true"]{background:#fff;color:var(--cafe);border-color:var(--rs);box-shadow:0 8px 18px -12px rgba(168,69,106,.7)}
+html.layout-head[data-tema="acetinado"] .hd-side nav.abas button .n,html.layout-head[data-tema="acetinado"] .hd-side nav.abas button[aria-selected="true"] .n{background:var(--vinho);color:#fff}
+html.layout-head[data-tema="acetinado"] .hd-sec button.sec-bt{background:var(--rs);border-color:transparent;border-radius:999px;color:var(--cafe)}
+html.layout-head[data-tema="acetinado"] .hd-sec button.sec-bt:hover{background:#dc97b0}
+html.layout-head[data-tema="acetinado"] .hd-sec .sec-bt small,html.layout-head[data-tema="acetinado"] .hd-sec .sec-bt small.off{color:var(--cafe)}
+
+/* topo e busca */
+html.layout-head[data-tema="acetinado"] header.topo{background:linear-gradient(110deg,#e3a7bc,#eec2d1 55%,#f7e0e9);border:1px solid #fff;border-radius:32px;padding:26px 32px;box-shadow:var(--sombra)}
+html.layout-head[data-tema="acetinado"] .marca,html.layout-head[data-tema="acetinado"] #ola,html.layout-head[data-tema="acetinado"] .sub,html.layout-head[data-tema="acetinado"] #ola .vers,html.layout-head[data-tema="acetinado"] #ola .vers b,html.layout-head[data-tema="acetinado"] #ola b{color:var(--cafe)}
+html.layout-head[data-tema="acetinado"] h1.tit{color:var(--cafe)}
+html.layout-head[data-tema="acetinado"] h1.tit span{-webkit-text-fill-color:#fff;color:#fff;text-shadow:0 1px 10px rgba(130,50,80,.55)}
+html.layout-head[data-tema="acetinado"] .busca .cx{background:rgba(255,255,255,.94);border-color:var(--rs);border-radius:999px;box-shadow:none}
+html.layout-head[data-tema="acetinado"] .busca .cx svg{color:var(--vinho)}
+
+/* botões e filtros */
+html.layout-head[data-tema="acetinado"] .btn{background:var(--rs);color:var(--cafe);border-radius:999px;box-shadow:0 10px 20px -14px rgba(168,69,106,.9)}
+html.layout-head[data-tema="acetinado"] .btn:hover{background:#dc97b0}
+html.layout-head[data-tema="acetinado"] .btn.ghost,html.layout-head[data-tema="acetinado"] .btn.perigo{background:#fff;color:var(--cafe);border:1px solid var(--rs)}
+html.layout-head[data-tema="acetinado"] .btn.ghost:hover{background:var(--rs3);border-color:var(--rs)}
+html.layout-head[data-tema="acetinado"] header.topo #btnNovo{background:var(--cafe);color:#fff}
+html.layout-head[data-tema="acetinado"] .pill{background:var(--rs2);border-color:transparent;color:var(--cafe);border-radius:999px}
+html.layout-head[data-tema="acetinado"] .pill[aria-pressed="true"]{background:#fff;border-color:var(--rs);color:var(--cafe);box-shadow:0 0 0 1px var(--rs)}
+
+/* cartões */
+html.layout-head[data-tema="acetinado"] .card,html.layout-head[data-tema="acetinado"] .dt-hoje{background:rgba(255,255,255,.93)!important;border:1px solid #fff;border-radius:28px;box-shadow:var(--sombra)}
+html.layout-head[data-tema="acetinado"] .card .card{background:var(--rs3)!important;box-shadow:none}
+html.layout-head[data-tema="acetinado"] .kpi::after{background:var(--rs2);opacity:1}
+html.layout-head[data-tema="acetinado"] .kpi.st-hoje{background:var(--rs2)!important;border-color:var(--rs)!important}
+html.layout-head[data-tema="acetinado"] .hd-mon{background:var(--rs);color:var(--cafe);border-radius:32px;box-shadow:var(--sombra)}
+html.layout-head[data-tema="acetinado"] .hd-mon .r,html.layout-head[data-tema="acetinado"] .hd-mon .s,html.layout-head[data-tema="acetinado"] .hd-mon .agora .t{color:var(--cafe)}
+html.layout-head[data-tema="acetinado"] .hd-mon .cel{border-color:rgba(255,255,255,.55)}
+html.layout-head[data-tema="acetinado"] .hd-mon .cel[data-ir]:hover{background:rgba(255,255,255,.2)}
+html.layout-head[data-tema="acetinado"] .hd-mon .barra2{background:rgba(255,255,255,.55)} html.layout-head[data-tema="acetinado"] .hd-mon .barra2 i{background:var(--cafe)}
+html.layout-head[data-tema="acetinado"] .hd-mon .contagem{background:#fff;color:var(--cafe)}
+
+/* itens da lista */
+html.layout-head[data-tema="acetinado"] .item,html.layout-head[data-tema="acetinado"] .nota,html.layout-head[data-tema="acetinado"] .pv{background:#fff;border-color:var(--rs2);border-radius:22px}
+html.layout-head[data-tema="acetinado"] .item:hover{border-color:var(--rs);background:#fffafc}
+html.layout-head[data-tema="acetinado"] .st-hoje{background:var(--rs2)!important;border-color:var(--rs)!important}
+html.layout-head[data-tema="acetinado"] .chk{border-color:var(--rs)} html.layout-head[data-tema="acetinado"] .chk.on{background:var(--vinho)}
+html.layout-head[data-tema="acetinado"] .tipo{background:var(--rs3);border-color:transparent;color:var(--cafe)}
+html.layout-head[data-tema="acetinado"] .tipo.reuniao{background:var(--rs2);border-color:transparent}
+html.layout-head[data-tema="acetinado"] .tipo.plano{background:#fff;border-color:var(--vinho);color:var(--vinho)}
+html.layout-head[data-tema="acetinado"] .proj-tag{background:var(--cafe);border-color:var(--cafe)}
+html.layout-head[data-tema="acetinado"] .vazio{background:var(--rs3);border-color:var(--rs2);border-radius:22px;color:var(--g1)}
+html.layout-head[data-tema="acetinado"] .barra{background:var(--rs2)} html.layout-head[data-tema="acetinado"] .barra i{background:var(--vinho)}
+html.layout-head[data-tema="acetinado"] .anel{background:conic-gradient(var(--vinho) calc(var(--p)*1%),var(--rs2) 0)}
+html.layout-head[data-tema="acetinado"] section>div:not(.card)>p.mut{color:var(--cafe);background:rgba(255,255,255,.75);border-radius:999px;padding:6px 14px}
+
+/* campos e calendário */
+html.layout-head[data-tema="acetinado"] input:not([type=checkbox]):not([type=radio]):not([type=color]),html.layout-head[data-tema="acetinado"] select,html.layout-head[data-tema="acetinado"] textarea,html.layout-head[data-tema="acetinado"] .captura textarea{background-color:#fff;border-color:#e9bfce;border-radius:18px}
+html.layout-head[data-tema="acetinado"] .busca .cx input:not([type=checkbox]):not([type=radio]):not([type=color]){background:transparent;border-color:transparent;box-shadow:none}
+html.layout-head[data-tema="acetinado"] .cal{gap:8px}
+html.layout-head[data-tema="acetinado"] .dia{background:#fff;border-color:var(--rs2);border-radius:18px;padding:9px}
+html.layout-head[data-tema="acetinado"] .dia:hover{border-color:var(--rs);background:#fffafc}
+html.layout-head[data-tema="acetinado"] .dia.fora{background:rgba(255,255,255,.4)}
+html.layout-head[data-tema="acetinado"] .dia:not(.fora):has(.ev){background:var(--rs3)}
+html.layout-head[data-tema="acetinado"] .dia.hoje-d{border:2px solid var(--vinho)} html.layout-head[data-tema="acetinado"] .dia.hoje-d .num b{background:var(--vinho)}
+html.layout-head[data-tema="acetinado"] .ev{border-radius:999px;padding:3px 9px;background:var(--rs2);border-color:transparent}
+
+/* janelas, avisos e secretária */
+html.layout-head[data-tema="acetinado"] dialog{border-radius:30px;border:1px solid #fff}
+html.layout-head[data-tema="acetinado"] dialog::backdrop{background:rgba(90,50,65,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html.layout-head[data-tema="acetinado"] .toast{background:var(--cafe);color:#fff;border-color:transparent}
+html.layout-head[data-tema="acetinado"] .sec-msg.eu{background:var(--rs2);border-color:var(--rs2);color:var(--cafe)}
+html.layout-head[data-tema="acetinado"] .sec-base button.mic{background:var(--rs);color:var(--cafe)}
+
+/* aplicativo do celular */
+html.layout-head[data-tema="acetinado"].modo-app nav.abas{background:rgba(255,255,255,.85);border-color:#fff}
+html.layout-head[data-tema="acetinado"].modo-app nav.abas button[aria-selected="true"]{background:var(--rs);color:var(--cafe)}
+@media (max-width:980px){ html.layout-head[data-tema="acetinado"] .hd-side{margin:10px;border-radius:28px} html.layout-head[data-tema="acetinado"] header.topo{padding:22px 20px;border-radius:26px} }
+
+/* acertos finos */
+html.layout-head[data-tema="acetinado"] .st-hoje .tipo{background:rgba(255,255,255,.8)!important;color:#4a2618!important}
+html.layout-head[data-tema="acetinado"] .hd-side nav.abas div button{margin-bottom:5px;background:rgba(251,234,241,.9)}
