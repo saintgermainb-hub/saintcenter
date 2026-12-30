@@ -13,7 +13,8 @@
    O login é o do Saint Center: este servidor confere a sessão lá em todo pedido.
    Toda pessoa ativa no Saint Center entra como Equipe; em Pessoas e acessos se escolhe quem é Administração (chave que começa com "erros").
    Expedição: usa um link próprio, sem login (botão "Link da expedição"). Só vê e apresenta; a administração troca ou desliga.
-   Equipe: registra, edita e apresenta. Administração: também exclui de qualquer pessoa, restaura e ajusta as listas.
+   Equipe: registra, edita e apresenta. Administração: também exclui de qualquer pessoa e restaura.
+   Supervisão, gerência e diretoria (pelo cargo): incluem motivos, times e plataformas.
 
    O mês de cada registro é o da DATA DA RECLAMAÇÃO (nunca o da data do pedido).
    As fotos têm dados de clientes: ficam PRIVADAS no Drive e só saem por aqui, para quem está logado.
@@ -23,11 +24,29 @@
 
 const SC_API = 'https://script.google.com/macros/s/AKfycbyWR9ceeCuNbgk_yjyzn-8mCQwCgpSVpFrn3gvsS2HGniMxP14pNNmVIRXLGqP8_F3g/exec';
 const TOTAL_FOTOS = 4;
+/* cada motivo pertence a um time: escolheu o time, só valem os motivos dele. "explica" é o texto que aparece ao passar o mouse */
 const LISTAS_PADRAO = {
   plataformas: ['Site', 'TikTok', 'Shopee', 'Mercado Livre', 'Amazon', 'Reclame Aqui'],
-  motivos: ['Produto faltante', 'Item errado', 'Cor errada', 'Troca de etiqueta', 'Caixa vazia', 'Item a mais', 'Quebrado ou torto', 'Oxidado', 'Arranhado ou manchado', 'Personalização errada', 'Outro'],
-  setores: ['Expedição', 'Qualidade', 'Estoque', 'Pós-venda', 'A definir']
+  times: [
+    { nome: 'Expedição', explica: 'Erro na hora de separar ou enviar: faltou item, foi o modelo errado, a etiqueta foi trocada, a caixa foi vazia ou foi item a mais.', motivos: [
+      { nome: 'Item faltante', explica: 'O cliente comprou e não veio na caixa, inclusive brinde, sacola ou caixa de presente.' },
+      { nome: 'Modelo errado', explica: 'Foi enviado outro modelo ou outra cor, e a etiqueta da caixa também é do produto errado. Se a etiqueta está certa e só o produto é outro, é Qualidade.' },
+      { nome: 'Troca de etiqueta', explica: 'A etiqueta de envio foi trocada: o cliente recebeu o pedido de outra pessoa.' },
+      { nome: 'Caixa vazia', explica: 'A caixa chegou sem nenhum produto.' },
+      { nome: 'Item a mais', explica: 'Veio um produto que o cliente não comprou, ou veio repetido.' }] },
+    { nome: 'Qualidade', explica: 'A caixa e a etiqueta estão certas, mas o produto de dentro é outro ou está com defeito, oxidado, arranhado, manchado ou quebrado.', motivos: [
+      { nome: 'Produto trocado na caixa', explica: 'A etiqueta da caixa está certa, mas dentro veio outro produto.' },
+      { nome: 'Item com defeito', explica: 'Não funciona, veio torto, com peça solta ou faltando uma parte, como fecho, pedra ou ponteiro.' },
+      { nome: 'Oxidado', explica: 'O produto chegou oxidado ou escurecido.' },
+      { nome: 'Arranhado', explica: 'O produto chegou com riscos ou arranhões.' },
+      { nome: 'Manchado', explica: 'O produto chegou com manchas.' },
+      { nome: 'Quebrado', explica: 'O produto ou uma parte dele chegou quebrada, trincada ou rachada.' }] },
+    { nome: 'Pós-venda', explica: 'O cliente recebeu uma troca com defeito ou a personalização veio errada.', motivos: [
+      { nome: 'Troca com defeito', explica: 'O cliente já estava em troca ou assistência, e o produto que voltou para ele tem defeito.' },
+      { nome: 'Personalização errada', explica: 'A gravação veio errada ou o produto foi sem a personalização pedida.' }] }
+  ]
 };
+const PROIBIDOS = /^(outros?|a definir|n[aã]o informad[oa]|motivo n[aã]o informado)$/i; // regra da coordenação: o time sempre define tudo
 
 /* ---------------- entrada ---------------- */
 function doPost(e) {
@@ -181,14 +200,15 @@ function lerRegistro(id) {
 function registrarLog(ctx, acao, id, antes) { gravar('log', 0, [agora(), ctx.u.login, acao, id, antes ? JSON.stringify(antes) : '']); }
 
 function lerListas() {
-  const cache = CacheService.getScriptCache(), c = cache.get('listas');
+  const cache = CacheService.getScriptCache(), c = cache.get('listas2');
   if (c) return JSON.parse(c);
-  const n = acharLinha('config', 'listas');
+  const n = acharLinha('config', 'listas2');
   let g = {};
   if (n) { try { g = JSON.parse(txt(aba('config').getRange(n, 2).getValue())); } catch (_) { g = {}; } }
-  const r = {};
-  Object.keys(LISTAS_PADRAO).forEach(k => r[k] = Array.isArray(g[k]) && g[k].length ? g[k] : LISTAS_PADRAO[k]);
-  cache.put('listas', JSON.stringify(r), 600);
+  const r = { plataformas: g.plataformas || LISTAS_PADRAO.plataformas, times: g.times || LISTAS_PADRAO.times };
+  r.setores = r.times.map(t => t.nome);
+  r.motivos = [...new Set(r.times.reduce((l, t) => l.concat(t.motivos.map(m => m.nome)), []))];
+  try { cache.put('listas2', JSON.stringify(r), 600); } catch (_) { }
   return r;
 }
 
@@ -198,7 +218,7 @@ function iniciar(ctx, mes) {
   const tudo = todos().filter(r => r.status === 'ativo'), meses = {};
   tudo.forEach(r => meses[r.mes] = (meses[r.mes] || 0) + 1);
   mes = MES.test(mes) ? mes : hojeBR().slice(0, 7);
-  return { soVer: !!ctx.soVer, eu: { login: ctx.u.login, nome: ctx.u.nome || ctx.u.login }, admin: ctx.admin, listas: lerListas(), hoje: hojeBR(), meses, mes, registros: tudo.filter(r => r.mes === mes) };
+  return { soVer: !!ctx.soVer, podeListas: podeListas(ctx), eu: { login: ctx.u.login, nome: ctx.u.nome || ctx.u.login }, admin: ctx.admin, listas: lerListas(), hoje: hojeBR(), meses, mes, registros: tudo.filter(r => r.mes === mes) };
 }
 /* registros entre dois dias (data da reclamação): usado na apresentação */
 function periodo(ctx, de, ate) {
@@ -228,14 +248,15 @@ function limpar(d, atual) {
   const vale = (k, v, antes) => L[k].indexOf(v) >= 0 || (antes || []).indexOf(v) >= 0;
   if (!r.pedido) throw new Error('Informe o número do pedido.');
   if (!vale('plataformas', r.plataforma, atual && [atual.plataforma])) throw new Error('Escolha a plataforma.');
-  if (!r.motivos.length || r.motivos.some(m => !vale('motivos', m, atual && atual.motivos))) throw new Error('Escolha o motivo.');
-  if (r.motivos.indexOf('Outro') >= 0 && !r.detalhe) throw new Error('No motivo "Outro", conte o que aconteceu.');
   const antigo = !!(atual && atual.origem); // veio dos slides antigos: pode não ter 4 fotos nem data do pedido
   if (!ehDia(r.dataPedido) && !(antigo && !r.dataPedido)) throw new Error('Informe a data do pedido.');
   if (!ehDia(r.dataReclamacao)) throw new Error('Informe a data da reclamação.');
   if (r.dataReclamacao > hojeBR()) throw new Error('A data da reclamação está no futuro.');
   if (r.dataPedido > r.dataReclamacao) throw new Error('A data do pedido está depois da data da reclamação.');
-  if (!vale('setores', r.setor, atual && [atual.setor])) throw new Error('Escolha o time responsável.');
+  if (PROIBIDOS.test(r.setor) || !vale('setores', r.setor, atual && [atual.setor])) throw new Error('Escolha o time responsável.');
+  const time = L.times.find(t => t.nome === r.setor), dele = time ? time.motivos.map(m => m.nome) : [];
+  const jaTinha = atual && atual.setor === r.setor ? atual.motivos : [];
+  if (!r.motivos.length || r.motivos.some(m => PROIBIDOS.test(m) || (dele.indexOf(m) < 0 && jaTinha.indexOf(m) < 0))) throw new Error('Escolha um motivo do time ' + r.setor + '.');
   if (r.fotos.length > TOTAL_FOTOS) throw new Error('São no máximo ' + TOTAL_FOTOS + ' fotos.');
   if (r.fotos.length !== TOTAL_FOTOS && !antigo) throw new Error('São ' + TOTAL_FOTOS + ' fotos em todo registro. Faltam ' + (TOTAL_FOTOS - r.fotos.length) + '.');
   r.mes = r.dataReclamacao.slice(0, 7);
@@ -277,16 +298,45 @@ const restaurar = (ctx, id) => { exigirAdmin(ctx); return mudarStatus(ctx, id, '
 function excluidos(ctx) { exigirAdmin(ctx); return todos().filter(r => r.status !== 'ativo').reverse().slice(0, 200); }
 function exigirAdmin(ctx) { if (!ctx.admin) throw new Error('Só a administração pode fazer isso.'); }
 
+/* só supervisão, gerência e diretoria (e a administração do Saint Center) incluem motivos, times e plataformas */
+function podeListas(ctx) { return !ctx.soVer && (!!ctx.u.centerAdmin || /supervis|ger[eê]n|diretor/i.test(String(ctx.u.cargo || ''))); }
 function salvarListas(ctx, novas) {
-  exigirAdmin(ctx);
-  const r = {};
-  Object.keys(LISTAS_PADRAO).forEach(k => {
-    r[k] = [...new Set((Array.isArray(novas && novas[k]) ? novas[k] : []).map(x => String(x).trim().slice(0, 40)).filter(Boolean))].slice(0, 40);
-    if (!r[k].length) throw new Error('Deixe pelo menos um item em cada lista.');
+  if (!podeListas(ctx)) throw new Error('Só supervisão, gerência e diretoria podem incluir motivos, times e plataformas.');
+  const nome = v => {
+    const s = String(v == null ? '' : v).trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (PROIBIDOS.test(s)) throw new Error('"' + s + '" não pode entrar na lista: o time precisa sempre definir.');
+    return s;
+  };
+  const semRepetir = (l, oque) => { const v = l.map(x => x.toLowerCase()); const d = l.find((x, i) => v.indexOf(x.toLowerCase()) !== i); if (d) throw new Error(oque + ' repetido: ' + d + '.'); };
+  const plataformas = (novas && Array.isArray(novas.plataformas) ? novas.plataformas : []).map(nome).filter(Boolean).slice(0, 40);
+  const times = (novas && Array.isArray(novas.times) ? novas.times : []).slice(0, 20).map(t => ({ nome: nome(t.nome), explica: String(t.explica || '').trim().slice(0, 300),
+    motivos: (Array.isArray(t.motivos) ? t.motivos : []).slice(0, 40).map(m => ({ nome: nome(m.nome), explica: String(m.explica || '').trim().slice(0, 300) })).filter(m => m.nome) })).filter(t => t.nome);
+  if (!plataformas.length) throw new Error('Deixe pelo menos uma plataforma.');
+  if (!times.length) throw new Error('Deixe pelo menos um time.');
+  semRepetir(plataformas, 'Plataforma'); semRepetir(times.map(t => t.nome), 'Time');
+  times.forEach(t => {
+    if (!t.explica) throw new Error('Explique quando usar o time ' + t.nome + '.');
+    if (!t.motivos.length) throw new Error('O time ' + t.nome + ' precisa de pelo menos um motivo.');
+    const s = t.motivos.find(m => !m.explica); if (s) throw new Error('Explique quando usar o motivo ' + s.nome + '.');
+    semRepetir(t.motivos.map(m => m.nome), 'Motivo');
   });
-  travar(() => { registrarLog(ctx, 'mudou as listas', '', lerListas()); gravar('config', acharLinha('config', 'listas'), ['listas', JSON.stringify(r)]); });
-  CacheService.getScriptCache().remove('listas');
-  return r;
+  travar(() => { registrarLog(ctx, 'mudou as listas', '', lerListas()); gravar('config', acharLinha('config', 'listas2'), ['listas2', JSON.stringify({ plataformas, times })]); });
+  CacheService.getScriptCache().remove('listas2');
+  return lerListas();
+}
+
+/* passa os registros dos slides antigos para os times e motivos da regra atual (só administração; guarda uma cópia da planilha antes) */
+function reclassificar(ctx, itens) {
+  exigirAdmin(ctx);
+  DriveApp.getFileById(planilha().getId()).makeCopy('Erros de Produção · antes de reclassificar ' + agora(), pasta_('PASTA_COPIAS', 'Saint Center · Erros de Produção (cópias de segurança)'));
+  return travar(() => {
+    const por = {}; itens.forEach(x => por[x.id] = x);
+    const sh = aba('registros'), l = linhas('registros'); let n = 0;
+    l.forEach(v => { const x = por[txt(v[0])]; if (!x || !txt(v[17])) return; n++; v[7] = JSON.stringify(x.motivos); v[9] = x.setor; if (x.detalhe !== undefined) v[8] = x.detalhe; });
+    if (n) sh.getRange(2, 8, l.length, 3).setValues(l.map(v => [v[7], v[8], v[9]].map(cel)));
+    registrarLog(ctx, 'reclassificou ' + n + ' registros antigos', '');
+    return n;
+  });
 }
 
 /* ---------------- fotos (privadas) ---------------- */
@@ -378,4 +428,4 @@ function copiaDoDia_() {
   } catch (er) { console.error('Cópia de segurança falhou: ' + er); PropertiesService.getScriptProperties().deleteProperty('COPIA'); }
 }
 
-const API_FN = { iniciar, periodo, buscar, salvar, excluir, restaurar, excluidos, salvarListas, enviarFoto, foto, linkVer, linkMudar, lerSlides, importarSlides };
+const API_FN = { iniciar, periodo, buscar, salvar, excluir, restaurar, excluidos, salvarListas, enviarFoto, foto, linkVer, linkMudar, lerSlides, importarSlides, reclassificar };
