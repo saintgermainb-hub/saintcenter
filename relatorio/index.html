@@ -279,14 +279,27 @@ details summary{cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform
             <p class="mut" id="mlRegra" style="margin:12px 0 0"></p>
           </div>
 
+          <div class="bloco" id="relShopee">
+            <div class="topo"><div><span class="k">4 · Shopee</span><h2>Atendimentos da Shopee</h2></div><span class="selo" id="spSelo"></span></div>
+            <p class="mut" id="spRegra" style="margin:0 0 12px"></p>
+            <div class="revisao" id="spCampos"></div>
+            <div class="msg" id="mSp" style="margin-top:10px"></div>
+            <details id="spAjuda"><summary>Onde ver cada número</summary>
+              <p class="mut">Abra o <a href="https://seller.shopee.com.br/new-webchat/conversations" target="_blank" rel="noopener">Webchat da Shopee</a>, na aba <b>Atendendo Hoje</b>.</p>
+              <p class="mut"><b>Respondidas pelo time:</b> abra "Respondido manualmente" e conte só as conversas que mostram horário. As que mostram "Ontem" ou data não entram.</p>
+              <p class="mut"><b>Faltam responder:</b> o número ao lado de "Sem resposta".</p>
+              <p class="mut"><b>Novas para o time:</b> a Shopee não mostra esse número pronto. Peça a contagem para a coordenação ou deixe em branco.</p>
+            </details>
+          </div>
+
           <div class="bloco" id="relEquipes">
-            <div class="topo"><div><span class="k">4 · Equipes do dia</span><h2>Composição</h2></div><span class="selo" id="eqSelo"></span></div>
+            <div class="topo"><div><span class="k">5 · Equipes do dia</span><h2>Composição</h2></div><span class="selo" id="eqSelo"></span></div>
             <div class="eqs" id="eqs"></div>
             <div class="msg" id="mEq" style="margin-top:10px"></div>
           </div>
 
           <div class="bloco">
-            <div class="topo"><div><span class="k">5 · Preenchido pelos times</span></div></div>
+            <div class="topo"><div><span class="k">6 · Preenchido pelos times</span></div></div>
             <ul class="check" id="checkTimes"></ul>
           </div>
         </div>
@@ -456,7 +469,7 @@ async function carregarDia(){
     S.dia = separarCanais(d);
   }catch(e){ if(meu===pedido){ $('carregando').hidden = true; msg('mLen', e.message, 'erro'); msg('mRel', e.message, 'erro'); } return; }
   $('carregando').hidden = true;
-  desenharLentes(); desenharEquipes(); desenharSuporteRev(); desenharTiktok(); desenharMl(); desenharRelatorio();
+  desenharLentes(); desenharEquipes(); desenharSuporteRev(); desenharTiktok(); desenharMl(); desenharShopee(); desenharRelatorio();
   if(S.aba==='evo') carregarEvo();
 }
 
@@ -688,7 +701,7 @@ $('revisao').addEventListener('input', () => {
    Guarda só os totais (nenhum nome de cliente). Fica gravado junto da seção "suporte" do dia, por isso não precisa mudar o servidor. */
 const TT_CORTE = 20; // o dia do TikTok vai das 20h do dia anterior às 20h do dia
 const TT_CAMPOS = [['novos','Novos para o time'],['encerrados','Encerrados pelo time'],['faltam','Faltam resolver'],['semAgente','… desses, sem agente']];
-const CANAIS = ['tiktok','mercadolivre']; // gravados junto da seção "suporte" do dia
+const CANAIS = ['tiktok','mercadolivre','shopee']; // gravados junto da seção "suporte" do dia
 const comCanais = o => { const x = Object.assign({}, o); CANAIS.forEach(k => { if(S.dia[k]) x[k] = S.dia[k]; }); return x; };
 function separarCanais(d){
   const s = d.suporte; if(!s) return d;
@@ -862,6 +875,32 @@ async function usarMl(f){
 $('mlSolta').addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) usarMl(f); });
 $('arqMl').addEventListener('change', e => { const f = e.target.files[0]; if(f) usarMl(f); e.target.value=''; });
 
+/* ===== Shopee: números digitados (a Shopee não exporta o dia atual) ===== */
+const SP_CAMPOS = [['novas','Novas para o time'],['respondidas','Respondidas pelo time'],['faltam','Faltam responder']];
+function desenharShopee(){
+  if(!S.p.relatorio) return;
+  const o = S.dia.shopee, gera = S.p.relatorio === 'gerar';
+  $('relShopee').hidden = !gera && !o; $('spAjuda').hidden = !gera;
+  $('spCampos').innerHTML = SP_CAMPOS.map(([k,t]) => `<label>${t}<input type="number" min="0" inputmode="numeric" data-sp="${k}" value="${o && o[k]!=null ? esc(o[k]) : ''}" ${gera?'':'disabled'}></label>`).join('');
+  $('spRegra').textContent = `Digite os números de ${br(S.data)}, da meia-noite até a hora do fechamento. Respondidas entram pela data da resposta, mesmo que o cliente tenha chamado antes.`;
+  msg('mSp',''); seloShopee();
+}
+function seloShopee(){ const o = S.dia.shopee; $('spSelo').className = 'selo ' + (o ? 'ok' : 'pend'); $('spSelo').textContent = o ? quando(o) : 'Falta a Shopee'; }
+let tSp = null;
+$('spCampos').addEventListener('input', () => {
+  if(S.p.relatorio !== 'gerar') return;
+  const o = Object.assign({}, S.dia.shopee);
+  $('spCampos').querySelectorAll('[data-sp]').forEach(i => o[i.dataset.sp] = num(i.value));
+  // tudo apagado: o dia volta a ficar sem Shopee
+  S.dia.shopee = SP_CAMPOS.some(([k]) => o[k] != null) ? Object.assign(o, { _por:S.eu.nome, _em:new Date().toISOString() }) : null;
+  desenharRelatorio(); msg('mSp','Salvando…'); clearTimeout(tSp);
+  const data = S.data, copia = JSON.parse(JSON.stringify(comCanais(S.dia.suporte || {})));
+  tSp = setTimeout(async () => {
+    try{ await call('salvarSuporte', data, data===S.data ? comCanais(S.dia.suporte || {}) : copia); if(data===S.data){ seloShopee(); msg('mSp','Números salvos.','ok'); } }
+    catch(er){ msg('mSp', er.message, 'erro'); }
+  }, 1000);
+});
+
 /* ===== Relatório (imagem no formato atual) ===== */
 const IC = {
   fone:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" fill="currentColor"/></svg>`,
@@ -925,6 +964,16 @@ function montarRelatorio(){
         ${notaMl ? `<div class="r-box" style="padding:12px 14px"><small style="margin:0;font-size:15px">${esc(notaMl)}</small></div>` : ''}
       </div>`;
 
+  const sp = S.dia.shopee;
+  const cardSp = !sp ? '' : `<div class="r-card">
+        <div class="r-hd"><div class="t">${IC.fone}<span>SHOPEE</span></div></div>
+        <div class="r-lk" style="grid-template-columns:repeat(3,1fr)">
+          ${lk('NOVAS PARA<br>O TIME', num(sp.novas), '#ffffff')}
+          ${lk('RESPONDIDAS<br>PELO TIME', num(sp.respondidas), '#ffffff')}
+          ${lk('FALTAM<br>RESPONDER', num(sp.faltam), '#ffffff')}
+        </div>
+      </div>`;
+
   return `<div class="r">
   <div class="r-top">
     <div class="r-marca">SAINT GERMAIN</div>
@@ -974,6 +1023,7 @@ function montarRelatorio(){
         ${notaLen || (l && l.obs) ? `<div class="r-box" style="padding:12px 14px"><small style="margin:0;font-size:15px">${esc([notaLen, l && l.obs].filter(Boolean).join(' '))}</small></div>` : ''}
       </div>
       ${cardTt}
+      ${cardSp}
     </div>
   </div>
   <div class="r-rodape">${IC.cor}<span>OUVIR, ACOLHER E RESOLVER</span>${IC.cor}</div>
@@ -990,6 +1040,7 @@ function desenharRelatorio(){
     ['Suporte (PDF)', s ? 'Lido' : 'Falta o PDF', !!s],
     ['TikTok', S.dia.tiktok ? quando(S.dia.tiktok) : 'Ainda não preenchido', !!S.dia.tiktok],
     ['Mercado Livre', S.dia.mercadolivre ? quando(S.dia.mercadolivre) : 'Ainda não preenchido', !!S.dia.mercadolivre],
+    ['Shopee', S.dia.shopee ? quando(S.dia.shopee) : 'Ainda não preenchido', !!S.dia.shopee],
     ['Equipes', e && e._em ? 'Informada' : 'Não informada', e && e._em]
   ].map(([t,d,ok]) => `<li><span>${t}</span><span class="selo ${ok?'ok':'pend'}">${esc(d)}</span></li>`).join('');
   desenharEquipesSeVazio();
