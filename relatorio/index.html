@@ -274,6 +274,11 @@ details summary{cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform
             <div class="topo"><div><span class="k">3 · Mercado Livre</span><h2>Atendimentos do Mercado Livre</h2></div><span class="selo" id="mlSelo"></span></div>
             <label class="solta" id="mlSolta"><b>Solte aqui o arquivo do Mercado Livre</b><span class="mut">ou clique para escolher o arquivo.<br>No Mercado Livre › favorito "Baixar atendimento ML"</span>
               <input type="file" id="arqMl" accept=".csv" hidden></label>
+            <details id="mlComo" style="margin-top:10px"><summary>Colocar o botão no Chrome (só na primeira vez)</summary>
+              <p class="mut" style="margin:10px 0">1. Aperte Ctrl+Shift+B para mostrar a barra de favoritos.<br>2. Arraste este botão até a barra:</p>
+              <a id="mlFav" draggable="true" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#111;color:#fff;text-decoration:none;font-weight:600;cursor:grab">Baixar atendimento ML</a>
+              <p class="mut" style="margin:10px 0 0">3. Abra a Central de vendedores do Mercado Livre, já logada, clique no favorito e espere o aviso "Pronto!" (uns 2 minutos, com a aba na frente).</p>
+            </details>
             <div class="msg" id="mMl" style="margin-top:10px"></div>
             <div class="revisao" id="mlCampos"></div>
             <p class="mut" id="mlRegra" style="margin:12px 0 0"></p>
@@ -699,7 +704,20 @@ $('revisao').addEventListener('input', () => {
 
 /* ===== TikTok: arquivo "Todos os chats" exportado do TikTok Shop =====
    Guarda só os totais (nenhum nome de cliente). Fica gravado junto da seção "suporte" do dia, por isso não precisa mudar o servidor. */
-const TT_CORTE = 20; // o dia do TikTok vai das 20h do dia anterior às 20h do dia
+/* Período contado (TikTok e Mercado Livre): do fechamento anterior até a hora em que o arquivo foi baixado. Não há horário fixo.
+   Cada dia guarda _de e _ate ("aaaa-mm-dd hh:mm"); o dia seguinte começa onde o anterior parou. */
+const CORTE_ANTIGO = '2026-12-30'; // até este dia o corte era fixo, às 20h
+const agoraTxt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+async function periodo(canal, dia, baixado){
+  const ontem = somaDias(dia,-1), sup = (await call('dia', ontem) || {}).suporte, a = sup && sup[canal], fim = `${somaDias(dia,1)} 00:00`;
+  const de = a && a._ate ? a._ate : a && ontem <= CORTE_ANTIGO ? `${ontem} 20:00` : `${dia} 00:00`;
+  const ate = baixado < fim ? baixado : fim;
+  if(ate <= de) throw new Error(`Este arquivo foi baixado antes do último fechamento (${dataHora(de)}). Baixe um novo.`);
+  return { de, ate };
+}
+const dataHora = x => `${br(x.slice(0,10))} às ${x.slice(11)}`;
+const textoPeriodo = o => o && o._de && o._ate ? `Contado de ${dataHora(o._de)} até ${dataHora(o._ate)}.` : 'Conta desde o fechamento anterior até a hora em que você baixou o arquivo. Pode fechar em qualquer horário.';
+const marcaDigitado = o => { if(!o._ate && S.data === isoHoje()) o._ate = agoraTxt(new Date()); };
 const TT_CAMPOS = [['novos','Novos para o time'],['encerrados','Encerrados pelo time'],['faltam','Faltam resolver'],['semAgente','… desses, sem agente']];
 const CANAIS = ['tiktok','mercadolivre','shopee']; // gravados junto da seção "suporte" do dia
 const comCanais = o => { const x = Object.assign({}, o); CANAIS.forEach(k => { if(S.dia[k]) x[k] = S.dia[k]; }); return x; };
@@ -716,7 +734,7 @@ function desenharTiktok(){
   $('relTiktok').hidden = !gera && !o; $('ttSolta').hidden = !gera;
   $('ttPeriodo').textContent = `${br(somaDias(S.data,-7))} a ${br(S.data)}`;
   $('ttCampos').innerHTML = TT_CAMPOS.map(([k,t]) => `<label>${t}<input type="number" min="0" inputmode="numeric" data-tt="${k}" value="${o && o[k]!=null ? esc(o[k]) : ''}" ${gera?'':'disabled'}></label>`).join('');
-  $('ttRegra').textContent = `Conta das ${TT_CORTE}h de ${br(somaDias(S.data,-1))} às ${TT_CORTE}h de ${br(S.data)}. Encerrados entram pela data em que foram encerrados. Também dá para digitar os números.`;
+  $('ttRegra').textContent = `${textoPeriodo(o)} Encerrados entram pela data em que foram encerrados. Também dá para digitar os números.`;
   msg('mTt',''); seloTiktok();
 }
 function seloTiktok(){ const o = S.dia.tiktok; $('ttSelo').className = 'selo ' + (o ? 'ok' : 'pend'); $('ttSelo').textContent = o ? quando(o) : 'Falta o TikTok'; }
@@ -733,7 +751,7 @@ function salvarTiktok(aviso, espera){
 $('ttCampos').addEventListener('input', () => {
   if(S.p.relatorio !== 'gerar') return;
   const o = S.dia.tiktok = Object.assign({}, S.dia.tiktok);
-  $('ttCampos').querySelectorAll('[data-tt]').forEach(i => o[i.dataset.tt] = num(i.value));
+  $('ttCampos').querySelectorAll('[data-tt]').forEach(i => o[i.dataset.tt] = num(i.value)); marcaDigitado(o);
   salvarTiktok('Números salvos.', 1000);
 });
 // datas do arquivo viram "aaaa-mm-dd hh:mm", que dá para comparar como texto
@@ -774,12 +792,12 @@ function lerTiktok(linhas){
   if(chats.filter(c => !c.aberto && !c.fim).length > chats.length * .1) erro('Não encontrei a data e a hora em que os chats foram encerrados.');
   return comIni;
 }
-function contarTiktok(chats, dia){
-  const de = `${somaDias(dia,-1)} ${TT_CORTE}:00`, ate = `${dia} ${TT_CORTE}:00`, dentro = x => !!x && x >= de && x < ate;
+function contarTiktok(chats, { de, ate }){
+  const dentro = x => !!x && x >= de && x < ate;
   const doTime = c => c.agente || (c.aberto && !c.soIA);
   const falta = chats.filter(c => c.aberto && doTime(c));
   return { novos: chats.filter(c => dentro(c.ini) && doTime(c)).length, encerrados: chats.filter(c => c.agente && !c.aberto && dentro(c.fim)).length,
-    faltam: falta.length, semAgente: falta.filter(c => !c.agente).length };
+    faltam: falta.length, semAgente: falta.filter(c => !c.agente).length, _de: de, _ate: ate };
 }
 async function usarTiktok(f){
   if(S.p.relatorio !== 'gerar') return;
@@ -797,7 +815,10 @@ async function usarTiktok(f){
       if(!confirm(`O chat mais recente deste arquivo é de ${br(ult)}, mas a data aberta é ${br(S.data)}.\n\nOK = mudar para ${br(ult)} e usar lá.\nCancelar = não usar o arquivo.`)) return msg('mTt','Arquivo não usado.');
       S.data = ult; $('data').value = ult; await carregarDia();
     }
-    S.dia.tiktok = contarTiktok(chats, S.data); desenharTiktok();
+    const dia = S.data, ultHora = chats.map(c => c.ini).sort().pop(), baixado = agoraTxt(new Date(f.lastModified || Date.now()));
+    const per = await periodo('tiktok', dia, baixado > ultHora ? baixado : ultHora);
+    if(dia !== S.data) return;
+    S.dia.tiktok = contarTiktok(chats, per); desenharTiktok();
     const curto = prim > somaDias(S.data,-3) ? ` Atenção: o arquivo só tem chats desde ${br(prim)}, então encerrados e pendentes mais antigos podem ter ficado de fora.${chats.length >= TT_LIMITE ? ' O TikTok exporta no máximo 1.000 chats por vez.' : ' Exporte 7 dias.'}` : '';
     salvarTiktok(`${chats.length} chats lidos (desde ${br(prim)}) e números salvos.${curto}`, 0);
   }catch(er){ msg('mTt', er.message, 'erro'); }
@@ -815,9 +836,9 @@ const mlLista = l => l.length > 1 ? l.slice(0,-1).join(', ') + ' e ' + l[l.lengt
 function desenharMl(){
   if(!S.p.relatorio) return;
   const o = S.dia.mercadolivre, gera = S.p.relatorio === 'gerar';
-  $('relMl').hidden = !gera && !o; $('mlSolta').hidden = !gera;
+  $('relMl').hidden = !gera && !o; $('mlSolta').hidden = !gera; $('mlComo').hidden = !gera;
   $('mlCampos').innerHTML = ML_CAMPOS.map(([k,t]) => `<label>${t}<input type="number" min="0" inputmode="numeric" data-ml="${k}" value="${o && o[k]!=null ? esc(o[k]) : ''}" ${gera?'':'disabled'}></label>`).join('');
-  $('mlRegra').textContent = `Conta das ${TT_CORTE}h de ${br(somaDias(S.data,-1))} às ${TT_CORTE}h de ${br(S.data)}. Respondidos entram pela data da resposta do time, mesmo que o cliente tenha chamado antes. Também dá para digitar os números.`;
+  $('mlRegra').textContent = `${textoPeriodo(o)} Respondidos entram pela data da resposta do time, mesmo que o cliente tenha chamado antes. Também dá para digitar os números.`;
   msg('mMl',''); seloMl();
 }
 function seloMl(){ const o = S.dia.mercadolivre; $('mlSelo').className = 'selo ' + (o ? 'ok' : 'pend'); $('mlSelo').textContent = o ? quando(o) : 'Falta o Mercado Livre'; }
@@ -834,7 +855,7 @@ function salvarMl(aviso, espera){
 $('mlCampos').addEventListener('input', () => {
   if(S.p.relatorio !== 'gerar') return;
   const o = S.dia.mercadolivre = Object.assign({}, S.dia.mercadolivre);
-  $('mlCampos').querySelectorAll('[data-ml]').forEach(i => o[i.dataset.ml] = num(i.value)); delete o.tipos; // corrigido à mão: some o aviso do que veio no arquivo
+  $('mlCampos').querySelectorAll('[data-ml]').forEach(i => o[i.dataset.ml] = num(i.value)); marcaDigitado(o); delete o.tipos; // corrigido à mão: some o aviso do que veio no arquivo
   salvarMl('Números salvos.', 1000);
 });
 function lerMl(txt){
@@ -846,10 +867,13 @@ function lerMl(txt){
   const linhas = L.slice(1).map(l => ({ tipo:norm(l[col('tipo')]), entrou:ttDatas(l[col('entrou')])[0] || '', respostas:ttDatas(String(l[col('respostas')] || '').replace(/\|/g,' | ')), situacao:norm(l[col('situacao')]).replace(/\s+/g,'_') }));
   return { linhas, gerado:ttDatas(L[1][col('gerado_em')])[0] || '', falhas:Math.max(0, ...L.slice(1).map(l => Number(l[col('falhas')]) || 0)) };
 }
-function contarMl(linhas, dia){
-  const de = `${somaDias(dia,-1)} ${TT_CORTE}:00`, ate = `${dia} ${TT_CORTE}:00`, dentro = x => !!x && x >= de && x < ate;
+function contarMl(linhas, { de, ate }){
+  const dentro = x => !!x && x >= de && x < ate;
   const aberto = c => /^(nao_lida|pendente|abert|aguardando_(o_)?(time|vendedor))/.test(c.situacao);
-  return { entraram: linhas.filter(c => dentro(c.entrou)).length, respondidos: linhas.filter(c => c.respostas.some(dentro)).length,
+  // "assistente" = resolvido pelo Mercado Livre sem passar pelo time. A tela de perguntas não mostra a hora da resposta:
+  // conta como respondida a que entrou no período e já tem resposta.
+  const respondeu = c => c.tipo.startsWith('pergunta') ? c.situacao === 'respondida' && dentro(c.entrou) : c.respostas.some(dentro);
+  return { _de: de, _ate: ate, entraram: linhas.filter(c => c.situacao !== 'assistente' && dentro(c.entrou)).length, respondidos: linhas.filter(respondeu).length,
     faltam: linhas.filter(aberto).length, naoLidas: linhas.filter(c => c.situacao === 'nao_lida').length,
     tipos: ML_TIPOS.filter(([k]) => linhas.some(c => c.tipo.startsWith(k))).map(([k]) => k) };
 }
@@ -862,7 +886,9 @@ async function usarMl(f){
       if(!confirm(`Este arquivo foi gerado em ${br(dia)}, mas a data aberta é ${br(S.data)}.\n\nOK = mudar para ${br(dia)} e usar lá.\nCancelar = não usar o arquivo.`)) return msg('mMl','Arquivo não usado.');
       S.data = dia; $('data').value = dia; await carregarDia();
     }
-    const o = S.dia.mercadolivre = contarMl(a.linhas, S.data); desenharMl();
+    const aberta = S.data, per = await periodo('mercadolivre', aberta, a.gerado || agoraTxt(new Date(f.lastModified || Date.now())));
+    if(aberta !== S.data) return;
+    const o = S.dia.mercadolivre = contarMl(a.linhas, per); desenharMl();
     const fora = ML_TIPOS.filter(([k]) => !o.tipos.includes(k)).map(x => x[1]), semData = a.linhas.filter(c => !c.entrou).length;
     salvarMl(`${a.linhas.length} atendimentos lidos e números salvos.` +
       (fora.length ? ` Atenção: o arquivo não trouxe ${mlLista(fora)}. Se houve no dia, some à mão.` : '') +
@@ -872,6 +898,12 @@ async function usarMl(f){
 }
 ['dragenter','dragover'].forEach(ev => $('mlSolta').addEventListener(ev, e => { e.preventDefault(); $('mlSolta').classList.add('sobre'); }));
 ['dragleave','drop'].forEach(ev => $('mlSolta').addEventListener(ev, e => { e.preventDefault(); $('mlSolta').classList.remove('sobre'); }));
+$('mlComo').addEventListener('toggle', async () => {
+  if(!$('mlComo').open || $('mlFav').hasAttribute('href')) return;
+  try{ const r = await fetch('mercadolivre.min.js', { cache:'no-cache' }); if(!r.ok) throw 0; $('mlFav').href = 'javascript:' + encodeURIComponent(await r.text()); }
+  catch(_){ msg('mMl','Não consegui carregar o botão. Recarregue a página.','erro'); }
+});
+$('mlFav').addEventListener('click', e => { e.preventDefault(); msg('mMl','Não precisa clicar aqui: arraste o botão até a barra de favoritos.'); });
 $('mlSolta').addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) usarMl(f); });
 $('arqMl').addEventListener('change', e => { const f = e.target.files[0]; if(f) usarMl(f); e.target.value=''; });
 
