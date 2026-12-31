@@ -720,12 +720,18 @@ function ttDatas(txt){
   while((m = re.exec(String(txt)))) l.push(m[1] ? `${m[1]}-${pad(m[2])}-${pad(m[3])} ${pad(m[4])}:${m[5]}` : `${m[8]}-${pad(m[7])}-${pad(m[6])} ${pad(m[9])}:${m[10]}`);
   return l;
 }
+// A exportação do TikTok não traz datas, só a duração ("22h 32m 58s"). O número do chat guarda o horário em que ele
+// começou (os 32 bits de cima são segundos); conferido em 30/12/2026 com 1.000 chats: mesmos totais que a tela do TikTok.
+const ttBR = seg => new Date((seg - 3*3600) * 1000).toISOString().slice(0,16).replace('T',' '); // horário de Brasília
+const ttInicioDoId = id => { if(!/^\d{18,20}$/.test(id)) return null; const s = Number(BigInt(id) >> 32n); return s > 1.5e9 && s < 4e9 ? s : null; };
+const ttDuracao = x => { const m = /^(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?$/.exec(String(x).trim()); return m && m[0] ? (+m[1]||0)*3600 + (+m[2]||0)*60 + (+m[3]||0) : null; };
+const TT_LIMITE = 1000; // o TikTok exporta no máximo 1.000 chats, dos mais novos para os mais antigos
 function lerTiktok(linhas){
   const L = linhas.map(l => Array.from(l, c => String(c ?? '').trim()));
   const iCab = L.findIndex(l => l.some(c => /^(id do (chat|bate-papo)|(chat|session|conversation) id)/.test(norm(c))));
   const cab = iCab < 0 ? [] : L[iCab].map(norm), acha = re => cab.findIndex(c => re.test(c));
   const cAg = acha(/^(nome do )?agente|^agent( name)?$/), cTipo = acha(/tipo de gerenciamento|tipo de atendimento|management type|handling type/), cSt = acha(/^status|situacao/);
-  const cIni = acha(/inicio|start/), cFim = acha(/termino|encerramento|^fim|final|end time|^end/);
+  const cIni = acha(/inicio|start/), cId = acha(/^(id do (chat|bate-papo)|(chat|session|conversation) id)/), cDur = acha(/^duracao|^duration/), cFim = acha(/termino|encerramento|^fim|final|end time|^end/);
   const erro = q => { const e = new Error(q + (iCab < 0 ? '' : ` Colunas do arquivo: ${L[iCab].filter(Boolean).join(', ')}.`)); throw e; };
   if(iCab < 0) erro('Não reconheci este arquivo. Use o que sai de "Todos os chats" › Exportar, no TikTok.');
   if(cAg < 0) erro('O arquivo não traz a coluna do agente.');
@@ -735,6 +741,7 @@ function lerTiktok(linhas){
     let ini, fim, txt = '';
     if(cIni >= 0){ ini = ttDatas(l[cIni])[0]; fim = cFim >= 0 ? ttDatas(l[cFim])[0] : undefined; }
     else { txt = l.find(c => ttDatas(c).length) || ''; [ini, fim] = ttDatas(txt); }
+    if(!ini){ const s = ttInicioDoId(l[cId]), d = cDur < 0 ? null : ttDuracao(l[cDur]); if(s){ ini = ttBR(s); if(d != null) fim = ttBR(s + d); } }
     const st = cSt < 0 ? '' : norm(l[cSt]), tipo = norm(cTipo < 0 ? l.join(' ') : l[cTipo]);
     const aberto = /historico|encerrad|conclu|closed|history/.test(st) ? false : /atual|nao distrib|andamento|abert|current|unassigned|ongoing/.test(st) ? true : !fim;
     chats.push({ ini, fim, aberto, agente: !!l[cAg] && !/^[-–—]+$/.test(l[cAg]), soIA: /apenas (de )?ia\b|ai[- ]only/.test(tipo) });
@@ -760,15 +767,17 @@ async function usarTiktok(f){
     if(!window.XLSX) await carregarScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
     const csv = /\.csv$/i.test(f.name);
     const wb = csv ? XLSX.read(await f.text(), { type:'string', raw:true }) : XLSX.read(await f.arrayBuffer(), { cellDates:false });
-    const chats = lerTiktok(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:false, defval:'', dateNF:'yyyy-mm-dd hh:mm' }));
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    Object.keys(ws).forEach(k => { const c = ws[k]; if(k[0] !== '!' && c.t === 'n' && c.v > 1e15) c.w = BigInt(c.v).toString(); }); // número do chat sem virar 7,7E+18
+    const chats = lerTiktok(XLSX.utils.sheet_to_json(ws, { header:1, raw:false, defval:'', dateNF:'yyyy-mm-dd hh:mm' }));
     const dias = chats.map(c => c.ini.slice(0,10)).sort(), prim = dias[0], ult = dias[dias.length-1];
     if(ult !== S.data){
       if(!confirm(`O chat mais recente deste arquivo é de ${br(ult)}, mas a data aberta é ${br(S.data)}.\n\nOK = mudar para ${br(ult)} e usar lá.\nCancelar = não usar o arquivo.`)) return msg('mTt','Arquivo não usado.');
       S.data = ult; $('data').value = ult; await carregarDia();
     }
     S.dia.tiktok = contarTiktok(chats, S.data); desenharTiktok();
-    const curto = prim > somaDias(S.data,-6) ? ` Atenção: o arquivo só tem chats desde ${br(prim)}. Exporte 7 dias para não perder encerrados e pendentes antigos.` : '';
-    salvarTiktok(`${chats.length} chats lidos e números salvos.${curto}`, 0);
+    const curto = prim > somaDias(S.data,-3) ? ` Atenção: o arquivo só tem chats desde ${br(prim)}, então encerrados e pendentes mais antigos podem ter ficado de fora.${chats.length >= TT_LIMITE ? ' O TikTok exporta no máximo 1.000 chats por vez.' : ' Exporte 7 dias.'}` : '';
+    salvarTiktok(`${chats.length} chats lidos (desde ${br(prim)}) e números salvos.${curto}`, 0);
   }catch(er){ msg('mTt', er.message, 'erro'); }
 }
 ['dragenter','dragover'].forEach(ev => $('ttSolta').addEventListener(ev, e => { e.preventDefault(); $('ttSolta').classList.add('sobre'); }));
