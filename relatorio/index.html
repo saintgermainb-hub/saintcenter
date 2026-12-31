@@ -270,14 +270,23 @@ details summary{cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform
             <p class="mut" id="ttRegra" style="margin:12px 0 0"></p>
           </div>
 
+          <div class="bloco" id="relMl">
+            <div class="topo"><div><span class="k">3 · Mercado Livre</span><h2>Atendimentos do Mercado Livre</h2></div><span class="selo" id="mlSelo"></span></div>
+            <label class="solta" id="mlSolta"><b>Solte aqui o arquivo do Mercado Livre</b><span class="mut">ou clique para escolher o arquivo.<br>No Mercado Livre › favorito "Baixar atendimento ML"</span>
+              <input type="file" id="arqMl" accept=".csv" hidden></label>
+            <div class="msg" id="mMl" style="margin-top:10px"></div>
+            <div class="revisao" id="mlCampos"></div>
+            <p class="mut" id="mlRegra" style="margin:12px 0 0"></p>
+          </div>
+
           <div class="bloco" id="relEquipes">
-            <div class="topo"><div><span class="k">3 · Equipes do dia</span><h2>Composição</h2></div><span class="selo" id="eqSelo"></span></div>
+            <div class="topo"><div><span class="k">4 · Equipes do dia</span><h2>Composição</h2></div><span class="selo" id="eqSelo"></span></div>
             <div class="eqs" id="eqs"></div>
             <div class="msg" id="mEq" style="margin-top:10px"></div>
           </div>
 
           <div class="bloco">
-            <div class="topo"><div><span class="k">4 · Preenchido pelos times</span></div></div>
+            <div class="topo"><div><span class="k">5 · Preenchido pelos times</span></div></div>
             <ul class="check" id="checkTimes"></ul>
           </div>
         </div>
@@ -444,10 +453,10 @@ async function carregarDia(){
     const ad = diaAdiantado; diaAdiantado = null;
     const d = await (ad && ad.data === S.data ? ad.p : call('dia', S.data));
     if(meu !== pedido) return;
-    S.dia = separarTiktok(d);
+    S.dia = separarCanais(d);
   }catch(e){ if(meu===pedido){ $('carregando').hidden = true; msg('mLen', e.message, 'erro'); msg('mRel', e.message, 'erro'); } return; }
   $('carregando').hidden = true;
-  desenharLentes(); desenharEquipes(); desenharSuporteRev(); desenharTiktok(); desenharRelatorio();
+  desenharLentes(); desenharEquipes(); desenharSuporteRev(); desenharTiktok(); desenharMl(); desenharRelatorio();
   if(S.aba==='evo') carregarEvo();
 }
 
@@ -621,7 +630,7 @@ async function receberSuporte(o, origem){
   S.dia.suporte = Object.assign({}, o);
   desenharSuporteRev(); desenharRelatorio();
   msg('mSup','Salvando…');
-  try{ const r = await call('salvarSuporte', S.data, comTiktok(o)); Object.assign(S.dia.suporte, r); desenharSuporteRev(); msg('mSup', `Números lidos e salvos${aviso}. O relatório ao lado já está pronto.`, 'ok'); }
+  try{ const r = await call('salvarSuporte', S.data, comCanais(o)); Object.assign(S.dia.suporte, r); desenharSuporteRev(); msg('mSup', `Números lidos e salvos${aviso}. O relatório ao lado já está pronto.`, 'ok'); }
   catch(er){ msg('mSup', er.message, 'erro'); }
 }
 const solta = $('solta');
@@ -671,21 +680,21 @@ $('revisao').addEventListener('input', () => {
   });
   s.motivos = (s.motivos||[]).filter(m => m && (m.nome || m.qtd != null));
   desenharRelatorio();
-  clearTimeout(tRev); const data = S.data, copia = JSON.parse(JSON.stringify(comTiktok(s)));
-  tRev = setTimeout(async () => { try{ const r = await call('salvarSuporte', data, copia); if(data===S.data) Object.assign(S.dia.suporte, r); msg('mSup','Correção salva.','ok'); }catch(er){ msg('mSup', er.message, 'erro'); } }, 1000);
+  clearTimeout(tRev); const data = S.data, copia = JSON.parse(JSON.stringify(comCanais(s)));
+  tRev = setTimeout(async () => { try{ const r = await call('salvarSuporte', data, data===S.data && S.dia.suporte ? comCanais(S.dia.suporte) : copia); if(data===S.data) Object.assign(S.dia.suporte, r); msg('mSup','Correção salva.','ok'); }catch(er){ msg('mSup', er.message, 'erro'); } }, 1000);
 });
 
 /* ===== TikTok: arquivo "Todos os chats" exportado do TikTok Shop =====
    Guarda só os totais (nenhum nome de cliente). Fica gravado junto da seção "suporte" do dia, por isso não precisa mudar o servidor. */
 const TT_CORTE = 20; // o dia do TikTok vai das 20h do dia anterior às 20h do dia
 const TT_CAMPOS = [['novos','Novos para o time'],['encerrados','Encerrados pelo time'],['faltam','Faltam resolver'],['semAgente','… desses, sem agente']];
-const comTiktok = o => S.dia.tiktok ? Object.assign({}, o, { tiktok:S.dia.tiktok }) : o;
-function separarTiktok(d){
-  const s = d.suporte;
-  if(s && s.tiktok){
-    d.tiktok = s.tiktok; delete s.tiktok;
-    if(!Object.keys(s).some(k => k[0] !== '_')) d.suporte = null; // só havia TikTok: o PDF do AvantDesk continua faltando
-  }
+const CANAIS = ['tiktok','mercadolivre']; // gravados junto da seção "suporte" do dia
+const comCanais = o => { const x = Object.assign({}, o); CANAIS.forEach(k => { if(S.dia[k]) x[k] = S.dia[k]; }); return x; };
+function separarCanais(d){
+  const s = d.suporte; if(!s) return d;
+  let tinha = false;
+  CANAIS.forEach(k => { if(s[k]){ d[k] = s[k]; delete s[k]; tinha = true; } });
+  if(tinha && !Object.keys(s).some(k => k[0] !== '_')) d.suporte = null; // só havia marketplaces: o PDF do AvantDesk continua faltando
   return d;
 }
 function desenharTiktok(){
@@ -702,9 +711,9 @@ let tTt = null;
 function salvarTiktok(aviso, espera){
   Object.assign(S.dia.tiktok, { _por:S.eu.nome, _em:new Date().toISOString() });
   desenharRelatorio(); msg('mTt','Salvando…'); clearTimeout(tTt);
-  const data = S.data, copia = JSON.parse(JSON.stringify(comTiktok(S.dia.suporte || {})));
+  const data = S.data, copia = JSON.parse(JSON.stringify(comCanais(S.dia.suporte || {})));
   tTt = setTimeout(async () => {
-    try{ await call('salvarSuporte', data, copia); if(data===S.data){ seloTiktok(); msg('mTt', aviso, 'ok'); } }
+    try{ await call('salvarSuporte', data, data===S.data ? comCanais(S.dia.suporte || {}) : copia); if(data===S.data){ seloTiktok(); msg('mTt', aviso, 'ok'); } }
     catch(er){ msg('mTt', er.message, 'erro'); }
   }, espera);
 }
@@ -785,6 +794,74 @@ async function usarTiktok(f){
 $('ttSolta').addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) usarTiktok(f); });
 $('arqTt').addEventListener('change', e => { const f = e.target.files[0]; if(f) usarTiktok(f); e.target.value=''; });
 
+/* ===== Mercado Livre: arquivo do favorito "Baixar atendimento ML" =====
+   Colunas: tipo;venda;reclamacao;entrou;respostas;situacao;gerado_em;falhas. Guarda só os totais. */
+const ML_CAMPOS = [['entraram','Entraram para o time'],['respondidos','Respondidos pelo time'],['faltam','Faltam responder'],['naoLidas','… desses, não lidos']];
+const ML_TIPOS = [['mensagem','mensagens'],['pergunta','perguntas'],['reclamacao','reclamações']];
+const mlLista = l => l.length > 1 ? l.slice(0,-1).join(', ') + ' e ' + l[l.length-1] : (l[0] || '');
+function desenharMl(){
+  if(!S.p.relatorio) return;
+  const o = S.dia.mercadolivre, gera = S.p.relatorio === 'gerar';
+  $('relMl').hidden = !gera && !o; $('mlSolta').hidden = !gera;
+  $('mlCampos').innerHTML = ML_CAMPOS.map(([k,t]) => `<label>${t}<input type="number" min="0" inputmode="numeric" data-ml="${k}" value="${o && o[k]!=null ? esc(o[k]) : ''}" ${gera?'':'disabled'}></label>`).join('');
+  $('mlRegra').textContent = `Conta das ${TT_CORTE}h de ${br(somaDias(S.data,-1))} às ${TT_CORTE}h de ${br(S.data)}. Respondidos entram pela data da resposta do time, mesmo que o cliente tenha chamado antes. Também dá para digitar os números.`;
+  msg('mMl',''); seloMl();
+}
+function seloMl(){ const o = S.dia.mercadolivre; $('mlSelo').className = 'selo ' + (o ? 'ok' : 'pend'); $('mlSelo').textContent = o ? quando(o) : 'Falta o Mercado Livre'; }
+let tMl = null;
+function salvarMl(aviso, espera){
+  Object.assign(S.dia.mercadolivre, { _por:S.eu.nome, _em:new Date().toISOString() });
+  desenharRelatorio(); msg('mMl','Salvando…'); clearTimeout(tMl);
+  const data = S.data, copia = JSON.parse(JSON.stringify(comCanais(S.dia.suporte || {})));
+  tMl = setTimeout(async () => {
+    try{ await call('salvarSuporte', data, data===S.data ? comCanais(S.dia.suporte || {}) : copia); if(data===S.data){ seloMl(); msg('mMl', aviso, 'ok'); } }
+    catch(er){ msg('mMl', er.message, 'erro'); }
+  }, espera);
+}
+$('mlCampos').addEventListener('input', () => {
+  if(S.p.relatorio !== 'gerar') return;
+  const o = S.dia.mercadolivre = Object.assign({}, S.dia.mercadolivre);
+  $('mlCampos').querySelectorAll('[data-ml]').forEach(i => o[i.dataset.ml] = num(i.value)); delete o.tipos; // corrigido à mão: some o aviso do que veio no arquivo
+  salvarMl('Números salvos.', 1000);
+});
+function lerMl(txt){
+  const L = String(txt).replace(/^\uFEFF/,'').split(/\r?\n/).filter(l => l.trim()).map(l => l.split(';').map(c => c.trim().replace(/^"|"$/g,'')));
+  const cab = (L[0] || []).map(norm), col = k => cab.indexOf(k);
+  const falta = ['tipo','entrou','respostas','situacao','gerado_em'].filter(k => col(k) < 0);
+  if(falta.length) throw new Error('Não reconheci este arquivo. Use o que o favorito "Baixar atendimento ML" baixa.');
+  if(L.length < 2) throw new Error('O arquivo está sem atendimentos.');
+  const linhas = L.slice(1).map(l => ({ tipo:norm(l[col('tipo')]), entrou:ttDatas(l[col('entrou')])[0] || '', respostas:ttDatas(String(l[col('respostas')] || '').replace(/\|/g,' | ')), situacao:norm(l[col('situacao')]).replace(/\s+/g,'_') }));
+  return { linhas, gerado:ttDatas(L[1][col('gerado_em')])[0] || '', falhas:Math.max(0, ...L.slice(1).map(l => Number(l[col('falhas')]) || 0)) };
+}
+function contarMl(linhas, dia){
+  const de = `${somaDias(dia,-1)} ${TT_CORTE}:00`, ate = `${dia} ${TT_CORTE}:00`, dentro = x => !!x && x >= de && x < ate;
+  const aberto = c => /^(nao_lida|pendente|abert|aguardando_(o_)?(time|vendedor))/.test(c.situacao);
+  return { entraram: linhas.filter(c => dentro(c.entrou)).length, respondidos: linhas.filter(c => c.respostas.some(dentro)).length,
+    faltam: linhas.filter(aberto).length, naoLidas: linhas.filter(c => c.situacao === 'nao_lida').length,
+    tipos: ML_TIPOS.filter(([k]) => linhas.some(c => c.tipo.startsWith(k))).map(([k]) => k) };
+}
+async function usarMl(f){
+  if(S.p.relatorio !== 'gerar') return;
+  if(!/\.csv$/i.test(f.name)) return msg('mMl','Esse arquivo não é o do Mercado Livre (.csv).','erro');
+  try{
+    const a = lerMl(await f.text()), dia = a.gerado.slice(0,10);
+    if(dia && dia !== S.data){
+      if(!confirm(`Este arquivo foi gerado em ${br(dia)}, mas a data aberta é ${br(S.data)}.\n\nOK = mudar para ${br(dia)} e usar lá.\nCancelar = não usar o arquivo.`)) return msg('mMl','Arquivo não usado.');
+      S.data = dia; $('data').value = dia; await carregarDia();
+    }
+    const o = S.dia.mercadolivre = contarMl(a.linhas, S.data); desenharMl();
+    const fora = ML_TIPOS.filter(([k]) => !o.tipos.includes(k)).map(x => x[1]), semData = a.linhas.filter(c => !c.entrou).length;
+    salvarMl(`${a.linhas.length} atendimentos lidos e números salvos.` +
+      (fora.length ? ` Atenção: o arquivo não trouxe ${mlLista(fora)}. Se houve no dia, some à mão.` : '') +
+      (semData ? ` ${semData} sem data de entrada: não entram em "Entraram".` : '') +
+      (a.falhas ? ` O favorito não conseguiu ler ${a.falhas}: baixe de novo ou confira no Mercado Livre.` : ''), 0);
+  }catch(er){ msg('mMl', er.message, 'erro'); }
+}
+['dragenter','dragover'].forEach(ev => $('mlSolta').addEventListener(ev, e => { e.preventDefault(); $('mlSolta').classList.add('sobre'); }));
+['dragleave','drop'].forEach(ev => $('mlSolta').addEventListener(ev, e => { e.preventDefault(); $('mlSolta').classList.remove('sobre'); }));
+$('mlSolta').addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) usarMl(f); });
+$('arqMl').addEventListener('change', e => { const f = e.target.files[0]; if(f) usarMl(f); e.target.value=''; });
+
 /* ===== Relatório (imagem no formato atual) ===== */
 const IC = {
   fone:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" fill="currentColor"/></svg>`,
@@ -836,6 +913,18 @@ function montarRelatorio(){
         ${num(tt.semAgente) ? `<div class="r-box" style="padding:12px 14px"><small style="margin:0;font-size:15px">Dos que faltam, ${num(tt.semAgente)} ainda sem agente.</small></div>` : ''}
       </div>`;
 
+  const ml = S.dia.mercadolivre, mlSo = ml && Array.isArray(ml.tipos) && ml.tipos.length && ml.tipos.length < ML_TIPOS.length ? mlLista(ML_TIPOS.filter(([k]) => ml.tipos.includes(k)).map(x => x[1])) : '';
+  const notaMl = !ml ? '' : [num(ml.naoLidas) ? `Dos que faltam, ${num(ml.naoLidas)} ainda não lidos.` : '', mlSo ? `Arquivo do dia com ${mlSo}.` : ''].filter(Boolean).join(' ');
+  const cardMl = !ml ? '' : `<div class="r-card">
+        <div class="r-hd"><div class="t">${IC.fone}<span>MERCADO LIVRE</span></div></div>
+        <div class="r-lk" style="grid-template-columns:repeat(3,1fr)">
+          ${lk('ENTRARAM<br>PARA O TIME', num(ml.entraram), '#ffffff')}
+          ${lk('RESPONDIDOS<br>PELO TIME', num(ml.respondidos), '#ffffff')}
+          ${lk('FALTAM<br>RESPONDER', num(ml.faltam), '#ffffff')}
+        </div>
+        ${notaMl ? `<div class="r-box" style="padding:12px 14px"><small style="margin:0;font-size:15px">${esc(notaMl)}</small></div>` : ''}
+      </div>`;
+
   return `<div class="r">
   <div class="r-top">
     <div class="r-marca">SAINT GERMAIN</div>
@@ -862,6 +951,7 @@ function montarRelatorio(){
         <div class="r-tot"><span>= TICKETS SEM RESOLUÇÃO</span><b>${fmt(tot)}</b></div>
         <div class="r-nota">${esc(nota)}</div>
       </div>
+      ${cardMl}
     </div>
     <div class="r-col">
       <div class="r-card">
@@ -899,6 +989,7 @@ function desenharRelatorio(){
     ['Lentes', l && l._em ? quando(l) + (l.parouEm ? ` · parou em ${l.parouEm}` : '') : 'Ainda não preenchido', l && l._em],
     ['Suporte (PDF)', s ? 'Lido' : 'Falta o PDF', !!s],
     ['TikTok', S.dia.tiktok ? quando(S.dia.tiktok) : 'Ainda não preenchido', !!S.dia.tiktok],
+    ['Mercado Livre', S.dia.mercadolivre ? quando(S.dia.mercadolivre) : 'Ainda não preenchido', !!S.dia.mercadolivre],
     ['Equipes', e && e._em ? 'Informada' : 'Não informada', e && e._em]
   ].map(([t,d,ok]) => `<li><span>${t}</span><span class="selo ${ok?'ok':'pend'}">${esc(d)}</span></li>`).join('');
   desenharEquipesSeVazio();
