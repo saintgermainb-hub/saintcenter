@@ -261,14 +261,23 @@ details summary{cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform
             <details id="supRev"><summary>Conferir ou corrigir os números</summary><div class="revisao" id="revisao"></div></details>
           </div>
 
+          <div class="bloco" id="relTiktok">
+            <div class="topo"><div><span class="k">2 · TikTok</span><h2>Atendimentos do TikTok</h2></div><span class="selo" id="ttSelo"></span></div>
+            <label class="solta" id="ttSolta"><b>Solte aqui o arquivo de chats do TikTok</b><span class="mut">ou clique para escolher o arquivo.<br>Todos os chats › Dados: <span id="ttPeriodo"></span> › Pesquisar › Exportar</span>
+              <input type="file" id="arqTt" accept=".xlsx,.xls,.csv" hidden></label>
+            <div class="msg" id="mTt" style="margin-top:10px"></div>
+            <div class="revisao" id="ttCampos"></div>
+            <p class="mut" id="ttRegra" style="margin:12px 0 0"></p>
+          </div>
+
           <div class="bloco" id="relEquipes">
-            <div class="topo"><div><span class="k">2 · Equipes do dia</span><h2>Composição</h2></div><span class="selo" id="eqSelo"></span></div>
+            <div class="topo"><div><span class="k">3 · Equipes do dia</span><h2>Composição</h2></div><span class="selo" id="eqSelo"></span></div>
             <div class="eqs" id="eqs"></div>
             <div class="msg" id="mEq" style="margin-top:10px"></div>
           </div>
 
           <div class="bloco">
-            <div class="topo"><div><span class="k">3 · Preenchido pelos times</span></div></div>
+            <div class="topo"><div><span class="k">4 · Preenchido pelos times</span></div></div>
             <ul class="check" id="checkTimes"></ul>
           </div>
         </div>
@@ -435,10 +444,10 @@ async function carregarDia(){
     const ad = diaAdiantado; diaAdiantado = null;
     const d = await (ad && ad.data === S.data ? ad.p : call('dia', S.data));
     if(meu !== pedido) return;
-    S.dia = d;
+    S.dia = separarTiktok(d);
   }catch(e){ if(meu===pedido){ $('carregando').hidden = true; msg('mLen', e.message, 'erro'); msg('mRel', e.message, 'erro'); } return; }
   $('carregando').hidden = true;
-  desenharLentes(); desenharEquipes(); desenharSuporteRev(); desenharRelatorio();
+  desenharLentes(); desenharEquipes(); desenharSuporteRev(); desenharTiktok(); desenharRelatorio();
   if(S.aba==='evo') carregarEvo();
 }
 
@@ -612,7 +621,7 @@ async function receberSuporte(o, origem){
   S.dia.suporte = Object.assign({}, o);
   desenharSuporteRev(); desenharRelatorio();
   msg('mSup','Salvando…');
-  try{ const r = await call('salvarSuporte', S.data, o); Object.assign(S.dia.suporte, r); desenharSuporteRev(); msg('mSup', `Números lidos e salvos${aviso}. O relatório ao lado já está pronto.`, 'ok'); }
+  try{ const r = await call('salvarSuporte', S.data, comTiktok(o)); Object.assign(S.dia.suporte, r); desenharSuporteRev(); msg('mSup', `Números lidos e salvos${aviso}. O relatório ao lado já está pronto.`, 'ok'); }
   catch(er){ msg('mSup', er.message, 'erro'); }
 }
 const solta = $('solta');
@@ -662,9 +671,110 @@ $('revisao').addEventListener('input', () => {
   });
   s.motivos = (s.motivos||[]).filter(m => m && (m.nome || m.qtd != null));
   desenharRelatorio();
-  clearTimeout(tRev); const data = S.data, copia = JSON.parse(JSON.stringify(s));
+  clearTimeout(tRev); const data = S.data, copia = JSON.parse(JSON.stringify(comTiktok(s)));
   tRev = setTimeout(async () => { try{ const r = await call('salvarSuporte', data, copia); if(data===S.data) Object.assign(S.dia.suporte, r); msg('mSup','Correção salva.','ok'); }catch(er){ msg('mSup', er.message, 'erro'); } }, 1000);
 });
+
+/* ===== TikTok: arquivo "Todos os chats" exportado do TikTok Shop =====
+   Guarda só os totais (nenhum nome de cliente). Fica gravado junto da seção "suporte" do dia, por isso não precisa mudar o servidor. */
+const TT_CORTE = 20; // o dia do TikTok vai das 20h do dia anterior às 20h do dia
+const TT_CAMPOS = [['novos','Novos para o time'],['encerrados','Encerrados pelo time'],['faltam','Faltam resolver'],['semAgente','… desses, sem agente']];
+const comTiktok = o => S.dia.tiktok ? Object.assign({}, o, { tiktok:S.dia.tiktok }) : o;
+function separarTiktok(d){
+  const s = d.suporte;
+  if(s && s.tiktok){
+    d.tiktok = s.tiktok; delete s.tiktok;
+    if(!Object.keys(s).some(k => k[0] !== '_')) d.suporte = null; // só havia TikTok: o PDF do AvantDesk continua faltando
+  }
+  return d;
+}
+function desenharTiktok(){
+  if(!S.p.relatorio) return;
+  const o = S.dia.tiktok, gera = S.p.relatorio === 'gerar';
+  $('relTiktok').hidden = !gera && !o; $('ttSolta').hidden = !gera;
+  $('ttPeriodo').textContent = `${br(somaDias(S.data,-7))} a ${br(S.data)}`;
+  $('ttCampos').innerHTML = TT_CAMPOS.map(([k,t]) => `<label>${t}<input type="number" min="0" inputmode="numeric" data-tt="${k}" value="${o && o[k]!=null ? esc(o[k]) : ''}" ${gera?'':'disabled'}></label>`).join('');
+  $('ttRegra').textContent = `Conta das ${TT_CORTE}h de ${br(somaDias(S.data,-1))} às ${TT_CORTE}h de ${br(S.data)}. Encerrados entram pela data em que foram encerrados. Também dá para digitar os números.`;
+  msg('mTt',''); seloTiktok();
+}
+function seloTiktok(){ const o = S.dia.tiktok; $('ttSelo').className = 'selo ' + (o ? 'ok' : 'pend'); $('ttSelo').textContent = o ? quando(o) : 'Falta o TikTok'; }
+let tTt = null;
+function salvarTiktok(aviso, espera){
+  Object.assign(S.dia.tiktok, { _por:S.eu.nome, _em:new Date().toISOString() });
+  desenharRelatorio(); msg('mTt','Salvando…'); clearTimeout(tTt);
+  const data = S.data, copia = JSON.parse(JSON.stringify(comTiktok(S.dia.suporte || {})));
+  tTt = setTimeout(async () => {
+    try{ await call('salvarSuporte', data, copia); if(data===S.data){ seloTiktok(); msg('mTt', aviso, 'ok'); } }
+    catch(er){ msg('mTt', er.message, 'erro'); }
+  }, espera);
+}
+$('ttCampos').addEventListener('input', () => {
+  if(S.p.relatorio !== 'gerar') return;
+  const o = S.dia.tiktok = Object.assign({}, S.dia.tiktok);
+  $('ttCampos').querySelectorAll('[data-tt]').forEach(i => o[i.dataset.tt] = num(i.value));
+  salvarTiktok('Números salvos.', 1000);
+});
+// datas do arquivo viram "aaaa-mm-dd hh:mm", que dá para comparar como texto
+function ttDatas(txt){
+  const l = [], re = /(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})[T ,]+(\d{1,2}):(\d{2})|(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})[T ,]+(\d{1,2}):(\d{2})/g; let m;
+  while((m = re.exec(String(txt)))) l.push(m[1] ? `${m[1]}-${pad(m[2])}-${pad(m[3])} ${pad(m[4])}:${m[5]}` : `${m[8]}-${pad(m[7])}-${pad(m[6])} ${pad(m[9])}:${m[10]}`);
+  return l;
+}
+function lerTiktok(linhas){
+  const L = linhas.map(l => Array.from(l, c => String(c ?? '').trim()));
+  const iCab = L.findIndex(l => l.some(c => /^(id do (chat|bate-papo)|(chat|session|conversation) id)/.test(norm(c))));
+  const cab = iCab < 0 ? [] : L[iCab].map(norm), acha = re => cab.findIndex(c => re.test(c));
+  const cAg = acha(/^(nome do )?agente|^agent( name)?$/), cTipo = acha(/tipo de gerenciamento|tipo de atendimento|management type|handling type/), cSt = acha(/^status|situacao/);
+  const cIni = acha(/inicio|start/), cFim = acha(/termino|encerramento|^fim|final|end time|^end/);
+  const erro = q => { const e = new Error(q + (iCab < 0 ? '' : ` Colunas do arquivo: ${L[iCab].filter(Boolean).join(', ')}.`)); throw e; };
+  if(iCab < 0) erro('Não reconheci este arquivo. Use o que sai de "Todos os chats" › Exportar, no TikTok.');
+  if(cAg < 0) erro('O arquivo não traz a coluna do agente.');
+  const chats = [];
+  L.slice(iCab+1).forEach(l => {
+    if(!l.some(Boolean)) return;
+    let ini, fim, txt = '';
+    if(cIni >= 0){ ini = ttDatas(l[cIni])[0]; fim = cFim >= 0 ? ttDatas(l[cFim])[0] : undefined; }
+    else { txt = l.find(c => ttDatas(c).length) || ''; [ini, fim] = ttDatas(txt); }
+    const st = cSt < 0 ? '' : norm(l[cSt]), tipo = norm(cTipo < 0 ? l.join(' ') : l[cTipo]);
+    const aberto = /historico|encerrad|conclu|closed|history/.test(st) ? false : /atual|nao distrib|andamento|abert|current|unassigned|ongoing/.test(st) ? true : !fim;
+    chats.push({ ini, fim, aberto, agente: !!l[cAg] && !/^[-–—]+$/.test(l[cAg]), soIA: /apenas (de )?ia\b|ai[- ]only/.test(tipo) });
+  });
+  const comIni = chats.filter(c => c.ini);
+  if(!chats.length) erro('O arquivo está sem chats.');
+  if(comIni.length < chats.length * .9) erro('Não encontrei a data e a hora de início dos chats.');
+  if(chats.filter(c => !c.aberto && !c.fim).length > chats.length * .1) erro('Não encontrei a data e a hora em que os chats foram encerrados.');
+  return comIni;
+}
+function contarTiktok(chats, dia){
+  const de = `${somaDias(dia,-1)} ${TT_CORTE}:00`, ate = `${dia} ${TT_CORTE}:00`, dentro = x => !!x && x >= de && x < ate;
+  const doTime = c => c.agente || (c.aberto && !c.soIA);
+  const falta = chats.filter(c => c.aberto && doTime(c));
+  return { novos: chats.filter(c => dentro(c.ini) && doTime(c)).length, encerrados: chats.filter(c => c.agente && !c.aberto && dentro(c.fim)).length,
+    faltam: falta.length, semAgente: falta.filter(c => !c.agente).length };
+}
+async function usarTiktok(f){
+  if(S.p.relatorio !== 'gerar') return;
+  if(!/\.(xlsx|xls|csv)$/i.test(f.name)) return msg('mTt','Esse arquivo não é a planilha de chats do TikTok (.xlsx ou .csv).','erro');
+  msg('mTt','Lendo o arquivo…');
+  try{
+    if(!window.XLSX) await carregarScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    const csv = /\.csv$/i.test(f.name);
+    const wb = csv ? XLSX.read(await f.text(), { type:'string', raw:true }) : XLSX.read(await f.arrayBuffer(), { cellDates:false });
+    const chats = lerTiktok(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:false, defval:'', dateNF:'yyyy-mm-dd hh:mm' }));
+    const dias = chats.map(c => c.ini.slice(0,10)).sort(), prim = dias[0], ult = dias[dias.length-1];
+    if(ult !== S.data){
+      if(!confirm(`O chat mais recente deste arquivo é de ${br(ult)}, mas a data aberta é ${br(S.data)}.\n\nOK = mudar para ${br(ult)} e usar lá.\nCancelar = não usar o arquivo.`)) return msg('mTt','Arquivo não usado.');
+      S.data = ult; $('data').value = ult; await carregarDia();
+    }
+    S.dia.tiktok = contarTiktok(chats, S.data); desenharTiktok();
+    const curto = prim > somaDias(S.data,-6) ? ` Atenção: o arquivo só tem chats desde ${br(prim)}. Exporte 7 dias para não perder encerrados e pendentes antigos.` : '';
+    salvarTiktok(`${chats.length} chats lidos e números salvos.${curto}`, 0);
+  }catch(er){ msg('mTt', er.message, 'erro'); }
+}
+['dragenter','dragover'].forEach(ev => $('ttSolta').addEventListener(ev, e => { e.preventDefault(); $('ttSolta').classList.add('sobre'); }));
+['dragleave','drop'].forEach(ev => $('ttSolta').addEventListener(ev, e => { e.preventDefault(); $('ttSolta').classList.remove('sobre'); }));
+$('ttSolta').addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) usarTiktok(f); });
+$('arqTt').addEventListener('change', e => { const f = e.target.files[0]; if(f) usarTiktok(f); e.target.value=''; });
 
 /* ===== Relatório (imagem no formato atual) ===== */
 const IC = {
@@ -705,6 +815,17 @@ function montarRelatorio(){
   const notaLen = l && partes.length ? `Das ${feitas} finalizadas, ${partes.length>1 ? partes.slice(0,-1).join(', ')+' e '+partes[partes.length-1] : partes[0]}.` : (l ? '' : 'Números de lentes ainda não preenchidos.');
   const lk = (lab, v, cor) => `<div><div class="l">${lab}</div><div class="n" style="color:${v==null?'#77777d':cor}">${fmt(v)}</div></div>`;
   const semMotivoSub = num(s.emBranco) ? ` · ${s.emBranco} em branco` : '';
+
+  const tt = S.dia.tiktok; // só aparece na imagem nos dias em que foi preenchido
+  const cardTt = !tt ? '' : `<div class="r-card">
+        <div class="r-hd"><div class="t">${IC.fone}<span>TIKTOK</span></div></div>
+        <div class="r-lk" style="grid-template-columns:repeat(3,1fr)">
+          ${lk('NOVOS PARA<br>O TIME', num(tt.novos), '#ffffff')}
+          ${lk('ENCERRADOS<br>PELO TIME', num(tt.encerrados), '#ffffff')}
+          ${lk('FALTAM<br>RESOLVER', num(tt.faltam), '#ffffff')}
+        </div>
+        ${num(tt.semAgente) ? `<div class="r-box" style="padding:12px 14px"><small style="margin:0;font-size:15px">Dos que faltam, ${num(tt.semAgente)} ainda sem agente.</small></div>` : ''}
+      </div>`;
 
   return `<div class="r">
   <div class="r-top">
@@ -753,6 +874,7 @@ function montarRelatorio(){
         </div>
         ${notaLen || (l && l.obs) ? `<div class="r-box" style="padding:12px 14px"><small style="margin:0;font-size:15px">${esc([notaLen, l && l.obs].filter(Boolean).join(' '))}</small></div>` : ''}
       </div>
+      ${cardTt}
     </div>
   </div>
   <div class="r-rodape">${IC.cor}<span>OUVIR, ACOLHER E RESOLVER</span>${IC.cor}</div>
@@ -767,6 +889,7 @@ function desenharRelatorio(){
   $('checkTimes').innerHTML = [
     ['Lentes', l && l._em ? quando(l) + (l.parouEm ? ` · parou em ${l.parouEm}` : '') : 'Ainda não preenchido', l && l._em],
     ['Suporte (PDF)', s ? 'Lido' : 'Falta o PDF', !!s],
+    ['TikTok', S.dia.tiktok ? quando(S.dia.tiktok) : 'Ainda não preenchido', !!S.dia.tiktok],
     ['Equipes', e && e._em ? 'Informada' : 'Não informada', e && e._em]
   ].map(([t,d,ok]) => `<li><span>${t}</span><span class="selo ${ok?'ok':'pend'}">${esc(d)}</span></li>`).join('');
   desenharEquipesSeVazio();
